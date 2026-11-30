@@ -1,0 +1,35 @@
+# Kept when Fern regenerates this repo (Fern deletes everything else).
+.github/
+.gitignore
+.fern/replay.lock
+.fern/replay.yml
+.gitattributes
+
+# Legacy twilio-node (main-public-mock rehearsal). Root files Fern also writes
+# (package.json, tsconfig.json, README.md, CONTRIBUTING.md, .gitignore) are Fern-owned.
+src-legacy/
+core/
+spec/
+examples/
+advanced-examples/
+githooks/
+index.js
+index.d.ts
+tsconfig.legacy.json
+babel.config.js
+.eslintrc.json
+.jshintignore
+.jshintrc
+.nycrc.json
+.prettierignore
+CHANGES.md
+UPGRADE.md
+VERSIONS.md
+CODE_OF_CONDUCT.md
+ISSUE_TEMPLATE.md
+PULL_REQUEST_TEMPLATE.md
+LICENSE
+Makefile
+Dockerfile
+release-plan.md
+sonar-project.properties

@@ -1,4 +1,4 @@
-import twilio from "../src/";
+import twilio from "../src-legacy/";
 import nock from "nock";
 import { jest } from "@jest/globals";
 

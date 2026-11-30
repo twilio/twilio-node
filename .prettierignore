@@ -1,8 +1,0 @@
-.github
-coverage
-lib
-docs
-
-babel.config.js
-*.md
-*.json

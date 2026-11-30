@@ -1,6 +1,6 @@
 import fs from "fs";
 import axios from "axios";
-import RequestClient from "../../../src/base/RequestClient";
+import RequestClient from "../../../src-legacy/base/RequestClient";
 import HttpsProxyAgent from "https-proxy-agent";
 import http from "http";
 

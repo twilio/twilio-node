@@ -1,4 +1,4 @@
-import OrgsTokenManager from "../../../../src/http/bearer_token/OrgsTokenManager";
+import OrgsTokenManager from "../../../../src-legacy/http/bearer_token/OrgsTokenManager";
 import axios from "axios";
 import { jest } from "@jest/globals";
 

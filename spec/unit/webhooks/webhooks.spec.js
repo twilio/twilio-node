@@ -11,7 +11,7 @@ import {
   HMAC_SHA256,
   SIGNATURE_HEADER,
   SIGNATURE_SETTINGS_HEADER,
-} from "../../../src";
+} from "../../../src-legacy";
 
 describe("webhooks", () => {
   const authToken = "s3cr3t";

@@ -1,8 +1,8 @@
-import TokenAuthStrategy from "../../../src/auth_strategy/TokenAuthStrategy";
-import ApiTokenManager from "../../../src/http/bearer_token/ApiTokenManager";
+import TokenAuthStrategy from "../../../src-legacy/auth_strategy/TokenAuthStrategy";
+import ApiTokenManager from "../../../src-legacy/http/bearer_token/ApiTokenManager";
 import { jest } from "@jest/globals";
 import axios from "axios";
-import twilio from "../../../src";
+import twilio from "../../../src-legacy";
 
 function createMockAxios(promiseHandler: Promise<any>) {
   const instance = () => promiseHandler;

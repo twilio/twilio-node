@@ -1,3 +1,0 @@
-spec/integration/**
-lib/**/*
-index.d.ts

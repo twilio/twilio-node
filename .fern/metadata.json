@@ -1,0 +1,80 @@
+{
+    "cliVersion": "5.216.0",
+    "generatorName": "fernapi/fern-typescript-node-sdk",
+    "generatorVersion": "3.109.2",
+    "generatorConfig": {
+        "naming": {
+            "client": "TwilioApi",
+            "namespace": "TwilioCore",
+            "environment": "TwilioApiEnvironment",
+            "environmentUrls": "TwilioApiEnvironmentUrls",
+            "error": "TwilioApiError",
+            "timeoutError": "TwilioApiTimeoutError",
+            "version": "TwilioApiVersion"
+        },
+        "generateWireTests": true,
+        "enableForwardCompatibleEnums": true,
+        "inlinePathParameters": false,
+        "includePlatformHeaders": true,
+        "packageJson": {
+            "name": "twilio",
+            "description": "A Twilio helper library",
+            "main": "./lib",
+            "types": "./index.d.ts",
+            "exports": {
+                ".": {
+                    "types": "./index.d.ts",
+                    "default": "./index.js"
+                },
+                "./index.js": "./index.js",
+                "./lib": "./lib/index.js",
+                "./lib/*.js": "./lib/*.js",
+                "./lib/*": "./lib/*.js",
+                "./core": {
+                    "types": "./dist/cjs/index.d.ts",
+                    "import": "./dist/esm/index.mjs",
+                    "default": "./dist/cjs/index.js"
+                },
+                "./core/index.js": {
+                    "types": "./dist/cjs/index.d.ts",
+                    "import": "./dist/esm/index.mjs",
+                    "default": "./dist/cjs/index.js"
+                },
+                "./package.json": "./package.json",
+                "./index": "./index.js"
+            },
+            "files": ["lib", "index.js", "index.d.ts", "core", "dist", "reference.md", "README.md", "LICENSE"],
+            "engines": {
+                "node": ">=20.0.0"
+            },
+            "scripts": {
+                "build": "pnpm build:legacy && pnpm build:cjs && pnpm build:esm",
+                "build:legacy": "tsc -p tsconfig.legacy.json",
+                "test:legacy": "jest spec --testPathIgnorePatterns=spec/cluster"
+            }
+        },
+        "extraDependencies": {
+            "axios": "^1.13.5",
+            "dayjs": "^1.11.9",
+            "https-proxy-agent": "^5.0.0",
+            "jsonwebtoken": "^9.0.3",
+            "qs": "^6.14.1",
+            "xmlbuilder": "^13.0.2"
+        },
+        "extraDevDependencies": {
+            "@babel/preset-env": "^7.23.0",
+            "@babel/preset-typescript": "^7.18.6",
+            "@types/jest": "^29.5.5",
+            "@types/jsonwebtoken": "^9.0.2",
+            "@types/qs": "^6.9.7",
+            "babel-plugin-replace-ts-export-assignment": "^0.0.2",
+            "express": "^4.17.1",
+            "jest": "^29.5.5",
+            "nock": "^13.2.9",
+            "node-mocks-http": "^1.8.1"
+        }
+    },
+    "invokedBy": "manual",
+    "requestedVersion": "6.3.1-rc.6",
+    "sdkVersion": "6.3.1-rc.6"
+}

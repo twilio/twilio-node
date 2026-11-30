@@ -1,5 +1,5 @@
 import nock from "nock";
-import Twilio from "../../../src/";
+import Twilio from "../../../src-legacy/";
 
 describe("client", () => {
   let client;
@@ -136,7 +136,7 @@ describe("client", () => {
       const scope = nock("https://api.twilio.com", {
         reqheaders: {
           "User-Agent":
-            /^twilio-node\/[0-9.]+(-rc\.[0-9]+)?\s\(\w+\s\w+\)\snode\/[^\s]+$/,
+            /^twilio-node\/[0-9.]+(-[0-9A-Za-z.]+)?\s\(\w+\s\w+\)\snode\/[^\s]+$/,
         },
       })
         .get("/")
@@ -156,7 +156,7 @@ describe("client", () => {
       const scope = nock("https://api.twilio.com", {
         reqheaders: {
           "User-Agent":
-            /^twilio-node\/[0-9.]+(-rc\.[0-9]+)?\s\(\w+\s\w+\)\snode\/[^\s]+ (twilio-run\/2.0.0-test @twilio-labs\/plugin-serverless\/1.1.0-test)$/,
+            /^twilio-node\/[0-9.]+(-[0-9A-Za-z.]+)?\s\(\w+\s\w+\)\snode\/[^\s]+ (twilio-run\/2.0.0-test @twilio-labs\/plugin-serverless\/1.1.0-test)$/,
         },
       })
         .get("/")

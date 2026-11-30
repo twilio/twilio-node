@@ -1,7 +1,7 @@
-import TokenPage, { TokenPaginationPayload } from "../../../src/base/TokenPage";
-import Response from "../../../src/http/response";
-import Version from "../../../src/base/Version";
-import Domain from "../../../src/base/Domain";
+import TokenPage, { TokenPaginationPayload } from "../../../src-legacy/base/TokenPage";
+import Response from "../../../src-legacy/http/response";
+import Version from "../../../src-legacy/base/Version";
+import Domain from "../../../src-legacy/base/Domain";
 
 // Mock implementation of Version for testing
 class MockVersion extends Version {

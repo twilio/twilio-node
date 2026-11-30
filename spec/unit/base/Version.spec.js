@@ -1,7 +1,7 @@
-import Version from "../../../src/base/Version";
+import Version from "../../../src-legacy/base/Version";
 import Holodeck from "../../integration/holodeck";
-import Response from "../../../src/http/response";
-import Twilio from "../../../src";
+import Response from "../../../src-legacy/http/response";
+import Twilio from "../../../src-legacy";
 
 describe("fetch method", function () {
   it("should not throw an exception on 3xx status code", function (done) {

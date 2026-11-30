@@ -1,0 +1,110 @@
+# ci.yml for main-public-mock, where open-api's mock releases (the node-mock target) rehearse the
+# release of the generated code inside the legacy `twilio` package. Differences from ci.yml:
+# - runs on PRs into and pushes to main-public-mock (ci.yml only runs for main)
+# - no schedule or workflow_dispatch, which only fire from the default branch
+# - `merge`: once the tests pass, merges Fern's release PR and runs deploy-mock.yml, in place of
+#   repo-wide auto-merge. A merge made with GITHUB_TOKEN doesn't trigger push workflows, so the
+#   rehearsal is called from here.
+name: CI (mock)
+
+on:
+  pull_request:
+    branches: [main-public-mock]
+  push:
+    branches: [main-public-mock]
+
+env:
+  ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
+
+jobs:
+  lockfile-hygiene:
+    runs-on: ubuntu-x64
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: twilio/sdk-actions/npm-lockfile-hygiene@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
+        with:
+          package-manager: npm
+
+  test:
+    name: Test - Node ${{ matrix.node-version }}
+    needs: [lockfile-hygiene]
+    runs-on: ubuntu-x64
+    if: github.repository_owner == 'twilio'
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # What ci.yml's matrix gives a pull_request or push.
+        node-version: ["lts/*"]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Artifactory OIDC Auth
+        uses: twilio/sdk-actions/artifactory-oidc@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+      - name: Run unit tests + security check + formatting check
+        run: npm run ci
+      - run: npm run build
+
+      - name: Run cluster tests
+        if: ${{ !github.event.pull_request.head.repo.fork }}
+        env:
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_API_KEY: ${{ secrets.TWILIO_CLUSTER_TEST_API_KEY }}
+          TWILIO_API_SECRET: ${{ secrets.TWILIO_CLUSTER_TEST_API_KEY_SECRET }}
+          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
+          TWILIO_TO_NUMBER: ${{ secrets.TWILIO_TO_NUMBER }}
+          TWILIO_ORGS_CLIENT_ID: ${{ secrets.TWILIO_ORGS_CLIENT_ID }}
+          TWILIO_ORGS_CLIENT_SECRET: ${{ secrets.TWILIO_ORGS_CLIENT_SECRET }}
+          TWILIO_ORGS_USER_ID: ${{ secrets.TWILIO_ORGS_USER_ID }}
+          TWILIO_ORG_SID: ${{ secrets.TWILIO_ORG_SID }}
+          TWILIO_CLIENT_ID: ${{ secrets.TWILIO_CLIENT_ID }}
+          TWILIO_CLIENT_SECRET: ${{ secrets.TWILIO_CLIENT_SECRET }}
+          TWILIO_MESSAGE_SID: ${{ secrets.TWILIO_MESSAGE_SID }}
+        run: |
+          npm pack
+          tar -xzf twilio*.tgz
+          cd spec/cluster
+          npm install
+          npm run test
+
+  merge:
+    name: Merge mock release PR
+    needs: [test]
+    runs-on: ubuntu-x64
+    # Only Fern's release PRs from this repo; anything else is merged by hand.
+    if: >-
+      github.event_name == 'pull_request' && github.repository_owner == 'twilio' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'fern-api[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Squash-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # --match-head-commit: don't merge commits pushed after these tests started.
+        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA"
+
+  release:
+    name: Mock release
+    needs: [merge]
+    uses: ./.github/workflows/deploy-mock.yml
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
