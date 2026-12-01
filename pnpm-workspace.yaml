@@ -1,0 +1,2 @@
+# Artifactory curation blocks package versions under 48 hours old, so resolve past that.
+minimumReleaseAge: 2880
