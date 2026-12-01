@@ -56,10 +56,8 @@ jobs:
       - run: corepack enable
       - run: .github/scripts/install.sh
       - run: pnpm build
-      - name: Run unit tests
-        run: |
-          pnpm test:legacy
-          pnpm vitest run --project unit
+      - name: Run unit tests + security check + formatting check
+        run: pnpm run ci
 
       - name: Run cluster tests
         if: ${{ !github.event.pull_request.head.repo.fork }}

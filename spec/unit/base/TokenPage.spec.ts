@@ -1,4 +1,6 @@
-import TokenPage, { TokenPaginationPayload } from "../../../src-legacy/base/TokenPage";
+import TokenPage, {
+  TokenPaginationPayload,
+} from "../../../src-legacy/base/TokenPage";
 import Response from "../../../src-legacy/http/response";
 import Version from "../../../src-legacy/base/Version";
 import Domain from "../../../src-legacy/base/Domain";
