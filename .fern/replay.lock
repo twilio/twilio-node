@@ -90,7 +90,13 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-typescript-node-sdk: 3.109.2
-current_generation: 279dd532aa97114f5d1b021f93d38f1ff8b0a6ee
+  - commit_sha: e4a1cc2e4f9cd7d9d28ba1d2e2c33307bc6558c7
+    tree_hash: 9e09ee25ea721386fe13f73b53296c2e4673342a
+    timestamp: 2026-12-01T19:24:05.830Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-typescript-node-sdk: 3.109.2
+current_generation: e4a1cc2e4f9cd7d9d28ba1d2e2c33307bc6558c7
 patches:
   - id: patch-17e899f6
     content_hash: sha256:deb3c9fd1263a27b96513479ea38e776cbaa6b7c46b2d62107184d01c04e950c
@@ -1548,12 +1554,13 @@ patches:
           };
         }
     user_owned: true
+    status: unresolved
   - id: patch-8cae5786
     content_hash: sha256:5829a9b4f0ed4a2d9d6fd6fc30a64c14f6f198b907723982d54117ec83598ad7
     original_commit: 8cae57864b1b6bc3f8ce42204bfa7aee1cf4da31
     original_message: "[Librarian] Release librarian/release-20261105-065257 (#1229)"
     original_author: shrutiburman <87537688+shrutiburman@users.noreply.github.com>
-    base_generation: 279dd532aa97114f5d1b021f93d38f1ff8b0a6ee
+    base_generation: e4a1cc2e4f9cd7d9d28ba1d2e2c33307bc6558c7
     files:
       - package-lock.json
       - package.json
@@ -2062,7 +2069,7 @@ patches:
     original_commit: 83e7520e815e503d2b73891764c3bfa00acb979c
     original_message: "[Librarian] Release librarian/release-20261118-084158 (#1236)"
     original_author: mukhokhar <mukhokhar@twilio.com>
-    base_generation: 279dd532aa97114f5d1b021f93d38f1ff8b0a6ee
+    base_generation: e4a1cc2e4f9cd7d9d28ba1d2e2c33307bc6558c7
     files:
       - package-lock.json
       - package.json
@@ -2212,7 +2219,7 @@ patches:
     original_commit: 9c83e3ae5d1ec28f5d4ce430e37d2c3ad3842ce9
     original_message: "fix: update package-lock.json to include resolved and integrity fields. (#1238)"
     original_author: mukhokhar <mukhokhar@twilio.com>
-    base_generation: 279dd532aa97114f5d1b021f93d38f1ff8b0a6ee
+    base_generation: e4a1cc2e4f9cd7d9d28ba1d2e2c33307bc6558c7
     files:
       - package-lock.json
     patch_content: |+
@@ -15308,7 +15315,7 @@ patches:
     original_commit: 676777e0f190980b307c507ee378004923980d63
     original_message: "fix: update package-lock.json to downgrade package versions (#1240)"
     original_author: mukhokhar <mukhokhar@twilio.com>
-    base_generation: 279dd532aa97114f5d1b021f93d38f1ff8b0a6ee
+    base_generation: e4a1cc2e4f9cd7d9d28ba1d2e2c33307bc6558c7
     files:
       - package-lock.json
     patch_content: |+
