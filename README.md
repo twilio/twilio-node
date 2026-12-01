@@ -2,11 +2,16 @@
 
 [![npm shield](https://img.shields.io/npm/v/twilio)](https://www.npmjs.com/package/twilio)
 
-Generated from twilio/open-api `main@8c29fc90`.
+Generated from twilio/open-api `c1f6b6bde2ac`.
 
 ## Table of Contents
 
+- [Documentation](#documentation)
+- [Versions](#versions)
 - [Installation](#installation)
+- [O Auth Feature for Twilio Apis](#o-auth-feature-for-twilio-apis)
+- [Docker Image](#docker-image)
+- [Getting Help](#getting-help)
 - [Reference](#reference)
 - [Usage](#usage)
 - [Authentication](#authentication)
@@ -28,22 +33,63 @@ Generated from twilio/open-api `main@8c29fc90`.
   - [Runtime Compatibility](#runtime-compatibility)
 - [Contributing](#contributing)
 
+## Documentation
+
+
+The documentation for the Twilio API can be found [here][apidocs].
+
+The Node library documentation can be found [here][libdocs].
+
+## Versions
+
+`twilio-node` uses a modified version of [Semantic Versioning](https://semver.org) for all changes. [See this document](VERSIONS.md) for details.
+
+### Supported Node.js Versions
+
+This library supports the following Node.js implementations:
+
+- Node.js 20
+- Node.js 22
+- Node.js 24 (lts)
+
+TypeScript is supported for TypeScript version 2.9 and above.
+
+> **Warning**
+> Do not use this Node.js library in a front-end application. Doing so can expose your Twilio credentials to end-users as part of the bundled HTML/JavaScript sent to their browser.
+
 ## Installation
 
 ```sh
 npm i -s twilio
 ```
 
+## OAuth Feature for Twilio APIs
+We are introducing Client Credentials Flow-based OAuth 2.0 authentication.
+
+API examples [here](https://github.com/twilio/twilio-node/blob/main/examples/public_oauth.js)
+
+Organisation API examples [here](https://github.com/twilio/twilio-node/blob/main/examples/orgs_api.js)
+
+## Docker image
+
+The `Dockerfile` present in this repository and its respective `twilio/twilio-node` Docker image are currently used by Twilio for testing purposes only.
+
+## Getting help
+
+If you need help installing or using the library, please check the [Twilio Support Help Center](https://support.twilio.com) first, and [file a support ticket](https://twilio.com/help/contact) if you don't find an answer to your question.
+
+If you've instead found a bug in the library or would like new features added, go ahead and open issues or pull requests against this repo!
+
 ## Reference
 
-A full reference for this library is available [here](./reference.md).
+A full reference for this library is available [here](https://github.com/twilio/twilio-node/blob/HEAD/./reference.md).
 
 ## Usage
 
 Set `TWILIO_API_KEY` and `TWILIO_API_SECRET` in your environment, then create a client and send an SMS. The examples use ESM `import` and top-level `await`, so put them in a `.mjs`/`.mts` file or set `"type": "module"` in your `package.json`.
 
 ```ts
-import { TwilioApi } from "@twiliointernal/twilio-core-public";
+import { TwilioApi } from "twilio/core";
 
 // Reads TWILIO_API_KEY and TWILIO_API_SECRET from the environment.
 const client = new TwilioApi();
@@ -59,7 +105,7 @@ console.log(message.id);
 CommonJS works too. Use `require` and call the client inside an `async` function:
 
 ```js
-const { TwilioApi } = require("@twiliointernal/twilio-core-public");
+const { TwilioApi } = require("twilio/core");
 
 async function main() {
     const client = new TwilioApi();
@@ -84,7 +130,7 @@ Every endpoint accepts an API key and secret, your Account SID and Auth Token (b
 Create an API key in the Console ([API keys](https://www.twilio.com/docs/iam/api-keys)) and pass its SID and secret:
 
 ```ts
-import { TwilioApi } from "@twiliointernal/twilio-core-public";
+import { TwilioApi } from "twilio/core";
 
 const client = new TwilioApi({
     apiKeyAuth: {
@@ -102,7 +148,7 @@ const envClient = new TwilioApi();
 Use an [OAuth app](https://www.twilio.com/docs/iam/oauth-apps/account-oauth-apps) for production workloads that need scoped access or short-lived, rotating tokens. The SDK fetches an access token and refreshes it before it expires:
 
 ```ts
-import { TwilioApi } from "@twiliointernal/twilio-core-public";
+import { TwilioApi } from "twilio/core";
 
 const client = new TwilioApi({
     oauth: {
@@ -122,7 +168,7 @@ Basic credentials take precedence over OAuth, even OAuth credentials you pass ex
 Pass your Account SID and Auth Token with `authTokenAuth`:
 
 ```ts
-import { TwilioApi } from "@twiliointernal/twilio-core-public";
+import { TwilioApi } from "twilio/core";
 
 const client = new TwilioApi({
     authTokenAuth: {
@@ -149,7 +195,7 @@ Builder arguments use the SDK's field names; the XML attributes come out in TwiM
 Answer a call: greet the caller, collect one keypress, and redirect back to `/voice` if nothing is pressed.
 
 ```typescript
-import { TwilioCore } from "@twiliointernal/twilio-core-public";
+import { TwilioCore } from "twilio/core";
 
 const response = TwilioCore.twimlVoice.VoiceResponse.builder();
 response.say({ voice: "alice", message: "Thanks for calling." });
@@ -181,7 +227,7 @@ Output (formatted):
 Reply to an incoming message with text and an image.
 
 ```typescript
-import { TwilioCore } from "@twiliointernal/twilio-core-public";
+import { TwilioCore } from "twilio/core";
 
 const response = TwilioCore.twimlMessaging.MessagingResponse.builder();
 const message = response.message();
@@ -208,7 +254,7 @@ Output (formatted):
 Accept an incoming fax as a PDF and store the media.
 
 ```typescript
-import { TwilioCore } from "@twiliointernal/twilio-core-public";
+import { TwilioCore } from "twilio/core";
 
 const response = TwilioCore.twimlFax.FaxResponse.builder();
 response.receive({ action: "/fax/received", media_type: "application/pdf", store_media: true });
@@ -231,7 +277,7 @@ Output (formatted):
 Send a transactional email with `emails.sendEmail`. The call returns an operation, not the message: delivery is asynchronous, and `operationId` identifies the send.
 
 ```ts
-import { TwilioApi } from "@twiliointernal/twilio-core-public";
+import { TwilioApi } from "twilio/core";
 
 // Reads TWILIO_API_KEY and TWILIO_API_SECRET from the environment.
 const client = new TwilioApi();
@@ -251,7 +297,7 @@ console.log(operation.operationId);
 Verify before processing. The helper reads the signature and optional algorithm/key-ID headers. Pass parsed form fields (not the URL-encoded body string) and the exact externally visible URL Twilio called, including its query string. For JSON, pass the raw body string; the helper also validates `bodySHA256`. Behind proxies, derive the URL only from trusted proxy configuration. If using key IDs, resolve each ID to its signing key.
 
 ```ts
-import { webhooks } from "@twiliointernal/twilio-core-public";
+import { webhooks } from "twilio/core";
 
 const valid = await webhooks.WebhooksHelper.verifyRequest(
   request.headers,
