@@ -95,20 +95,35 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
     steps:
       - name: Squash-merge
+        id: merge
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # Every commit must be the bot's, and the PR may not change the workflows that gate it.
         # --match-head-commit: don't merge commits pushed after these tests started.
-        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA"
+        run: |
+          OTHERS=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" --paginate \
+            -q '.[] | select(.author.login != "fern-api[bot]") | .sha')
+          if [[ -n "$OTHERS" ]]; then
+            echo "::error::Commits not by fern-api[bot]; merge by hand: $OTHERS"; exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate -q '.[].filename' | grep -q '^\.github/'; then
+            echo "::error::The PR changes .github/; merge by hand"; exit 1
+          fi
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA"
+          echo "sha=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json mergeCommit -q .mergeCommit.oid)" >> "$GITHUB_OUTPUT"
 
   release:
     name: Mock release
     needs: [merge]
     uses: ./.github/workflows/deploy-mock.yml
+    with:
+      ref: ${{ needs.merge.outputs.sha }}
     permissions:
       contents: read
       id-token: write
-    secrets: inherit
