@@ -70,8 +70,8 @@
        - run: corepack enable
        - run: pnpm install --frozen-lockfile
        - run: pnpm build
-       # the release tag must be vX.Y.Z (or vX.Y.Z-rc.1) and match package.json's version.
-       # Prerelease tag (v1.2.3-rc.1) publishes to the `next` dist-tag automatically.
+       # the release tag must be X.Y.Z (or X.Y.Z-rc.1) and match package.json's version.
+       # Prerelease tag (1.2.3-rc.1) publishes to the `next` dist-tag automatically.
        - name: Validate tag + publish to npm
          uses: twilio/sdk-actions/npm-publish@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
          with:
