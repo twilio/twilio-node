@@ -75,7 +75,7 @@
         }
     },
     "invokedBy": "ci",
-    "requestedVersion": "AUTO",
+    "requestedVersion": "6.3.2-rc.1",
     "ciProvider": "buildkite",
-    "sdkVersion": "6.3.1-rc.6"
+    "sdkVersion": "6.3.2-rc.1"
 }
