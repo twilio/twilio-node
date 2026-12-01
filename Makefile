@@ -4,28 +4,28 @@ githooks:
 	ln -sf ../../githooks/pre-commit .git/hooks/pre-commit
 
 test-install:
-	npm install --only=dev
+	pnpm install
 
 install: githooks
-	@node --version || (echo "Node is not installed, please install Node >= 14"; exit 1);
-	rm -f package-lock.json
-	npm install
+	@node --version || (echo "Node is not installed, please install Node >= 20"; exit 1);
+	corepack enable
+	pnpm install
 
 test:
-	npm test
+	pnpm test
 
 test-docker:
 	docker build -t twilio/twilio-node .
-	docker run twilio/twilio-node npm run ci
+	docker run twilio/twilio-node pnpm run ci
 
 docs:
-	npm run typedoc
+	pnpm typedoc
 
 clean:
 	rm -rf node_modules lib
 
 prettier:
-	npm run prettier
+	pnpm prettier
 
 API_DEFINITIONS_SHA=$(shell git log --oneline | grep Regenerated | head -n1 | cut -d ' ' -f 5)
 CURRENT_TAG=$(shell expr "${GITHUB_TAG}" : ".*-rc.*" >/dev/null && echo "rc" || echo "latest")
