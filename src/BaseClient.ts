@@ -74,8 +74,8 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
         {
             "X-Fern-Language": "JavaScript",
             "X-Fern-SDK-Name": "twilio",
-            "X-Fern-SDK-Version": "6.3.1-rc.6",
-            "User-Agent": core.getUserAgent("twilio", "6.3.1-rc.6"),
+            "X-Fern-SDK-Version": "6.3.2-rc.1",
+            "User-Agent": core.getUserAgent("twilio", "6.3.2-rc.1"),
         },
         options?.headers,
     );
