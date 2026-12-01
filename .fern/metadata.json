@@ -50,7 +50,8 @@
             "scripts": {
                 "build": "pnpm build:legacy && pnpm build:cjs && pnpm build:esm",
                 "build:legacy": "tsc -p tsconfig.legacy.json",
-                "test:legacy": "jest spec --testPathIgnorePatterns=spec/cluster"
+                "test:legacy": "jest spec --testPathIgnorePatterns=spec/cluster",
+                "ci": "pnpm test:legacy && vitest run && biome format --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none src tests && prettier --check \"{src-legacy,spec,examples,advanced-examples}/**/*.{js,ts}\" index.js index.d.ts && pnpm audit --prod"
             }
         },
         "extraDependencies": {
@@ -71,11 +72,12 @@
             "express": "^4.17.1",
             "jest": "^29.5.5",
             "nock": "^13.2.9",
-            "node-mocks-http": "^1.8.1"
+            "node-mocks-http": "^1.8.1",
+            "prettier": "^2.7.1"
         }
     },
     "invokedBy": "ci",
-    "requestedVersion": "AUTO",
+    "requestedVersion": "6.3.2-rc.1",
     "ciProvider": "buildkite",
-    "sdkVersion": "6.3.1-rc.6"
+    "sdkVersion": "6.3.2-rc.1"
 }
