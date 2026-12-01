@@ -1,7 +1,7 @@
 {
     "cliVersion": "5.216.0",
     "generatorName": "fernapi/fern-typescript-node-sdk",
-    "generatorVersion": "3.109.2",
+    "generatorVersion": "3.109.4",
     "generatorConfig": {
         "naming": {
             "client": "TwilioApi",
@@ -54,6 +54,7 @@
                 "ci": "pnpm test:legacy && vitest run && biome format --skip-parse-errors --no-errors-on-unmatched --max-diagnostics=none src tests && prettier --check \"{src-legacy,spec,examples,advanced-examples}/**/*.{js,ts}\" index.js index.d.ts && pnpm audit --prod"
             }
         },
+        "minimumReleaseAge": 2880,
         "extraDependencies": {
             "axios": "^1.13.5",
             "dayjs": "^1.11.9",
