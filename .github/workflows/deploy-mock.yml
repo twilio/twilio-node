@@ -13,6 +13,11 @@ on:
   push:
     branches: [main-public-mock]
   workflow_call:
+    inputs:
+      ref:
+        description: Merge commit to rehearse
+        required: true
+        type: string
 
 concurrency:
   group: deploy-mock
@@ -39,8 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          # Called from ci-mock.yml, github.sha is the PR's; build the branch it merged into.
-          ref: ${{ github.event_name == 'push' && github.sha || 'main-public-mock' }}
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Artifactory OIDC Auth
         uses: twilio/sdk-actions/artifactory-oidc@23b656b843d2a3461cf38e4fd466c07a822d5fc0 # v1
@@ -68,8 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          # Called from ci-mock.yml, github.sha is the PR's; build the branch it merged into.
-          ref: ${{ github.event_name == 'push' && github.sha || 'main-public-mock' }}
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Artifactory OIDC Auth
         uses: twilio/sdk-actions/artifactory-oidc@23b656b843d2a3461cf38e4fd466c07a822d5fc0 # v1
