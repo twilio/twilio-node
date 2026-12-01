@@ -50,6 +50,8 @@
        id-token: write           # required for npm OIDC trusted publishing
      steps:
        - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+         with:
+           fetch-depth: 0          # the Docker apidefs tag reads the last Regenerated commit
 
        - name: Artifactory OIDC Auth
          uses: twilio/sdk-actions/artifactory-oidc@23b656b843d2a3461cf38e4fd466c07a822d5fc0 # v1
@@ -80,3 +82,12 @@
            tag-prefix: ''
            access: 'public'
            provenance: 'true'
+
+       - name: Login to Docker Hub
+         uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+         with:
+           username: ${{ secrets.DOCKER_USERNAME }}
+           password: ${{ secrets.DOCKER_AUTH_TOKEN }}
+
+       - name: Build and push the Docker image
+         run: make docker-build && make docker-push

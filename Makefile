@@ -8,7 +8,6 @@ test-install:
 
 install: githooks
 	@node --version || (echo "Node is not installed, please install Node >= 20"; exit 1);
-	corepack enable
 	pnpm install
 
 test:
