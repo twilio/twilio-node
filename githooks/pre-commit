@@ -1,11 +1,11 @@
-if git diff --cached --name-only | grep -q '^package-lock\.json$'; then
-  if grep -qE 'https://[^"[:space:]]+/artifactory/api/npm/[^/"]+/' package-lock.json; then
+if git diff --cached --name-only | grep -q '^pnpm-lock\.yaml$'; then
+  if grep -qE 'https://[^ ,}]+/artifactory/api/npm/[^/ ,}]+/' pnpm-lock.yaml; then
     # A committed lockfile must only reference public registry hosts (enforced in CI by
     # npm-lockfile-hygiene) - rewrite before it lands in the commit.
-    sed -E -i.bak 's#https://[^"[:space:]]+/artifactory/api/npm/[^/"]+/#https://registry.npmjs.org/#g' package-lock.json
-    rm -f package-lock.json.bak
-    git add package-lock.json
-    echo "pre-commit: rewrote internal registry URLs in package-lock.json to registry.npmjs.org"
+    sed -E -i.bak 's#https://[^ ,}]+/artifactory/api/npm/[^/ ,}]+/#https://registry.npmjs.org/#g' pnpm-lock.yaml
+    rm -f pnpm-lock.yaml.bak
+    git add pnpm-lock.yaml
+    echo "pre-commit: rewrote internal registry URLs in pnpm-lock.yaml to registry.npmjs.org"
   fi
 fi
 

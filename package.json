@@ -47,16 +47,15 @@
     "typedoc": "^0.28.11"
   },
   "scripts": {
-    "test": "npm run test:javascript && npm run test:typescript",
+    "test": "pnpm test:javascript && pnpm test:typescript",
     "test:javascript": "jest spec --coverage --detectOpenHandles --testPathIgnorePatterns=spec/cluster",
     "test:typescript": "tsc --noEmit",
     "jshint": "jshint src/rest/** src/base/** src/http/**",
     "jscs": "eslint src/base/**/**.js src/http/**/**.js --fix",
-    "prepublish": "npm run build",
     "build": "tsc",
-    "check": "npm run jshint && npm run jscs",
-    "ci": "npm run test && npm run nsp && npm run prettier-check",
-    "nsp": "npm audit --production",
+    "check": "pnpm jshint && pnpm jscs",
+    "ci": "pnpm test && pnpm nsp && pnpm prettier-check",
+    "nsp": "pnpm audit --prod",
     "prettier": "prettier --write .",
     "prettier-check": "prettier --check .",
     "typedoc": "typedoc --entryPointStrategy expand src --out docs --logLevel Error"
@@ -68,6 +67,7 @@
   ],
   "main": "./lib",
   "types": "./index.d.ts",
+  "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=20.0.0"
   },
