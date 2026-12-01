@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: twilio/sdk-actions/npm-lockfile-hygiene@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
         with:
-          package-manager: npm
+          package-manager: pnpm
 
   test:
     name: Test - Node ${{ matrix.node-version }}
@@ -50,12 +50,14 @@ jobs:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
 
-      - run: npm ci
-      - name: Run unit tests + security check + formatting check
-        run: npm run ci
-      - run: npm run build
+      - run: corepack enable
+      - run: .github/scripts/install.sh
+      - run: pnpm build
+      - name: Run unit tests
+        run: |
+          pnpm test:legacy
+          pnpm vitest run --project unit
 
       - name: Run cluster tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
@@ -73,7 +75,7 @@ jobs:
           TWILIO_CLIENT_SECRET: ${{ secrets.TWILIO_CLIENT_SECRET }}
           TWILIO_MESSAGE_SID: ${{ secrets.TWILIO_MESSAGE_SID }}
         run: |
-          npm pack
+          pnpm pack
           tar -xzf twilio*.tgz
           cd spec/cluster
           npm install

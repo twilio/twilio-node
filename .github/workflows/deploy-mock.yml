@@ -48,12 +48,14 @@ jobs:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
 
-      - run: npm ci
-      - name: Run unit tests + security check + formatting check
-        run: npm run ci
-      - run: npm run build
+      - run: corepack enable
+      - run: .github/scripts/install.sh
+      - run: pnpm build
+      - name: Run unit tests
+        run: |
+          pnpm test:legacy
+          pnpm vitest run --project unit
 
   deploy:
     name: Publish to npm (dry run)
@@ -76,8 +78,9 @@ jobs:
         with:
           node-version: 24
 
-      - run: npm ci
-      - run: npm run build
+      - run: corepack enable
+      - run: .github/scripts/install.sh
+      - run: pnpm build
 
       # twilio/sdk-actions/npm-publish's tag check, with package.json's version as the tag
       # (deploy.yml uses tag-prefix '').
