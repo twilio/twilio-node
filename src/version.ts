@@ -1,1 +1,1 @@
-export const SDK_VERSION = "6.3.1-rc.6";
+export const SDK_VERSION = "0.0.0-fern-placeholder";

@@ -74,7 +74,8 @@
             "node-mocks-http": "^1.8.1"
         }
     },
-    "invokedBy": "manual",
-    "requestedVersion": "6.3.1-rc.6",
-    "sdkVersion": "6.3.1-rc.6"
+    "invokedBy": "ci",
+    "requestedVersion": "AUTO",
+    "ciProvider": "buildkite",
+    "sdkVersion": "0.0.0-fern-placeholder"
 }

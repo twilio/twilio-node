@@ -1,10 +1,10 @@
 {
     "name": "twilio",
-    "version": "6.3.1-rc.6",
+    "version": "0.0.0-fern-placeholder",
     "private": false,
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/twilio-internal/twilio-node.git"
+        "url": "git+https://github.com/twilio/twilio-node.git"
     },
     "type": "commonjs",
     "main": "./lib",
