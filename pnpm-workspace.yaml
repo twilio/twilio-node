@@ -1,1 +1,2 @@
 packages: ['.']
+minimumReleaseAge: 2880
