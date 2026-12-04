@@ -1945,6 +1945,8 @@ namespace VoiceResponse {
     action?: string;
     /** answerOnBridge - Preserve the ringing behavior of the inbound call until the Dialed call picks up */
     answerOnBridge?: boolean;
+    /** callerDisplayName - Display name to show in the SIP From header */
+    callerDisplayName?: string;
     /** callerId - Caller ID to display */
     callerId?: string;
     /** events - Subscription to events */
@@ -3477,6 +3479,8 @@ namespace VoiceResponse {
     ttsTextNormalization?: string;
     /** turnDetection - Whether turn detection should be used to decide when the caller has finished speaking. Defaults to false */
     turnDetection?: boolean;
+    /** turnMinSilence - Minimum duration of silence that indicates the end of a turn */
+    turnMinSilence?: string;
     /** url - URL of the remote service where the session is connected to */
     url?: string;
     /** voice - Voice to be used for text-to-speech */
@@ -3539,6 +3543,30 @@ namespace VoiceResponse {
     name?: string;
     /** value - The value of the custom parameter */
     value?: string;
+  }
+
+  /**
+   * Attributes to pass to language
+   */
+  export interface LanguageAttributes {
+    /** asrSmartFormat - Whether smart formatting should be applied to transcripts of this language */
+    asrSmartFormat?: boolean;
+    /** code - Language code of this language setting is for */
+    code?: string;
+    /** hints - Phrases to help better accuracy in speech recognition of this language */
+    hints?: string;
+    /** speechModel - Speech model to be used for transcription of this language */
+    speechModel?: string;
+    /** transcriptionProvider - Provider to be used for transcription of this language */
+    transcriptionProvider?: string;
+    /** ttsLanguageTextNormalization - Whether language-specific text normalization should be applied for text-to-speech of this language */
+    ttsLanguageTextNormalization?: boolean;
+    /** ttsProvider - Provider to be used for text-to-speech of this language */
+    ttsProvider?: string;
+    /** ttsTextNormalization - Text normalization for text-to-speech of this language. The value can be auto, on, or off */
+    ttsTextNormalization?: string;
+    /** voice - Voice to be used for text-to-speech of this language */
+    voice?: string;
   }
 
   /**
@@ -3859,6 +3887,16 @@ namespace VoiceResponse {
       this._propertyName = "conversationRelay";
     }
     /**
+     * <Failover> TwiML Noun
+     *
+     * @param attributes - TwiML attributes
+     */
+    failover(attributes?: object): VoiceResponse.Failover {
+      return new VoiceResponse.Failover(
+        this.conversationRelay.ele("Failover", attributes)
+      );
+    }
+    /**
      * <Language> TwiML Noun
      *
      * @param attributes - TwiML attributes
@@ -4122,6 +4160,30 @@ namespace VoiceResponse {
         attributes = {};
       }
       return new VoiceResponse.Task(this.enqueue.ele("Task", attributes, body));
+    }
+  }
+
+  export class Failover extends TwiML {
+    failover: XMLElement;
+    /**
+     * <Failover> TwiML Noun
+     */
+    constructor(failover: XMLElement) {
+      super();
+      this.failover = failover;
+      this._propertyName = "failover";
+    }
+    /**
+     * <Language> TwiML Noun
+     *
+     * @param attributes - TwiML attributes
+     */
+    language(
+      attributes?: VoiceResponse.LanguageAttributes
+    ): VoiceResponse.Language {
+      return new VoiceResponse.Language(
+        this.failover.ele("Language", attributes)
+      );
     }
   }
 

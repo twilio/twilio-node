@@ -20,6 +20,7 @@ import {
   CommunicationContext,
 } from "./v2/communication";
 import { ConfigurationListInstance } from "./v2/configuration";
+import { ContextListInstance, ContextContext } from "./v2/context";
 import { ConversationListInstance } from "./v2/conversation";
 import { OperationListInstance } from "./v2/operation";
 import { ParticipantListInstance, ParticipantContext } from "./v2/participant";
@@ -78,6 +79,22 @@ export default class V2 extends Version {
     this._configurations =
       this._configurations || ConfigurationListInstance(this);
     return this._configurations;
+  }
+
+  /** Accessor for contexts resource - list operations */
+  contexts(conversationId: string): ContextListInstance;
+  /** Accessor for contexts resource - instance operations */
+  contexts(conversationId: string, contextId: string): ContextContext;
+  /** Implementation */
+  contexts(
+    conversationId: string,
+    contextId?: string
+  ): ContextListInstance | ContextContext {
+    const listInstance = ContextListInstance(this, conversationId);
+    if (contextId !== undefined) {
+      return listInstance.get(contextId);
+    }
+    return listInstance;
   }
 
   /** Getter for conversations resource */

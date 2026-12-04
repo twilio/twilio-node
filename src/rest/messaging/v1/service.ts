@@ -116,6 +116,10 @@ export interface ServiceListInstanceCreateOptions {
 export interface ServiceListInstanceEachOptions {
   /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
   pageSize?: number;
+  /** Optional case-insensitive filter on the Messaging Service friendly name, between 3 and 255 characters; returns an empty list if none match. Matches any substring of the name. Not supported for accounts with 100,000 or more Messaging Services; those requests are rejected with a 400. */
+  friendlyNameQuery?: string;
+  /** Optional filter returning only the Messaging Service the given sender is currently associated with; returns an empty list if the sender is not associated with any service. Accepts a Phone Number (PN), Short Code (SC), Alpha Sender (AI), or Channel Sender (XE) sid. */
+  senderSidQuery?: string;
   /** Function to process each record. If this and a positional callback are passed, this one will be used */
   callback?: (item: ServiceInstance, done: (err?: Error) => void) => void;
   /** Function to be called upon completion of streaming */
@@ -130,6 +134,10 @@ export interface ServiceListInstanceEachOptions {
 export interface ServiceListInstanceOptions {
   /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
   pageSize?: number;
+  /** Optional case-insensitive filter on the Messaging Service friendly name, between 3 and 255 characters; returns an empty list if none match. Matches any substring of the name. Not supported for accounts with 100,000 or more Messaging Services; those requests are rejected with a 400. */
+  friendlyNameQuery?: string;
+  /** Optional filter returning only the Messaging Service the given sender is currently associated with; returns an empty list if the sender is not associated with any service. Accepts a Phone Number (PN), Short Code (SC), Alpha Sender (AI), or Channel Sender (XE) sid. */
+  senderSidQuery?: string;
   /** Upper limit for the number of records to return. list() guarantees never to return more than limit. Default is no limit */
   limit?: number;
 }
@@ -140,6 +148,10 @@ export interface ServiceListInstanceOptions {
 export interface ServiceListInstancePageOptions {
   /** How many resources to return in each list page. The default is 50, and the maximum is 1000. */
   pageSize?: number;
+  /** Optional case-insensitive filter on the Messaging Service friendly name, between 3 and 255 characters; returns an empty list if none match. Matches any substring of the name. Not supported for accounts with 100,000 or more Messaging Services; those requests are rejected with a 400. */
+  friendlyNameQuery?: string;
+  /** Optional filter returning only the Messaging Service the given sender is currently associated with; returns an empty list if the sender is not associated with any service. Accepts a Phone Number (PN), Short Code (SC), Alpha Sender (AI), or Channel Sender (XE) sid. */
+  senderSidQuery?: string;
   /** Page Number, this value is simply for client state */
   pageNumber?: number;
   /** PageToken provided by the API */
@@ -1329,6 +1341,10 @@ export function ServiceListInstance(version: V1): ServiceListInstance {
     let data: any = {};
 
     if (params["pageSize"] !== undefined) data["PageSize"] = params["pageSize"];
+    if (params["friendlyNameQuery"] !== undefined)
+      data["FriendlyNameQuery"] = params["friendlyNameQuery"];
+    if (params["senderSidQuery"] !== undefined)
+      data["SenderSidQuery"] = params["senderSidQuery"];
 
     if (params.pageNumber !== undefined) data["Page"] = params.pageNumber;
     if (params.pageToken !== undefined) data["PageToken"] = params.pageToken;
@@ -1391,6 +1407,10 @@ export function ServiceListInstance(version: V1): ServiceListInstance {
     let data: any = {};
 
     if (params["pageSize"] !== undefined) data["PageSize"] = params["pageSize"];
+    if (params["friendlyNameQuery"] !== undefined)
+      data["FriendlyNameQuery"] = params["friendlyNameQuery"];
+    if (params["senderSidQuery"] !== undefined)
+      data["SenderSidQuery"] = params["senderSidQuery"];
 
     if (params.pageNumber !== undefined) data["Page"] = params.pageNumber;
     if (params.pageToken !== undefined) data["PageToken"] = params.pageToken;
