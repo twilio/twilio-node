@@ -22,6 +22,7 @@ const serialize = require("../../../../base/serialize");
 import { isValidPathParam } from "../../../../base/utility";
 import { ApiResponse } from "../../../../base/ApiResponse";
 import { BuildStatusListInstance } from "./build/buildStatus";
+import { BuildStatusDetailListInstance } from "./build/buildStatusDetail";
 
 /**
  * The Runtime version that will be used to run the Build resource when it is deployed.
@@ -94,6 +95,7 @@ export interface BuildListInstancePageOptions {
 
 export interface BuildContext {
   buildStatus: BuildStatusListInstance;
+  buildStatusDetails: BuildStatusDetailListInstance;
 
   /**
    * Remove a BuildInstance
@@ -156,6 +158,7 @@ export class BuildContextImpl implements BuildContext {
   protected _uri: string;
 
   protected _buildStatus?: BuildStatusListInstance;
+  protected _buildStatusDetails?: BuildStatusDetailListInstance;
 
   constructor(protected _version: V1, serviceSid: string, sid: string) {
     if (!isValidPathParam(serviceSid)) {
@@ -179,6 +182,17 @@ export class BuildContextImpl implements BuildContext {
         this._solution.sid
       );
     return this._buildStatus;
+  }
+
+  get buildStatusDetails(): BuildStatusDetailListInstance {
+    this._buildStatusDetails =
+      this._buildStatusDetails ||
+      BuildStatusDetailListInstance(
+        this._version,
+        this._solution.serviceSid,
+        this._solution.sid
+      );
+    return this._buildStatusDetails;
   }
 
   remove(
@@ -457,6 +471,13 @@ export class BuildInstance {
    */
   buildStatus(): BuildStatusListInstance {
     return this._proxy.buildStatus;
+  }
+
+  /**
+   * Access the buildStatusDetails.
+   */
+  buildStatusDetails(): BuildStatusDetailListInstance {
+    return this._proxy.buildStatusDetails;
   }
 
   /**

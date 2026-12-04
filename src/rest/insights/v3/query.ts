@@ -24,11 +24,27 @@ export class InsightsQueryRequest {
    * The business domain to execute the query against
    */
   "domain"?: string;
+  "properties"?: InsightsQueryRequestProperties;
   "query": QueryDefinition;
 
   constructor(payload) {
     this.domain = payload["domain"];
+    this.properties = payload["properties"];
     this.query = payload["query"];
+  }
+}
+
+/**
+ * Optional query properties.
+ */
+export class InsightsQueryRequestProperties {
+  /**
+   * Optional IANA timezone identifier used to evaluate and group time-based fields. Defaults to `UTC`.
+   */
+  "timezone"?: string;
+
+  constructor(payload) {
+    this.timezone = payload["timezone"];
   }
 }
 

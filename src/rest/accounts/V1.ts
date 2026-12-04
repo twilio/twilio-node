@@ -20,6 +20,7 @@ import { BulkContactsListInstance } from "./v1/bulkContacts";
 import { ComplianceSignalsCheckListInstance } from "./v1/complianceSignalsCheck";
 import { CredentialListInstance } from "./v1/credential";
 import { MessagingGeopermissionsListInstance } from "./v1/messagingGeopermissions";
+import { MessagingSmsPumpingProtectionListInstance } from "./v1/messagingSmsPumpingProtection";
 import { SafelistListInstance } from "./v1/safelist";
 import { SecondaryAuthTokenListInstance } from "./v1/secondaryAuthToken";
 
@@ -45,6 +46,8 @@ export default class V1 extends Version {
   protected _credentials?: CredentialListInstance;
   /** messagingGeopermissions - { Twilio.Accounts.V1.MessagingGeopermissionsListInstance } resource */
   protected _messagingGeopermissions?: MessagingGeopermissionsListInstance;
+  /** messagingSmsPumpingProtection - { Twilio.Accounts.V1.MessagingSmsPumpingProtectionListInstance } resource */
+  protected _messagingSmsPumpingProtection?: MessagingSmsPumpingProtectionListInstance;
   /** safelist - { Twilio.Accounts.V1.SafelistListInstance } resource */
   protected _safelist?: SafelistListInstance;
   /** secondaryAuthToken - { Twilio.Accounts.V1.SecondaryAuthTokenListInstance } resource */
@@ -88,6 +91,14 @@ export default class V1 extends Version {
       this._messagingGeopermissions ||
       MessagingGeopermissionsListInstance(this);
     return this._messagingGeopermissions;
+  }
+
+  /** Getter for messagingSmsPumpingProtection resource */
+  get messagingSmsPumpingProtection(): MessagingSmsPumpingProtectionListInstance {
+    this._messagingSmsPumpingProtection =
+      this._messagingSmsPumpingProtection ||
+      MessagingSmsPumpingProtectionListInstance(this);
+    return this._messagingSmsPumpingProtection;
   }
 
   /** Getter for safelist resource */
