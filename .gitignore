@@ -1,5 +1,6 @@
 ### Dot files ###
 .*
+!.npmrc
 
 ### Logs ###
 logs
