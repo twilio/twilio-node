@@ -1,7 +1,13 @@
-.PHONY: githooks test-install install test test-docker docs clean prettier
+.PHONY: githooks lockfile-public test-install install test test-docker docs clean prettier
 
 githooks:
 	ln -sf ../../githooks/pre-commit .git/hooks/pre-commit
+
+# Librarian commits with --no-verify, so the pre-commit hook never runs there; do it here too.
+lockfile-public:
+	sed -E -i.bak 's#https://[^"[:space:]]+/artifactory/api/npm/[^/"]+/#https://registry.npmjs.org/#g' package-lock.json
+	rm -f package-lock.json.bak
+	@grep -q '"resolved"' package-lock.json && grep -q '"integrity"' package-lock.json || (echo "package-lock.json has no resolved/integrity entries"; exit 1)
 
 test-install:
 	npm install --only=dev
@@ -9,7 +15,8 @@ test-install:
 install: githooks
 	@node --version || (echo "Node is not installed, please install Node >= 14"; exit 1);
 	rm -f package-lock.json
-	npm install
+	npm install --min-release-age=2
+	$(MAKE) lockfile-public
 
 test:
 	npm test
