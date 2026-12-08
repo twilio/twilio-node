@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-x64
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: twilio/sdk-actions/npm-lockfile-hygiene@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
+      - uses: twilio/sdk-actions/npm-lockfile-hygiene@92309d9bbcfcf2b4e786332e61db42d888477094 # todo: update this sha to main
         with:
           package-manager: pnpm
           # Off until the scan handles a lockfile with no URLs (pnpm's usual): grep's no-match exit fails it.
