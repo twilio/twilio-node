@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ${{ (github.event_name == 'schedule' || github.event.inputs.node-version == 'all') && fromJson('["22","24"]') || fromJson(format('["{0}"]', github.event.inputs.node-version || 'lts/*')) }}
+        node-version: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.node-version != 'all') && fromJson(format('["{0}"]', github.event.inputs.node-version)) || fromJson('["20","22","24","lts/*"]') }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
