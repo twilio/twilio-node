@@ -3,7 +3,8 @@
  on:
    push:
      tags:
-       - '*'
+       # Release versions only (1.2.3, 1.2.3-rc.1); Fern pushes its own tags.
+       - '[0-9]+.[0-9]+.[0-9]+*'
 
  env:
    ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
@@ -29,12 +30,12 @@
        - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
          with:
            node-version: ${{ matrix.node }}
-           cache: npm
 
-       - run: npm ci
+       - run: corepack enable
+       - run: pnpm install --frozen-lockfile
        - name: Run unit tests + security check + formatting check
-         run: npm run ci
-       - run: npm run build
+         run: pnpm run ci
+       - run: pnpm build
 
    deploy:
      name: Publish to npm
@@ -49,6 +50,8 @@
        id-token: write           # required for npm OIDC trusted publishing
      steps:
        - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+         with:
+           fetch-depth: 0          # the Docker apidefs tag reads the last Regenerated commit
 
        - name: Artifactory OIDC Auth
          uses: twilio/sdk-actions/artifactory-oidc@23b656b843d2a3461cf38e4fd466c07a822d5fc0 # v1
@@ -66,10 +69,11 @@
          env:
            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-       - run: npm ci
-       - run: npm run build
-       # the release tag must be vX.Y.Z (or vX.Y.Z-rc.1) and match package.json's version.
-       # Prerelease tag (v1.2.3-rc.1) publishes to the `next` dist-tag automatically.
+       - run: corepack enable
+       - run: pnpm install --frozen-lockfile
+       - run: pnpm build
+       # the release tag must be X.Y.Z (or X.Y.Z-rc.1) and match package.json's version.
+       # Prerelease tag (1.2.3-rc.1) publishes to the `next` dist-tag automatically.
        - name: Validate tag + publish to npm
          uses: twilio/sdk-actions/npm-publish@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
          with:
@@ -78,3 +82,12 @@
            tag-prefix: ''
            access: 'public'
            provenance: 'true'
+
+       - name: Login to Docker Hub
+         uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+         with:
+           username: ${{ secrets.DOCKER_USERNAME }}
+           password: ${{ secrets.DOCKER_AUTH_TOKEN }}
+
+       - name: Build and push the Docker image
+         run: make docker-build && make docker-push
