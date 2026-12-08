@@ -1,7 +1,7 @@
 {
   "name": "twilio",
   "description": "A Twilio helper library",
-  "version": "6.3.1",
+  "version": "6.4.0",
   "author": "API Team <api@twilio.com>",
   "contributors": [
     {

@@ -26,11 +26,27 @@ export class InsightsQueryRequest {
    * The business domain to execute the query against
    */
   "domain"?: string;
+  "properties"?: InsightsQueryRequestProperties;
   "query": QueryDefinition;
 
   constructor(payload) {
     this.domain = payload["domain"];
+    this.properties = payload["properties"];
     this.query = payload["query"];
+  }
+}
+
+/**
+ * Optional query properties.
+ */
+export class InsightsQueryRequestProperties {
+  /**
+   * Optional IANA timezone identifier used to evaluate and group time-based fields. Defaults to `UTC`.
+   */
+  "timezone"?: string;
+
+  constructor(payload) {
+    this.timezone = payload["timezone"];
   }
 }
 
@@ -196,6 +212,31 @@ export interface QueryJobListInstancePageOptions {
 
 export interface QueryJobContext {
   /**
+   * Remove a QueryJobInstance
+   *
+   * @param callback - Callback to handle processed record
+   *
+   * @returns Resolves to processed QueryJobInstance
+   */
+  remove(
+    callback?: (error: Error | null, item?: QueryJobInstance) => any
+  ): Promise<QueryJobInstance>;
+
+  /**
+   * Remove a QueryJobInstance and return HTTP info
+   *
+   * @param callback - Callback to handle processed record
+   *
+   * @returns Resolves to processed QueryJobInstance with HTTP metadata
+   */
+  removeWithHttpInfo(
+    callback?: (
+      error: Error | null,
+      item?: ApiResponse<QueryJobInstance>
+    ) => any
+  ): Promise<ApiResponse<QueryJobInstance>>;
+
+  /**
    * Fetch a QueryJobInstance
    *
    * @param callback - Callback to handle processed record
@@ -242,6 +283,72 @@ export class QueryJobContextImpl implements QueryJobContext {
 
     this._solution = { operationId };
     this._uri = `/InsightsDomains/Conversations/QueryJobs/${operationId}`;
+  }
+
+  remove(
+    callback?: (error: Error | null, item?: QueryJobInstance) => any
+  ): Promise<QueryJobInstance> {
+    const headers: any = {};
+    headers["Accept"] = "application/json";
+
+    const instance = this;
+    let operationVersion = instance._version,
+      operationPromise = operationVersion.fetch({
+        uri: instance._uri,
+        method: "delete",
+        headers,
+      });
+
+    operationPromise = operationPromise.then(
+      (payload) =>
+        new QueryJobInstance(
+          operationVersion,
+          payload,
+          instance._solution.operationId
+        )
+    );
+
+    operationPromise = instance._version.setPromiseCallback(
+      operationPromise,
+      callback
+    );
+    return operationPromise;
+  }
+
+  removeWithHttpInfo(
+    callback?: (
+      error: Error | null,
+      item?: ApiResponse<QueryJobInstance>
+    ) => any
+  ): Promise<ApiResponse<QueryJobInstance>> {
+    const headers: any = {};
+    headers["Accept"] = "application/json";
+
+    const instance = this;
+    let operationVersion = instance._version;
+    // DELETE operation that returns a response model
+    let operationPromise = operationVersion
+      .fetchWithResponseInfo<QueryJobResource>({
+        uri: instance._uri,
+        method: "delete",
+        headers,
+      })
+      .then(
+        (response): ApiResponse<QueryJobInstance> => ({
+          ...response,
+          body: new QueryJobInstance(
+            operationVersion,
+            response.body,
+            instance._solution.operationId
+          ),
+        })
+      );
+
+    operationPromise = instance._version.setPromiseCallback(
+      operationPromise,
+      callback
+    );
+    return operationPromise;
   }
 
   fetch(
@@ -328,7 +435,15 @@ export class QueryJobContextImpl implements QueryJobContext {
  */
 export interface InsightsQueryRequest {
   domain?: string;
+  properties?: InsightsQueryRequestProperties;
   query: QueryDefinition;
+}
+
+/**
+ * Nested model for InsightsQueryRequestProperties
+ */
+export interface InsightsQueryRequestProperties {
+  timezone?: string;
 }
 
 /**
@@ -474,6 +589,35 @@ export class QueryJobInstance {
       this._context ||
       new QueryJobContextImpl(this._version, this._solution.operationId);
     return this._context;
+  }
+
+  /**
+   * Remove a QueryJobInstance
+   *
+   * @param callback - Callback to handle processed record
+   *
+   * @returns Resolves to processed QueryJobInstance
+   */
+  remove(
+    callback?: (error: Error | null, item?: QueryJobInstance) => any
+  ): Promise<QueryJobInstance> {
+    return this._proxy.remove(callback);
+  }
+
+  /**
+   * Remove a QueryJobInstance and return HTTP info
+   *
+   * @param callback - Callback to handle processed record
+   *
+   * @returns Resolves to processed QueryJobInstance with HTTP metadata
+   */
+  removeWithHttpInfo(
+    callback?: (
+      error: Error | null,
+      item?: ApiResponse<QueryJobInstance>
+    ) => any
+  ): Promise<ApiResponse<QueryJobInstance>> {
+    return this._proxy.removeWithHttpInfo(callback);
   }
 
   /**

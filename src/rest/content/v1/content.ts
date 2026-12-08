@@ -71,6 +71,20 @@ export class CardAction {
   "code"?: string;
   "webviewSize"?: WebviewSizeType;
   "digitableLine"?: string;
+  "latitude"?: string;
+  "longitude"?: string;
+  "label"?: string;
+  /**
+   * RFC 3339 timestamp, for CALENDAR_EVENT (RCS only).
+   */
+  "startTime"?: string;
+  /**
+   * RFC 3339 timestamp, for CALENDAR_EVENT (RCS only).
+   */
+  "endTime"?: string;
+  "eventTitle"?: string;
+  "eventDescription"?: string;
+  "fallbackURL"?: string;
 
   constructor(payload) {
     this.type = payload["type"];
@@ -81,6 +95,14 @@ export class CardAction {
     this.code = payload["code"];
     this.webviewSize = payload["webview_size"];
     this.digitableLine = payload["digitable_line"];
+    this.latitude = payload["latitude"];
+    this.longitude = payload["longitude"];
+    this.label = payload["label"];
+    this.startTime = payload["startTime"];
+    this.endTime = payload["endTime"];
+    this.eventTitle = payload["eventTitle"];
+    this.eventDescription = payload["eventDescription"];
+    this.fallbackURL = payload["fallbackURL"];
   }
 }
 
@@ -92,7 +114,10 @@ export type CardActionType =
   | "VOICE_CALL"
   | "PIX"
   | "BOLETO"
-  | "PAYMENT_LINK";
+  | "PAYMENT_LINK"
+  | "REQUEST_LOCATION"
+  | "VIEW_LOCATION"
+  | "CALENDAR_EVENT";
 
 export class CarouselAction {
   "type": CarouselActionType;

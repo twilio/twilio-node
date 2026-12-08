@@ -84,6 +84,8 @@ export interface VerificationListInstanceCreateOptions {
   riskCheck?: VerificationRiskCheck;
   /** A string containing a JSON map of key value pairs of tags to be recorded as metadata for the message. The tags will also be included as part of the verification and message status event type payloads. The object may contain up to 10 tags. Keys and values can each be up to 128 characters in length. **This value should not contain PII.** */
   tags?: string;
+  /** The device telemetry identifier produced by the Twilio device fingerprinting SDK for the session requesting the verification. When provided, Verify requests a device risk evaluation before sending the verification and returns its outcome in `risk_response`. Each value can be evaluated only once, so a new one is required for every request, including resends; a reused value is blocked. **This value should not contain PII.** */
+  "risk.telemetryId"?: string;
 }
 
 export interface VerificationContext {
@@ -367,6 +369,7 @@ interface VerificationResource {
   date_created: Date;
   date_updated: Date;
   sna: any;
+  risk_response: string;
   url: string;
 }
 
@@ -394,6 +397,7 @@ export class VerificationInstance {
     this.dateCreated = deserialize.iso8601DateTime(payload.date_created);
     this.dateUpdated = deserialize.iso8601DateTime(payload.date_updated);
     this.sna = payload.sna;
+    this.riskResponse = payload.risk_response;
     this.url = payload.url;
 
     this._solution = { serviceSid, sid: sid || this.sid };
@@ -452,6 +456,10 @@ export class VerificationInstance {
    * The set of fields used for a silent network auth (`sna`) verification. Contains a single field with the URL to be invoked to verify the phone number.
    */
   sna: any;
+  /**
+   * The outcome of the device risk evaluation requested with `Risk.TelemetryId`. Can be: `allow`, `block`, `unavailable` (the risk engine could not be reached in time) or `error` (the risk engine returned an error). Whether a `block` is enforced depends on the service configuration: in log only mode it is recorded and the verification proceeds; when enforced, no verification is created and create returns a 403. Omitted when no evaluation was attempted, either because `Risk.TelemetryId` was not provided or because the account is not enabled for device risk evaluation.
+   */
+  riskResponse: string;
   /**
    * The absolute URL of the Verification resource.
    */
@@ -564,6 +572,7 @@ export class VerificationInstance {
       dateCreated: this.dateCreated,
       dateUpdated: this.dateUpdated,
       sna: this.sna,
+      riskResponse: this.riskResponse,
       url: this.url,
     };
   }
@@ -693,6 +702,8 @@ export function VerificationListInstance(
     if (params["riskCheck"] !== undefined)
       data["RiskCheck"] = params["riskCheck"];
     if (params["tags"] !== undefined) data["Tags"] = params["tags"];
+    if (params["risk.telemetryId"] !== undefined)
+      data["Risk.TelemetryId"] = params["risk.telemetryId"];
 
     const headers: any = {};
     headers["Content-Type"] = "application/x-www-form-urlencoded";
@@ -779,6 +790,8 @@ export function VerificationListInstance(
     if (params["riskCheck"] !== undefined)
       data["RiskCheck"] = params["riskCheck"];
     if (params["tags"] !== undefined) data["Tags"] = params["tags"];
+    if (params["risk.telemetryId"] !== undefined)
+      data["Risk.TelemetryId"] = params["risk.telemetryId"];
 
     const headers: any = {};
     headers["Content-Type"] = "application/x-www-form-urlencoded";
