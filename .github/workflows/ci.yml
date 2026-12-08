@@ -25,8 +25,8 @@ jobs:
       - uses: twilio/sdk-actions/npm-lockfile-hygiene@92309d9bbcfcf2b4e786332e61db42d888477094 # todo: update this sha to main
         with:
           package-manager: pnpm
-          # Off until the scan handles a lockfile with no URLs (pnpm's usual): grep's no-match exit fails it.
-          scan: 'false'
+#          # Off until the scan handles a lockfile with no URLs (pnpm's usual): grep's no-match exit fails it.
+#          scan: 'false'
 
   test:
     name: Test - Node ${{ matrix.node-version }}
