@@ -20,6 +20,7 @@ import { BulkContactsListInstance } from "./v1/bulkContacts";
 import { ComplianceSignalsCheckListInstance } from "./v1/complianceSignalsCheck";
 import { CredentialListInstance } from "./v1/credential";
 import { MessagingGeopermissionsListInstance } from "./v1/messagingGeopermissions";
+import { MessagingGeopermissionsInheritanceListInstance } from "./v1/messagingGeopermissionsInheritance";
 import { MessagingSmsPumpingProtectionListInstance } from "./v1/messagingSmsPumpingProtection";
 import { SafelistListInstance } from "./v1/safelist";
 import { SecondaryAuthTokenListInstance } from "./v1/secondaryAuthToken";
@@ -46,6 +47,8 @@ export default class V1 extends Version {
   protected _credentials?: CredentialListInstance;
   /** messagingGeopermissions - { Twilio.Accounts.V1.MessagingGeopermissionsListInstance } resource */
   protected _messagingGeopermissions?: MessagingGeopermissionsListInstance;
+  /** messagingGeopermissionsInheritance - { Twilio.Accounts.V1.MessagingGeopermissionsInheritanceListInstance } resource */
+  protected _messagingGeopermissionsInheritance?: MessagingGeopermissionsInheritanceListInstance;
   /** messagingSmsPumpingProtection - { Twilio.Accounts.V1.MessagingSmsPumpingProtectionListInstance } resource */
   protected _messagingSmsPumpingProtection?: MessagingSmsPumpingProtectionListInstance;
   /** safelist - { Twilio.Accounts.V1.SafelistListInstance } resource */
@@ -91,6 +94,14 @@ export default class V1 extends Version {
       this._messagingGeopermissions ||
       MessagingGeopermissionsListInstance(this);
     return this._messagingGeopermissions;
+  }
+
+  /** Getter for messagingGeopermissionsInheritance resource */
+  get messagingGeopermissionsInheritance(): MessagingGeopermissionsInheritanceListInstance {
+    this._messagingGeopermissionsInheritance =
+      this._messagingGeopermissionsInheritance ||
+      MessagingGeopermissionsInheritanceListInstance(this);
+    return this._messagingGeopermissionsInheritance;
   }
 
   /** Getter for messagingSmsPumpingProtection resource */

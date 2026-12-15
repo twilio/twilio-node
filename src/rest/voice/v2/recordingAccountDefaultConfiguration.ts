@@ -74,6 +74,10 @@ export class VoiceV2ConfigurationRecordingConfiguration {
    * The features to apply to this recording.
    */
   "features"?: Array<VoiceV2ConfigurationRecordingFeature> | null;
+  /**
+   * The media transformations to apply to this recording.
+   */
+  "mediaTransformations"?: Array<VoiceV2ConfigurationRecordingMediaTransformation> | null;
 
   constructor(payload) {
     this.configurationType = payload["configurationType"];
@@ -82,6 +86,7 @@ export class VoiceV2ConfigurationRecordingConfiguration {
     this.conferenceRecordingStatusCallback =
       payload["conferenceRecordingStatusCallback"];
     this.features = payload["features"];
+    this.mediaTransformations = payload["mediaTransformations"];
   }
 }
 
@@ -105,6 +110,30 @@ export class VoiceV2ConfigurationRecordingFeature {
   constructor(payload) {
     this.type = payload["type"];
     this.featureId = payload["featureId"];
+    this.description = payload["description"];
+  }
+}
+
+/**
+ * A media transformation to apply to a recording.
+ */
+export class VoiceV2ConfigurationRecordingMediaTransformation {
+  /**
+   * The type of media transformation.
+   */
+  "type": string;
+  /**
+   * The ID of the media transformation.
+   */
+  "mediaTransformationId": string;
+  /**
+   * The description of the media transformation.
+   */
+  "description"?: string | null;
+
+  constructor(payload) {
+    this.type = payload["type"];
+    this.mediaTransformationId = payload["mediaTransformationId"];
     this.description = payload["description"];
   }
 }

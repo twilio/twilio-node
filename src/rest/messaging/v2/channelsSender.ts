@@ -60,6 +60,10 @@ export class MessagingV2ChannelsSenderConfiguration {
    * The account type for ISV Account Type Migration. Set to \'ISV\' or \'ISVSubAccount\' to configure, empty string to clear, or omit to preserve the existing value.
    */
   "accountType"?: string | null;
+  /**
+   * A user access token for the sender. Write-only; it is never returned in responses.
+   */
+  "userAccessToken"?: string | null;
 
   constructor(payload) {
     this.wabaId = payload["waba_id"];
@@ -67,6 +71,7 @@ export class MessagingV2ChannelsSenderConfiguration {
     this.verificationCode = payload["verification_code"];
     this.voiceApplicationSid = payload["voice_application_sid"];
     this.accountType = payload["account_type"];
+    this.userAccessToken = payload["user_access_token"];
   }
 }
 

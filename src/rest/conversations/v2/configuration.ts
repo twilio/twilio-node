@@ -153,6 +153,10 @@ export class CreateConfigurationRequest {
    * Whether memory extraction is enabled for conversations under this configuration. Defaults to false.
    */
   "memoryExtractionEnabled"?: boolean;
+  /**
+   * The ID of the redaction configuration applied to communications in this configuration\'s conversations.
+   */
+  "redactionConfigurationId"?: string;
   "conversationsV1Bridge"?: CreateConfigurationRequestConversationsV1Bridge;
 
   constructor(payload) {
@@ -164,6 +168,7 @@ export class CreateConfigurationRequest {
     this.statusCallbacks = payload["statusCallbacks"];
     this.intelligenceConfigurationIds = payload["intelligenceConfigurationIds"];
     this.memoryExtractionEnabled = payload["memoryExtractionEnabled"];
+    this.redactionConfigurationId = payload["redactionConfigurationId"];
     this.conversationsV1Bridge = payload["conversationsV1Bridge"];
   }
 }
@@ -274,6 +279,10 @@ export class PatchConfigurationRequest {
    * Whether memory extraction is enabled for conversations under this configuration.
    */
   "memoryExtractionEnabled"?: boolean | null;
+  /**
+   * The ID of the redaction configuration applied to communications in this configuration\'s conversations.
+   */
+  "redactionConfigurationId"?: string | null;
   "conversationsV1Bridge"?: PatchConfigurationRequestConversationsV1Bridge | null;
 
   constructor(payload) {
@@ -285,6 +294,7 @@ export class PatchConfigurationRequest {
     this.statusCallbacks = payload["statusCallbacks"];
     this.intelligenceConfigurationIds = payload["intelligenceConfigurationIds"];
     this.memoryExtractionEnabled = payload["memoryExtractionEnabled"];
+    this.redactionConfigurationId = payload["redactionConfigurationId"];
     this.conversationsV1Bridge = payload["conversationsV1Bridge"];
   }
 }
@@ -342,6 +352,10 @@ export class UpdateConfigurationRequest {
    * Whether memory extraction is enabled for conversations under this configuration. Defaults to false.
    */
   "memoryExtractionEnabled"?: boolean;
+  /**
+   * The ID of the redaction configuration applied to communications in this configuration\'s conversations.
+   */
+  "redactionConfigurationId"?: string;
   "conversationsV1Bridge"?: CreateConfigurationRequestConversationsV1Bridge;
 
   constructor(payload) {
@@ -353,6 +367,7 @@ export class UpdateConfigurationRequest {
     this.statusCallbacks = payload["statusCallbacks"];
     this.intelligenceConfigurationIds = payload["intelligenceConfigurationIds"];
     this.memoryExtractionEnabled = payload["memoryExtractionEnabled"];
+    this.redactionConfigurationId = payload["redactionConfigurationId"];
     this.conversationsV1Bridge = payload["conversationsV1Bridge"];
   }
 }
@@ -1157,6 +1172,7 @@ export interface CreateConfigurationRequest {
   statusCallbacks?: Array<CreateConfigurationRequestStatusCallbacks>;
   intelligenceConfigurationIds?: Array<string>;
   memoryExtractionEnabled?: boolean;
+  redactionConfigurationId?: string;
   conversationsV1Bridge?: CreateConfigurationRequestConversationsV1Bridge;
 }
 
@@ -1214,6 +1230,7 @@ export interface PatchConfigurationRequest {
   statusCallbacks?: Array<UpdateConfigurationRequestStatusCallbacks> | null;
   intelligenceConfigurationIds?: Array<string> | null;
   memoryExtractionEnabled?: boolean | null;
+  redactionConfigurationId?: string | null;
   conversationsV1Bridge?: PatchConfigurationRequestConversationsV1Bridge | null;
 }
 
@@ -1246,6 +1263,7 @@ export interface UpdateConfigurationRequest {
   statusCallbacks?: Array<UpdateConfigurationRequestStatusCallbacks>;
   intelligenceConfigurationIds?: Array<string>;
   memoryExtractionEnabled?: boolean;
+  redactionConfigurationId?: string;
   conversationsV1Bridge?: CreateConfigurationRequestConversationsV1Bridge;
 }
 

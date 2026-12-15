@@ -22,6 +22,7 @@ const serialize = require("../../../base/serialize");
 import { isValidPathParam } from "../../../base/utility";
 import { ApiResponse } from "../../../base/ApiResponse";
 import { AccessTokenListInstance } from "./service/accessToken";
+import { AitProtectionListInstance } from "./service/aitProtection";
 import { ApproveChallengeListInstance } from "./service/approveChallenge";
 import { EntityListInstance } from "./service/entity";
 import { MessagingConfigurationListInstance } from "./service/messagingConfiguration";
@@ -32,6 +33,30 @@ import { RateLimitListInstance } from "./service/rateLimit";
 import { VerificationListInstance } from "./service/verification";
 import { VerificationCheckListInstance } from "./service/verificationCheck";
 import { WebhookListInstance } from "./service/webhook";
+
+/**
+ * The Twilio Email settings of the Service.
+ */
+export class VerifyV2ServiceEmail {
+  /**
+   * The email address to use as the sender of Verify emails for the service.
+   */
+  "from"?: string;
+  /**
+   * The name to display as the sender of Verify emails for the service.
+   */
+  "fromName"?: string;
+  /**
+   * The ID of the Twilio Email content template that Verify uses to build the emails of the service. Not to be confused with `default_template_sid`, a Verify template available for the SMS, RBM and WhatsApp channels.
+   */
+  "templateId"?: string;
+
+  constructor(payload) {
+    this.from = payload["from"];
+    this.fromName = payload["from_name"];
+    this.templateId = payload["template_id"];
+  }
+}
 
 /**
  * Options to pass to update a ServiceInstance
@@ -87,6 +112,12 @@ export interface ServiceContextUpdateOptions {
   "passkeys.discoverableCredentials"?: string;
   /** The User Verification for Passkeys. This is the type of user verification that will be used to create Passkeys. It can be empty or it can have the values `required`, `preferred` or `discouraged`. */
   "passkeys.userVerification"?: string;
+  /** The email address to use as the sender of Verify emails for the service. */
+  "email.from"?: string;
+  /** The name to display as the sender of Verify emails for the service. */
+  "email.fromName"?: string;
+  /** The ID of the Twilio Email content template that Verify uses to build the emails of the service. Not to be confused with `DefaultTemplateSid`, a Verify template available for the SMS, RBM and WhatsApp channels. */
+  "email.templateId"?: string;
   /** Whether to allow verifications from the service to reach the stream-events sinks if configured */
   verifyEventSubscriptionEnabled?: boolean;
 }
@@ -145,6 +176,12 @@ export interface ServiceListInstanceCreateOptions {
   "passkeys.discoverableCredentials"?: string;
   /** The User Verification for Passkeys. This is the type of user verification that will be used to create Passkeys. It can be empty or it can have the values `required`, `preferred` or `discouraged`. */
   "passkeys.userVerification"?: string;
+  /** The email address to use as the sender of Verify emails for the service. */
+  "email.from"?: string;
+  /** The name to display as the sender of Verify emails for the service. */
+  "email.fromName"?: string;
+  /** The ID of the Twilio Email content template that Verify uses to build the emails of the service. Not to be confused with `DefaultTemplateSid`, a Verify template available for the SMS, RBM and WhatsApp channels. */
+  "email.templateId"?: string;
   /** Whether to allow verifications from the service to reach the stream-events sinks if configured */
   verifyEventSubscriptionEnabled?: boolean;
 }
@@ -187,6 +224,7 @@ export interface ServiceListInstancePageOptions {
 
 export interface ServiceContext {
   accessTokens: AccessTokenListInstance;
+  aitProtection: AitProtectionListInstance;
   approveChallenge: ApproveChallengeListInstance;
   entities: EntityListInstance;
   messagingConfigurations: MessagingConfigurationListInstance;
@@ -304,6 +342,7 @@ export class ServiceContextImpl implements ServiceContext {
   protected _uri: string;
 
   protected _accessTokens?: AccessTokenListInstance;
+  protected _aitProtection?: AitProtectionListInstance;
   protected _approveChallenge?: ApproveChallengeListInstance;
   protected _entities?: EntityListInstance;
   protected _messagingConfigurations?: MessagingConfigurationListInstance;
@@ -329,6 +368,13 @@ export class ServiceContextImpl implements ServiceContext {
       this._accessTokens ||
       AccessTokenListInstance(this._version, this._solution.sid);
     return this._accessTokens;
+  }
+
+  get aitProtection(): AitProtectionListInstance {
+    this._aitProtection =
+      this._aitProtection ||
+      AitProtectionListInstance(this._version, this._solution.sid);
+    return this._aitProtection;
   }
 
   get approveChallenge(): ApproveChallengeListInstance {
@@ -571,6 +617,12 @@ export class ServiceContextImpl implements ServiceContext {
         params["passkeys.discoverableCredentials"];
     if (params["passkeys.userVerification"] !== undefined)
       data["Passkeys.UserVerification"] = params["passkeys.userVerification"];
+    if (params["email.from"] !== undefined)
+      data["Email.From"] = params["email.from"];
+    if (params["email.fromName"] !== undefined)
+      data["Email.FromName"] = params["email.fromName"];
+    if (params["email.templateId"] !== undefined)
+      data["Email.TemplateId"] = params["email.templateId"];
     if (params["verifyEventSubscriptionEnabled"] !== undefined)
       data["VerifyEventSubscriptionEnabled"] = serialize.bool(
         params["verifyEventSubscriptionEnabled"]
@@ -670,6 +722,12 @@ export class ServiceContextImpl implements ServiceContext {
         params["passkeys.discoverableCredentials"];
     if (params["passkeys.userVerification"] !== undefined)
       data["Passkeys.UserVerification"] = params["passkeys.userVerification"];
+    if (params["email.from"] !== undefined)
+      data["Email.From"] = params["email.from"];
+    if (params["email.fromName"] !== undefined)
+      data["Email.FromName"] = params["email.fromName"];
+    if (params["email.templateId"] !== undefined)
+      data["Email.TemplateId"] = params["email.templateId"];
     if (params["verifyEventSubscriptionEnabled"] !== undefined)
       data["VerifyEventSubscriptionEnabled"] = serialize.bool(
         params["verifyEventSubscriptionEnabled"]
@@ -742,6 +800,7 @@ interface ServiceResource {
   default_template_sid: string;
   whatsapp: any;
   passkeys: any;
+  email: VerifyV2ServiceEmail;
   verify_event_subscription_enabled: boolean;
   date_created: Date;
   date_updated: Date;
@@ -770,6 +829,10 @@ export class ServiceInstance {
     this.defaultTemplateSid = payload.default_template_sid;
     this.whatsapp = payload.whatsapp;
     this.passkeys = payload.passkeys;
+    this.email =
+      payload.email !== null && payload.email !== undefined
+        ? new VerifyV2ServiceEmail(payload.email)
+        : null;
     this.verifyEventSubscriptionEnabled =
       payload.verify_event_subscription_enabled;
     this.dateCreated = deserialize.iso8601DateTime(payload.date_created);
@@ -835,6 +898,7 @@ export class ServiceInstance {
   defaultTemplateSid: string;
   whatsapp: any;
   passkeys: any;
+  email: VerifyV2ServiceEmail;
   /**
    * Whether to allow verifications from the service to reach the stream-events sinks if configured
    */
@@ -983,6 +1047,13 @@ export class ServiceInstance {
   }
 
   /**
+   * Access the aitProtection.
+   */
+  aitProtection(): AitProtectionListInstance {
+    return this._proxy.aitProtection;
+  }
+
+  /**
    * Access the approveChallenge.
    */
   approveChallenge(): ApproveChallengeListInstance {
@@ -1075,6 +1146,7 @@ export class ServiceInstance {
       defaultTemplateSid: this.defaultTemplateSid,
       whatsapp: this.whatsapp,
       passkeys: this.passkeys,
+      email: this.email,
       verifyEventSubscriptionEnabled: this.verifyEventSubscriptionEnabled,
       dateCreated: this.dateCreated,
       dateUpdated: this.dateUpdated,
@@ -1357,6 +1429,12 @@ export function ServiceListInstance(version: V2): ServiceListInstance {
         params["passkeys.discoverableCredentials"];
     if (params["passkeys.userVerification"] !== undefined)
       data["Passkeys.UserVerification"] = params["passkeys.userVerification"];
+    if (params["email.from"] !== undefined)
+      data["Email.From"] = params["email.from"];
+    if (params["email.fromName"] !== undefined)
+      data["Email.FromName"] = params["email.fromName"];
+    if (params["email.templateId"] !== undefined)
+      data["Email.TemplateId"] = params["email.templateId"];
     if (params["verifyEventSubscriptionEnabled"] !== undefined)
       data["VerifyEventSubscriptionEnabled"] = serialize.bool(
         params["verifyEventSubscriptionEnabled"]
@@ -1455,6 +1533,12 @@ export function ServiceListInstance(version: V2): ServiceListInstance {
         params["passkeys.discoverableCredentials"];
     if (params["passkeys.userVerification"] !== undefined)
       data["Passkeys.UserVerification"] = params["passkeys.userVerification"];
+    if (params["email.from"] !== undefined)
+      data["Email.From"] = params["email.from"];
+    if (params["email.fromName"] !== undefined)
+      data["Email.FromName"] = params["email.fromName"];
+    if (params["email.templateId"] !== undefined)
+      data["Email.TemplateId"] = params["email.templateId"];
     if (params["verifyEventSubscriptionEnabled"] !== undefined)
       data["VerifyEventSubscriptionEnabled"] = serialize.bool(
         params["verifyEventSubscriptionEnabled"]

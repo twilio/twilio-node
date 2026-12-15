@@ -118,6 +118,7 @@ export class KnowledgeSourceTypes {
    * Processing errors encountered during web crawling, grouped by title. Array of error groups, where each group has a title and list of error instances. Only present when crawl errors occurred.
    */
   "errors"?: Array<KnowledgeErrorGroup>;
+  "urlFilters"?: WebUrlFilters;
   /**
    * Name of the file to be uploaded
    */
@@ -143,6 +144,7 @@ export class KnowledgeSourceTypes {
     this.crawlDepth = payload["crawlDepth"];
     this.crawlPeriod = payload["crawlPeriod"];
     this.errors = payload["errors"];
+    this.urlFilters = payload["urlFilters"];
     this.fileName = payload["fileName"];
     this.fileSize = payload["fileSize"];
     this.mimeType = payload["mimeType"];
@@ -160,6 +162,25 @@ export type SupportedFileMimeType =
   | "application/pdf"
   | "text/tab-separated-values"
   | "text/plain";
+
+/**
+ * Regular expression rules that decide which crawled URLs are kept. Patterns use RE2 syntax (Go regexp; lookaround and backreferences are rejected) and are matched with an unanchored search against the URL path plus query string. Scheme, host and fragment are not included. A URL is crawled when it matches at least one include pattern (an empty or absent include list allows all) and no exclude pattern. The starting URL must be allowed by the filters, otherwise the request is rejected with 400 and error code 420040. An invalid include pattern is rejected with 400 and error code 420037, and an invalid exclude pattern with error code 420038. A pattern whose estimated size is too large is rejected with 400 and error code 420041. When one pattern is over budget the message names the list and the pattern index; when only the combined size of a list is over budget it names the list. Size is our estimate of the compiled program, not an exact count. Each pattern is limited to an estimated size of about 7,500 instructions and all patterns in one list to about 37,500. For example, . repeated more than about 930 times (.{1000}) exceeds the budget, and so does a Unicode class such as \\pL repeated 3 or more times (\\pL{3}). Simplify such a pattern or split it into several. On update, omitting urlFilters or a list keeps the stored value and an empty list clears it. A cleared list is omitted from responses. This field is in beta. For accounts without the beta enabled, a non-empty includePatterns or excludePatterns is rejected with 400 and error code 420039, and an empty list is accepted.
+ */
+export class WebUrlFilters {
+  /**
+   * Patterns a URL must match to be crawled. Empty means all URLs.
+   */
+  "includePatterns"?: Array<string>;
+  /**
+   * Patterns that exclude a matching URL from the crawl. Exclusion wins over inclusion.
+   */
+  "excludePatterns"?: Array<string>;
+
+  constructor(payload) {
+    this.includePatterns = payload["includePatterns"];
+    this.excludePatterns = payload["excludePatterns"];
+  }
+}
 
 /**
  * Options to pass to update a KnowledgeInstance
