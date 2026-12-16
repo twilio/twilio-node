@@ -4,7 +4,8 @@ name: RC publish
 # after an "RC release" run (rc-release.yml, on a v{N}-rc-{M} branch) succeeds. That run is
 # unprivileged and executes the branch's code, so everything it reports is untrusted: this
 # workflow runs from the default branch, re-checks the run, the branch and the tarball itself,
-# and never runs code from the branch or the tarball.
+# and never runs code from the branch. Tarball code runs only in a Docker smoke test with no
+# network, before any registry login.
 #
 # Repo variables:
 #   RC_PUBLISH_ENABLED  'true' to tag, publish and delete the branch; anything else (default):
@@ -50,6 +51,11 @@ jobs:
       sha256: ${{ steps.tarball.outputs.sha256 }}
       latest: ${{ steps.disttags.outputs.latest }}
     steps:
+      - name: Runner has the tools this workflow uses
+        run: |
+          for c in jq gh curl tar sha256sum awk base64; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
+          tar --version | head -1 | grep -q 'GNU tar' || { echo "::error::tar is not GNU tar"; exit 1; }
+
       - name: Check the triggering run
         id: run
         env:
@@ -97,8 +103,13 @@ jobs:
           BASE_SHA=$(gh api "$R/git/ref/heads/$BASE_BRANCH" --jq .object.sha)
           PARENTS=$(gh api "$R/commits/$SHA" --jq '[.parents[].sha] | join(" ")')
           [ "$PARENTS" = "$BASE_SHA" ] || fail "$SHA's parents ($PARENTS) are not $BASE_BRANCH's tip ($BASE_SHA)"
-          AUTHOR=$(gh api "$R/commits/$SHA" --jq '.author.login // ""')
+          # Fern's push-mode commits (e.g. twilio-internal/twilio-node e415a59e) are authored by
+          # fern-api[bot], committed by web-flow and signature-verified.
+          gh api "$R/commits/$SHA" --jq '[.author.login // "", .committer.login // "", (.commit.verification.verified | tostring)] | join(" ")' > "$RUNNER_TEMP/commit"
+          read -r AUTHOR COMMITTER VERIFIED < "$RUNNER_TEMP/commit"
           [ "$AUTHOR" = "$FERN_LOGIN" ] || fail "$SHA is authored by '$AUTHOR', not $FERN_LOGIN"
+          [ "$COMMITTER" = "$FERN_LOGIN" ] || [ "$COMMITTER" = web-flow ] || fail "$SHA is committed by '$COMMITTER'"
+          [ "$VERIFIED" = true ] || fail "$SHA's signature is not verified"
           BASE_MAJOR=$(gh api "$R/contents/package.json?ref=$BASE_SHA" --jq .content | base64 -d | jq -r '.version | split(".")[0]')
           N=${VERSION%%.*}
           [[ "$BASE_MAJOR" =~ ^[0-9]+$ ]] && [ "$N" = "$((BASE_MAJOR + 1))" ] || fail "N=$N but $BASE_BRANCH is major $BASE_MAJOR"
@@ -218,6 +229,10 @@ jobs:
           npm publish "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "${ARGS[@]}"
 
       # driver docker: builds land in the local image store for the plain docker push below.
+      - name: Runner has the tools this job uses
+        run: |
+          for c in jq gh docker sha256sum; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
+
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
         with:
           driver: docker
