@@ -2,8 +2,7 @@
 # Checks that a packed twilio tarball keeps the legacy 6.x surface of a published release.
 #
 # Usage: parity-check.sh <candidate.tgz> [reference]
-#   reference is a published version or a path to a reference .tgz; defaults to the newest
-#   published twilio 6.x.
+#   reference is a published version or a path to a reference .tgz; defaults to npm `latest`.
 #
 # Checks:
 #   1. lib/ is byte-identical to the reference's lib/. With PARITY_ALLOW_LIB_DIFF=1 (PR CI, where
@@ -18,7 +17,7 @@
 set -euo pipefail
 
 CANDIDATE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-REF=${2:-$(npm view 'twilio@6' version --json | node -e 'const v=JSON.parse(require("fs").readFileSync(0));console.log(Array.isArray(v)?v[v.length-1]:v)')}
+REF=${2:-$(npm view twilio dist-tags.latest)}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 echo "Candidate: $CANDIDATE"
