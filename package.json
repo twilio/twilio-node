@@ -50,15 +50,15 @@
     "test": "pnpm test:javascript && pnpm test:typescript",
     "test:javascript": "jest spec --coverage --detectOpenHandles --testPathIgnorePatterns=spec/cluster",
     "test:typescript": "tsc --noEmit",
-    "jshint": "jshint src/rest/** src/base/** src/http/**",
-    "jscs": "eslint src/base/**/**.js src/http/**/**.js --fix",
-    "build": "tsc",
+    "jshint": "jshint src-legacy/rest/** src-legacy/base/** src-legacy/http/**",
+    "jscs": "eslint src-legacy/base/**/**.js src-legacy/http/**/**.js --fix",
+    "build": "tsc -p tsconfig.legacy.json",
     "check": "pnpm jshint && pnpm jscs",
     "ci": "pnpm test && pnpm nsp && pnpm prettier-check",
     "nsp": "pnpm audit --prod",
     "prettier": "prettier --write .",
     "prettier-check": "prettier --check .",
-    "typedoc": "typedoc --entryPointStrategy expand src --out docs --logLevel Error"
+    "typedoc": "typedoc --entryPointStrategy expand src-legacy --out docs --logLevel Error"
   },
   "files": [
     "lib",

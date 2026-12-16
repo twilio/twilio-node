@@ -1,6 +1,6 @@
-import NoAuthCredentialProvider from "../../../src/credential_provider/NoAuthCredentialProvider";
-import NoAuthStrategy from "../../../src/auth_strategy/NoAuthStrategy";
-import Twilio from "../../../src";
+import NoAuthCredentialProvider from "../../../src-legacy/credential_provider/NoAuthCredentialProvider";
+import NoAuthStrategy from "../../../src-legacy/auth_strategy/NoAuthStrategy";
+import Twilio from "../../../src-legacy";
 
 describe("NoAuthCredentialProvider Constructor", () => {
   const noAuthCredentialProvider =

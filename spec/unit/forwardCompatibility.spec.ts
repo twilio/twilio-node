@@ -1,4 +1,4 @@
-import { MessageInstance } from "../../src/rest/api/v2010/account/message";
+import { MessageInstance } from "../../src-legacy/rest/api/v2010/account/message";
 import {
   ChannelsSenderInstance,
   MessagingV2ChannelsSenderConfiguration,
@@ -7,14 +7,14 @@ import {
   MessagingV2ChannelsSenderProperties,
   MessagingV2ChannelsSenderOfflineReasonsItems,
   MessagingV2RcsComplianceResponse,
-} from "../../src/rest/messaging/v2/channelsSender";
+} from "../../src-legacy/rest/messaging/v2/channelsSender";
 import {
   RecallInstance,
   RecallObservationInfo,
   RecallSummaryInfo,
   Communication,
   MemoryRetrievalResponseMeta,
-} from "../../src/rest/memory/v1/recall";
+} from "../../src-legacy/rest/memory/v1/recall";
 
 function buildBaseMessagePayload(): Record<string, any> {
   return {

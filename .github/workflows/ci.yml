@@ -59,6 +59,15 @@ jobs:
         run: pnpm run ci
       - run: pnpm build
 
+      # Legacy surface vs the latest published release (lib/ may differ: Librarian regenerates it).
+      - name: Parity check
+        if: matrix.node-version == '24'
+        env:
+          PARITY_ALLOW_LIB_DIFF: '1'
+        run: |
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          .github/scripts/parity-check.sh "$RUNNER_TEMP"/twilio-*.tgz "$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)"
+
       - name: Run cluster tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
         env:

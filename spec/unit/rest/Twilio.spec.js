@@ -1,5 +1,5 @@
 import nock from "nock";
-import Twilio from "../../../src/";
+import Twilio from "../../../src-legacy/";
 
 describe("client", () => {
   let client;

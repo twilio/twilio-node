@@ -1,4 +1,4 @@
-import NoAuthStrategy from "../../../src/auth_strategy/NoAuthStrategy";
+import NoAuthStrategy from "../../../src-legacy/auth_strategy/NoAuthStrategy";
 
 describe("NoAuthStrategy constructor", function () {
   const noAuthStrategy = new NoAuthStrategy();

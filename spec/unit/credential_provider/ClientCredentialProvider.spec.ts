@@ -1,5 +1,5 @@
-import ClientCredentialProvider from "../../../src/credential_provider/ClientCredentialProvider";
-import TokenAuthStrategy from "../../../src/auth_strategy/TokenAuthStrategy";
+import ClientCredentialProvider from "../../../src-legacy/credential_provider/ClientCredentialProvider";
+import TokenAuthStrategy from "../../../src-legacy/auth_strategy/TokenAuthStrategy";
 
 describe("ClientCredentialProvider Constructor", () => {
   const clientCredentialProvider =

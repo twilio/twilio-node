@@ -1,4 +1,4 @@
-import ApiTokenManager from "../../../../src/http/bearer_token/ApiTokenManager";
+import ApiTokenManager from "../../../../src-legacy/http/bearer_token/ApiTokenManager";
 import axios from "axios";
 import { jest } from "@jest/globals";
 
