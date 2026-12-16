@@ -594,7 +594,7 @@ export class StoreInstance {
    */
   status?: string;
   /**
-   * The ID of the associated intelligence service that was provisioned for memory extraction.
+   * Deprecated and always null.
    */
   intelligenceServiceId?: string;
   /**

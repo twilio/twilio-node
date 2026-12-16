@@ -15,6 +15,7 @@
 import LookupsBase from "../LookupsBase";
 import Version from "../../base/Version";
 import { BucketListInstance } from "./v2/bucket";
+import { JobListInstance } from "./v2/job";
 import { LookupOverrideListInstance } from "./v2/lookupOverride";
 import { PhoneNumberListInstance } from "./v2/phoneNumber";
 import { QueryListInstance } from "./v2/query";
@@ -32,6 +33,8 @@ export default class V2 extends Version {
 
   /** bucket - { Twilio.Lookups.V2.BucketListInstance } resource */
   protected _bucket?: BucketListInstance;
+  /** jobs - { Twilio.Lookups.V2.JobListInstance } resource */
+  protected _jobs?: JobListInstance;
   /** lookupOverrides - { Twilio.Lookups.V2.LookupOverrideListInstance } resource */
   protected _lookupOverrides?: LookupOverrideListInstance;
   /** phoneNumbers - { Twilio.Lookups.V2.PhoneNumberListInstance } resource */
@@ -45,6 +48,12 @@ export default class V2 extends Version {
   get bucket(): BucketListInstance {
     this._bucket = this._bucket || BucketListInstance(this);
     return this._bucket;
+  }
+
+  /** Getter for jobs resource */
+  get jobs(): JobListInstance {
+    this._jobs = this._jobs || JobListInstance(this);
+    return this._jobs;
   }
 
   /** Getter for lookupOverrides resource */

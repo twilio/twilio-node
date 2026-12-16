@@ -259,6 +259,120 @@ export class ListItem {
   }
 }
 
+/**
+ * Boleto payment.
+ */
+export class PayBoleto {
+  /**
+   * ORDER_DETAILS or ORDER_STATUS. Variables are not supported.
+   */
+  "type": string;
+  /**
+   * The Boleto digitable line, copied to the clipboard when the user taps the Boleto button. Required when type is ORDER_DETAILS, and not allowed when type is ORDER_STATUS.
+   */
+  "digitableLine"?: string;
+  /**
+   * Order status, one of pending, processing, partially-shipped, shipped, completed or canceled. Required when type is ORDER_STATUS, and not allowed when type is ORDER_DETAILS.
+   */
+  "status"?: string;
+
+  constructor(payload) {
+    this.type = payload["type"];
+    this.digitableLine = payload["digitable_line"];
+    this.status = payload["status"];
+  }
+}
+
+export class PayOffsiteCardPay {
+  /**
+   * The last four digits of the card, shown to the user before they confirm the payment. Must be exactly 4 digits unless it contains a variable.
+   */
+  "lastFourDigits": string;
+  /**
+   * The ID of the credential associated with the card, returned in the webhook sent to the merchant after the user confirms the payment.
+   */
+  "credentialId": string;
+
+  constructor(payload) {
+    this.lastFourDigits = payload["last_four_digits"];
+    this.credentialId = payload["credential_id"];
+  }
+}
+
+/**
+ * Payment link.
+ */
+export class PayPaymentLink {
+  /**
+   * ORDER_DETAILS or ORDER_STATUS. Variables are not supported.
+   */
+  "type": string;
+  /**
+   * The payment link, opened in the user\'s browser when they tap the button. Required when type is ORDER_DETAILS, and not allowed when type is ORDER_STATUS.
+   */
+  "uri"?: string;
+  /**
+   * Order status, one of pending, processing, partially-shipped, shipped, completed or canceled. Required when type is ORDER_STATUS, and not allowed when type is ORDER_DETAILS.
+   */
+  "status"?: string;
+
+  constructor(payload) {
+    this.type = payload["type"];
+    this.uri = payload["uri"];
+    this.status = payload["status"];
+  }
+}
+
+/**
+ * One Tap payment with a card stored off site.
+ */
+export class PayPaymentOffsiteCard {
+  /**
+   * OFFSITE_CARD_PAY. Variables are not supported.
+   */
+  "type": string;
+  "offsiteCardPay": PayOffsiteCardPay;
+
+  constructor(payload) {
+    this.type = payload["type"];
+    this.offsiteCardPay = payload["offsite_card_pay"];
+  }
+}
+
+/**
+ * Pix payment. Provide status for an order status message, or code, key and key_type for an order details message.
+ */
+export class PayPix {
+  /**
+   * ORDER_DETAILS or ORDER_STATUS. Variables are not supported.
+   */
+  "type": string;
+  /**
+   * The Pix code string. Required with key and key_type when type is ORDER_DETAILS.
+   */
+  "code"?: string;
+  /**
+   * The Pix key value. Required with code and key_type when type is ORDER_DETAILS.
+   */
+  "key"?: string;
+  /**
+   * CPF, CNPJ, EMAIL, PHONE or EVP. Required with code and key when type is ORDER_DETAILS.
+   */
+  "keyType"?: string;
+  /**
+   * Order status, one of pending, processing, partially-shipped, shipped, completed or canceled. Required when type is ORDER_STATUS.
+   */
+  "status"?: string;
+
+  constructor(payload) {
+    this.type = payload["type"];
+    this.code = payload["code"];
+    this.key = payload["key"];
+    this.keyType = payload["key_type"];
+    this.status = payload["status"];
+  }
+}
+
 export class QuickReplyAction {
   "type"?: QuickReplyActionType;
   "title": string;
@@ -406,6 +520,88 @@ export class TwilioMedia {
 }
 
 /**
+ * twilio/pay is used to complete a financial transaction over WhatsApp. At least one of payment_url, pix, boleto, payment_link or payment_offsite_card is required. Most fields support variables.
+ */
+export class TwilioPay {
+  /**
+   * Unique identifier for the order or payment, provided by the business. Maximum 35 characters, using letters, digits, dot, underscore and hyphen.
+   */
+  "paymentId": string;
+  /**
+   * Body text of the message. Maximum 1,024 characters.
+   */
+  "body": string;
+  /**
+   * Name of the merchant, business or seller. Maximum 64 characters.
+   */
+  "merchantName": string;
+  /**
+   * Identifier of the merchant.
+   */
+  "merchantIdentifier"?: string;
+  /**
+   * ISO 3166-1 alpha-2 country code, for example BR.
+   */
+  "countryCode": string;
+  /**
+   * ISO 4217 currency code, for example BRL.
+   */
+  "currencyCode": string;
+  /**
+   * A stringified array of items. Each item has label (maximum 60 characters), amount (not negative, up to 2 decimal places), and optionally id and quantity (not negative). For example \"[{\\\"label\\\":\\\"Apple\\\",\\\"amount\\\":\\\"3.00\\\",\\\"id\\\":\\\"apple\\\",\\\"quantity\\\":\\\"1\\\"}]\".
+   */
+  "items": string;
+  /**
+   * An http or https payment URL.
+   */
+  "paymentUrl"?: string;
+  "pix"?: PayPix;
+  "boleto"?: PayBoleto;
+  "paymentLink"?: PayPaymentLink;
+  "paymentOffsiteCard"?: PayPaymentOffsiteCard;
+  /**
+   * Integer of at least 300 that sets when the order expires.
+   */
+  "orderExpiration"?: string;
+  /**
+   * Text explaining when the order expires. Maximum 120 characters.
+   */
+  "orderExpirationDescription"?: string;
+  /**
+   * Total cost of the items.
+   */
+  "subtotalAmount"?: string;
+  /**
+   * Label for the total. Maximum 60 characters.
+   */
+  "totalLabel"?: string;
+  /**
+   * Total cost of the items and all fees.
+   */
+  "totalAmount": string;
+
+  constructor(payload) {
+    this.paymentId = payload["payment_id"];
+    this.body = payload["body"];
+    this.merchantName = payload["merchant_name"];
+    this.merchantIdentifier = payload["merchant_identifier"];
+    this.countryCode = payload["country_code"];
+    this.currencyCode = payload["currency_code"];
+    this.items = payload["items"];
+    this.paymentUrl = payload["payment_url"];
+    this.pix = payload["pix"];
+    this.boleto = payload["boleto"];
+    this.paymentLink = payload["payment_link"];
+    this.paymentOffsiteCard = payload["payment_offsite_card"];
+    this.orderExpiration = payload["order_expiration"];
+    this.orderExpirationDescription = payload["order_expiration_description"];
+    this.subtotalAmount = payload["subtotal_amount"];
+    this.totalLabel = payload["total_label"];
+    this.totalAmount = payload["total_amount"];
+  }
+}
+
+/**
  * twilio/quick-reply templates let recipients tap, rather than type, to respond to the message.
  */
 export class TwilioQuickReply {
@@ -459,6 +655,7 @@ export class Types {
   "twilioCarousel"?: TwilioCarousel | null;
   "twilioFlows"?: TwilioFlows | null;
   "twilioSchedule"?: TwilioSchedule | null;
+  "twilioPay"?: TwilioPay | null;
   "whatsappCard"?: WhatsappCard | null;
   "whatsappAuthentication"?: WhatsappAuthentication | null;
   "whatsappFlows"?: WhatsappFlows | null;
@@ -475,6 +672,7 @@ export class Types {
     this.twilioCarousel = payload["twilio/carousel"];
     this.twilioFlows = payload["twilio/flows"];
     this.twilioSchedule = payload["twilio/schedule"];
+    this.twilioPay = payload["twilio/pay"];
     this.whatsappCard = payload["whatsapp/card"];
     this.whatsappAuthentication = payload["whatsapp/authentication"];
     this.whatsappFlows = payload["whatsapp/flows"];
