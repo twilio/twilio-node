@@ -1,8 +1,6 @@
 # Kept when Fern regenerates this repo (Fern deletes everything else).
 .github/
 .gitignore
-.fern/replay.lock
-.fern/replay.yml
 .gitattributes
 
 # Legacy twilio-node (Librarian-generated 6.x). Root files Fern also writes
