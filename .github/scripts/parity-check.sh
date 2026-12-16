@@ -17,11 +17,18 @@
 set -euo pipefail
 
 CANDIDATE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-REF=${2:-$(npm view twilio dist-tags.latest)}
+REF=${2:-$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 echo "Candidate: $CANDIDATE"
-if [ -f "$REF" ]; then REF_SPEC=$(cd "$(dirname "$REF")" && pwd)/$(basename "$REF"); else REF_SPEC="twilio@$REF"; fi
+if [ -f "$REF" ]; then REF_SPEC=$(cd "$(dirname "$REF")" && pwd)/$(basename "$REF")
+else
+  # The reference comes from registry.npmjs.org: a mirror with a minimum release age (Artifactory
+  # curation) hides a release for its first 48 hours.
+  mkdir "$WORK/refpack"
+  (cd "$WORK/refpack" && npm pack --silent --registry https://registry.npmjs.org "twilio@$REF" >/dev/null)
+  REF_SPEC=$(ls "$WORK"/refpack/twilio-*.tgz)
+fi
 echo "Reference: $REF_SPEC"
 
 install() { # <dir> <spec>
