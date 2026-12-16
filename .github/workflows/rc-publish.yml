@@ -11,6 +11,10 @@ name: RC publish
 #                       no tag, `npm publish --dry-run`, Docker build without push, branch kept.
 #   RC_BASE_BRANCH      the branch an RC branch must be one commit ahead of (default main).
 
+run-name: >-
+  RC publish ${{ github.event.workflow_run.head_branch }} ${{ github.event.workflow_run.head_sha }}
+  (rc-release run ${{ github.event.workflow_run.id }}, ${{ vars.RC_PUBLISH_ENABLED == 'true' && 'publish' || 'dry-run' }})
+
 on:
   workflow_run:
     workflows: ['RC release']
@@ -93,6 +97,8 @@ jobs:
           BASE_SHA=$(gh api "$R/git/ref/heads/$BASE_BRANCH" --jq .object.sha)
           PARENTS=$(gh api "$R/commits/$SHA" --jq '[.parents[].sha] | join(" ")')
           [ "$PARENTS" = "$BASE_SHA" ] || fail "$SHA's parents ($PARENTS) are not $BASE_BRANCH's tip ($BASE_SHA)"
+          AUTHOR=$(gh api "$R/commits/$SHA" --jq '.author.login // ""')
+          [ "$AUTHOR" = "$FERN_LOGIN" ] || fail "$SHA is authored by '$AUTHOR', not $FERN_LOGIN"
           BASE_MAJOR=$(gh api "$R/contents/package.json?ref=$BASE_SHA" --jq .content | base64 -d | jq -r '.version | split(".")[0]')
           N=${VERSION%%.*}
           [[ "$BASE_MAJOR" =~ ^[0-9]+$ ]] && [ "$N" = "$((BASE_MAJOR + 1))" ] || fail "N=$N but $BASE_BRANCH is major $BASE_MAJOR"
@@ -120,9 +126,13 @@ jobs:
           SUM=$(sha256sum "$TGZ" | cut -d' ' -f1)
           [ "$SUM" = "$(cut -d' ' -f1 "$TGZ.sha256")" ] || fail "sha256 mismatch"
           # Every entry must be a regular file or directory under package/.
-          tar -tvzf "$TGZ" | awk '{print substr($1,1,1)}' | grep -qv '^[-d]$' && fail "tarball has links or special files"
-          tar -tzf "$TGZ" | grep -qvE '^package/' && fail "tarball has entries outside package/"
-          tar -tzf "$TGZ" | grep -qE '(^|/)\.\.(/|$)' && fail "tarball has .. entries"
+          # Listings go to files first so a grep -q exit can't SIGPIPE tar and skip a check.
+          tar -tvzf "$TGZ" > "$RUNNER_TEMP/long"
+          tar -tzf "$TGZ" > "$RUNNER_TEMP/names"
+          [ -s "$RUNNER_TEMP/names" ] || fail "empty tarball listing"
+          if awk '{print substr($1,1,1)}' "$RUNNER_TEMP/long" | grep -qv '^[-d]$'; then fail "tarball has links or special files"; fi
+          if grep -qvE '^package/' "$RUNNER_TEMP/names"; then fail "tarball has entries outside package/"; fi
+          if grep -qE '(^|/)\.\.(/|$)' "$RUNNER_TEMP/names"; then fail "tarball has .. entries"; fi
           mkdir "$RUNNER_TEMP/pj" && tar -xzf "$TGZ" -C "$RUNNER_TEMP/pj" package/package.json
           jq -e --arg v "$VERSION" '
             .name == "twilio" and .version == $v and (.version | test("^[0-9]+\\.0\\.0-rc\\.[0-9]+$"))
@@ -165,6 +175,7 @@ jobs:
       VERSION: ${{ needs.verify.outputs.version }}
       SHA: ${{ needs.verify.outputs.sha }}
       SHA256: ${{ needs.verify.outputs.sha256 }}
+      BRANCH: ${{ needs.verify.outputs.branch }}
       IMAGE: twilio/twilio-node
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -183,6 +194,10 @@ jobs:
         run: |
           if [ "$PUBLISH_ENABLED" != true ]; then echo "Dry run: would tag $SHA as $VERSION"; exit 0; fi
           R="repos/$GITHUB_REPOSITORY"
+          # Re-check after the environment approval wait.
+          [ "$(gh api "$R/git/ref/heads/$BRANCH" --jq .object.sha)" = "$SHA" ] || { echo "::error::$BRANCH moved"; exit 1; }
+          [ "$(gh api "$R/commits/$SHA" --jq '[.parents[].sha] | join(" ")')" = "$(gh api "$R/git/ref/heads/$BASE_BRANCH" --jq .object.sha)" ] \
+            || { echo "::error::$BASE_BRANCH moved"; exit 1; }
           TAG_SHA=$(gh api "$R/git/matching-refs/tags/$VERSION" --jq ".[] | select(.ref == \"refs/tags/$VERSION\") | .object.sha")
           if [ "$TAG_SHA" = "$SHA" ]; then echo "Tag already at $SHA"; exit 0; fi
           [ -z "$TAG_SHA" ] || { echo "::error::tag $VERSION exists at $TAG_SHA"; exit 1; }
@@ -202,6 +217,23 @@ jobs:
           [ "$PUBLISH_ENABLED" = true ] || ARGS+=(--dry-run)
           npm publish "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "${ARGS[@]}"
 
+      # driver docker: builds land in the local image store for the plain docker push below.
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        with:
+          driver: docker
+
+      # The image installs the verified tarball (no repo Dockerfile or Makefile). The smoke test
+      # runs the tarball's code, so it runs before Docker login, with no network and no mounts.
+      - name: Docker build and smoke test
+        run: |
+          echo "LATEST_BEFORE=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')" >> "$GITHUB_ENV"
+          CTX="$RUNNER_TEMP/docker"; mkdir "$CTX"
+          cp "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "$CTX/twilio.tgz"
+          printf '%s\n' 'FROM node:24' 'ENV NODE_PATH=/usr/local/lib/node_modules' 'COPY twilio.tgz /tmp/twilio.tgz' \
+            'RUN npm install -g --ignore-scripts /tmp/twilio.tgz && rm /tmp/twilio.tgz' 'WORKDIR /twilio' > "$CTX/Dockerfile"
+          docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
+          docker run --rm --network none "$IMAGE:$VERSION" node -e "require('twilio'); require('twilio/core')"
+
       - name: Login to Docker Hub
         if: env.PUBLISH_ENABLED == 'true'
         uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
@@ -209,31 +241,17 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_AUTH_TOKEN }}
 
-      # driver docker: builds land in the local image store for the plain docker push below.
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-        with:
-          driver: docker
-
-      # The image installs the verified tarball (no repo Dockerfile or Makefile) and is pushed
-      # only as :VERSION and :rc; :latest's digest must not move.
-      - name: Docker build (push :VERSION and :rc when enabled)
+      # Pushes only :VERSION and :rc; :latest's digest must not move.
+      - name: Docker push :VERSION and :rc (when enabled)
         run: |
-          fail() { echo "::error::$1"; exit 1; }
-          latest_digest() { docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}'; }
-          BEFORE=$(latest_digest); [ -n "$BEFORE" ] || fail "could not read $IMAGE:latest digest"
-          CTX="$RUNNER_TEMP/docker"; mkdir "$CTX"
-          cp "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "$CTX/twilio.tgz"
-          printf '%s\n' 'FROM node:24' 'ENV NODE_PATH=/usr/local/lib/node_modules' 'COPY twilio.tgz /tmp/twilio.tgz' \
-            'RUN npm install -g --ignore-scripts /tmp/twilio.tgz && rm /tmp/twilio.tgz' 'WORKDIR /twilio' > "$CTX/Dockerfile"
-          docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
-          docker run --rm "$IMAGE:$VERSION" node -e "require('twilio'); require('twilio/core')"
+          [ -n "$LATEST_BEFORE" ] || { echo "::error::could not read $IMAGE:latest digest"; exit 1; }
           if [ "$PUBLISH_ENABLED" = true ]; then
             docker push "$IMAGE:$VERSION"
             docker push "$IMAGE:rc"
           fi
-          AFTER=$(latest_digest)
-          echo ":latest digest before $BEFORE, after $AFTER"
-          [ "$BEFORE" = "$AFTER" ] || fail "$IMAGE:latest changed"
+          AFTER=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')
+          echo ":latest digest before $LATEST_BEFORE, after $AFTER"
+          [ "$LATEST_BEFORE" = "$AFTER" ] || { echo "::error::$IMAGE:latest changed"; exit 1; }
 
   check-dist-tags:
     name: Check npm latest is unchanged
