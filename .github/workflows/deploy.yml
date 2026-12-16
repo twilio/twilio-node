@@ -173,7 +173,10 @@
            username: ${{ secrets.DOCKER_USERNAME }}
            password: ${{ secrets.DOCKER_AUTH_TOKEN }}
 
+       # driver docker: builds land in the local image store, so the plain docker push below works.
        - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+         with:
+           driver: docker
 
        # Tags and pushes only :VERSION and :rc by name (not via the Makefile), then checks :latest's
        # digest didn't move.
