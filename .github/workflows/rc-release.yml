@@ -1,12 +1,11 @@
 name: RC release
 
-# Publishes N.0.0-rc.M from a v{N}-rc-{M} branch that Fern's hosted generation pushed: npm dist-tag
-# `next`, Docker `:rc`. Never `latest`.
+# Checks, builds and parity-checks N.0.0-rc.M on a v{N}-rc-{M} branch that Fern's hosted
+# generation pushed, and uploads the tarball. Unprivileged: no secrets, no environment, read-only
+# token. rc-publish.yml (on the default branch, triggered by this workflow's completion)
+# re-verifies everything and publishes.
 #
-# Repo variables:
-#   RC_PUBLISH_ENABLED  'true' to tag and publish; anything else (default) makes the tag, npm and
-#                       Docker steps dry-runs and keeps the branch.
-#   RC_BASE_BRANCH      the branch an RC branch must be one commit ahead of (default main).
+# Repo variable RC_BASE_BRANCH: the branch an RC branch must be one commit ahead of (default main).
 
 on:
   push:
@@ -21,7 +20,6 @@ permissions: {}
 env:
   ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
   BASE_BRANCH: ${{ vars.RC_BASE_BRANCH || 'main' }}
-  PUBLISH_ENABLED: ${{ vars.RC_PUBLISH_ENABLED == 'true' }}
 
 jobs:
   verify:
@@ -32,11 +30,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      id-token: write
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      latest: ${{ steps.disttags.outputs.latest }}
-      sha256: ${{ steps.pack.outputs.sha256 }}
+      id-token: write    # Artifactory OIDC only; npm trusts rc-publish.yml, not this workflow
     steps:
       # Fail closed: only Fern's GitHub App may start an RC. Its login and id come from Fern's
       # hosted pushes to twilio-internal/twilio-node (e.g. run 45471103473).
@@ -106,14 +100,6 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Record npm dist-tags
-        id: disttags
-        run: |
-          npm view twilio dist-tags --json --registry https://registry.npmjs.org
-          LATEST=$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)
-          [ -n "$LATEST" ] || exit 1
-          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
-
       - name: Artifactory OIDC Auth
         uses: twilio/sdk-actions/artifactory-oidc@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
 
@@ -140,7 +126,7 @@ jobs:
           pnpm pack --pack-destination "$RUNNER_TEMP/rc-pack"
           TGZ="$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz"
           [ -f "$TGZ" ] || { echo "::error::expected $TGZ"; ls "$RUNNER_TEMP/rc-pack"; exit 1; }
-          echo "sha256=$(sha256sum "$TGZ" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          (cd "$RUNNER_TEMP/rc-pack" && sha256sum "twilio-$VERSION.tgz" > "twilio-$VERSION.tgz.sha256")
 
       - name: Parity with the base branch's package
         env:
@@ -148,87 +134,13 @@ jobs:
           PARITY_REQUIRE_CORE: '1'
         run: .github/scripts/parity-check.sh "$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz" "$RUNNER_TEMP"/base-pack/twilio-*.tgz
 
-      # deploy.yml publishes this exact tarball, so what passed parity is what ships.
+      # rc-publish.yml publishes this exact tarball, so what passed parity is what ships.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: rc-tarball
-          path: ${{ runner.temp }}/rc-pack/twilio-${{ steps.version.outputs.version }}.tgz
+          path: |
+            ${{ runner.temp }}/rc-pack/twilio-${{ steps.version.outputs.version }}.tgz
+            ${{ runner.temp }}/rc-pack/twilio-${{ steps.version.outputs.version }}.tgz.sha256
           if-no-files-found: error
           retention-days: 7
 
-  tag:
-    name: Tag
-    needs: [verify]
-    runs-on: ubuntu-x64
-    permissions:
-      contents: write
-    env:
-      VERSION: ${{ needs.verify.outputs.version }}
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - name: Push tag ${{ needs.verify.outputs.version }}
-        run: |
-          if [ "$PUBLISH_ENABLED" != true ]; then
-            echo "Dry run (RC_PUBLISH_ENABLED is not true): would tag $GITHUB_SHA as $VERSION"
-            exit 0
-          fi
-          TAG_SHA=$(git ls-remote --tags origin "refs/tags/$VERSION" | cut -f1)
-          if [ "$TAG_SHA" = "$GITHUB_SHA" ]; then echo "Tag $VERSION already at $GITHUB_SHA (re-run)"; exit 0; fi
-          [ -z "$TAG_SHA" ] || { echo "::error::Tag $VERSION exists at $TAG_SHA"; exit 1; }
-          git tag "$VERSION" "$GITHUB_SHA"
-          git push origin "refs/tags/$VERSION"
-
-  publish:
-    name: Publish
-    needs: [verify, tag]
-    # deploy.yml's tag-path job asks for contents: write; a called workflow's jobs may not exceed
-    # the caller's grant even when skipped.
-    permissions:
-      contents: write
-      id-token: write
-    uses: ./.github/workflows/deploy.yml
-    with:
-      version: ${{ needs.verify.outputs.version }}
-      tarball-sha256: ${{ needs.verify.outputs.sha256 }}
-      dry-run: ${{ vars.RC_PUBLISH_ENABLED != 'true' }}
-    secrets:
-      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-      DOCKER_AUTH_TOKEN: ${{ secrets.DOCKER_AUTH_TOKEN }}
-
-  check-dist-tags:
-    name: Check npm latest is unchanged
-    needs: [verify, publish]
-    if: ${{ !cancelled() && needs.verify.result == 'success' }}
-    runs-on: ubuntu-x64
-    permissions: {}
-    env:
-      BEFORE: ${{ needs.verify.outputs.latest }}
-      VERSION: ${{ needs.verify.outputs.version }}
-    steps:
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
-        with:
-          node-version: 24
-      - run: |
-          npm view twilio dist-tags --json --registry https://registry.npmjs.org
-          AFTER=$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)
-          if [ "$AFTER" != "$BEFORE" ]; then
-            echo "::error::npm latest moved from $BEFORE to $AFTER. Restore it: npm dist-tag add twilio@$BEFORE latest"
-            exit 1
-          fi
-          if [ "$PUBLISH_ENABLED" = true ] && [ "$(npm view twilio dist-tags.next --registry https://registry.npmjs.org)" != "$VERSION" ]; then
-            echo "::warning::npm next is not $VERSION yet (registry may lag)"
-          fi
-
-  delete-branch:
-    name: Delete RC branch
-    needs: [publish, check-dist-tags]
-    # A dry run keeps the branch for inspection; delete it by hand.
-    if: vars.RC_PUBLISH_ENABLED == 'true'
-    runs-on: ubuntu-x64
-    permissions:
-      contents: write
-    steps:
-      # GITHUB_TOKEN pushes start no workflow, so this deletion doesn't re-run rc-release.
-      - run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
-        env:
-          GH_TOKEN: ${{ github.token }}

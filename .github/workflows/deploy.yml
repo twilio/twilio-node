@@ -5,27 +5,6 @@
      tags:
        # Release versions only (1.2.3, 1.2.3-rc.1); Fern pushes its own tags.
        - '[0-9]+.[0-9]+.[0-9]+*'
-   # rc-release.yml calls this for a v*-rc-* branch: its tag is pushed with GITHUB_TOKEN, which
-   # starts no workflow, so the tag trigger above never also fires for an RC.
-   workflow_call:
-     inputs:
-       version:
-         description: 'RC version to publish (N.0.0-rc.M); must equal package.json version.'
-         required: true
-         type: string
-       tarball-sha256:
-         description: 'sha256 of the rc-tarball artifact rc-release.yml verified; the tarball published.'
-         required: true
-         type: string
-       dry-run:
-         description: 'npm publish --dry-run and build the Docker image without pushing.'
-         required: true
-         type: boolean
-     secrets:
-       DOCKER_USERNAME:
-         required: true
-       DOCKER_AUTH_TOKEN:
-         required: true
 
  env:
    ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
@@ -34,8 +13,7 @@
    test:
      name: Test
      runs-on: ubuntu-x64
-     # An RC's package.json is Fern's, and rc-release.yml has already built and parity-checked it.
-     if: github.repository_owner == 'twilio' && inputs.version == ''
+     if: github.repository_owner == 'twilio'
      timeout-minutes: 20
      permissions:
        contents: read
@@ -114,82 +92,3 @@
 
        - name: Build and push the Docker image
          run: make docker-build && make docker-push
-
-   # RC path (workflow_call only). Doesn't use twilio/sdk-actions/npm-publish: under workflow_call
-   # GITHUB_REF is the branch, so that action would omit --tag next and publish to `latest`.
-   publish-rc:
-     name: Publish RC to npm (next) and Docker (rc)
-     runs-on: ubuntu-x64
-     if: inputs.version != '' && github.repository_owner == 'twilio'
-     environment:
-       name: ${{ inputs.dry-run && 'rc-dry-run' || 'production' }}
-       url: https://www.npmjs.com/package/twilio/v/${{ inputs.version }}
-     permissions:
-       contents: read
-       id-token: write           # required for npm OIDC trusted publishing
-     env:
-       VERSION: ${{ inputs.version }}
-       SHA256: ${{ inputs.tarball-sha256 }}
-       DRY_RUN: ${{ inputs.dry-run }}
-       IMAGE: twilio/twilio-node
-     steps:
-       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-
-       # Node 24+ required for npm OIDC trusted publisher support (npm >= 11.5.1)
-       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
-         with:
-           node-version: 24
-
-       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-         with:
-           name: rc-tarball
-           path: ${{ runner.temp }}/rc-pack
-
-       - name: Refuse anything but the verified RC tarball
-         run: |
-           TGZ="$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz"
-           [[ "$VERSION" =~ ^[0-9]+\.0\.0-rc\.[0-9]+$ ]] || { echo "::error::$VERSION is not N.0.0-rc.M"; exit 1; }
-           [ "$(sha256sum "$TGZ" | cut -d' ' -f1)" = "$SHA256" ] || { echo "::error::tarball sha256 mismatch"; exit 1; }
-           tar -xzf "$TGZ" -C "$RUNNER_TEMP" package/package.json
-           node -e '
-             const p = require(process.argv[1]);
-             if (p.version !== process.env.VERSION) throw new Error(`tarball is ${p.version}`);
-             const c = p.publishConfig || {};
-             if (c.tag || c.registry) throw new Error("publishConfig sets tag/registry");
-           ' "$RUNNER_TEMP/package/package.json"
-
-       - name: Publish to npm with dist-tag next
-         run: |
-           DIST_TAG=next
-           [ "$DIST_TAG" != latest ] && [[ "$VERSION" == *-rc.* ]] || exit 1
-           ARGS=(--registry https://registry.npmjs.org --access public --provenance --tag "$DIST_TAG")
-           [ "$DRY_RUN" = true ] && ARGS+=(--dry-run)
-           npm publish "$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz" "${ARGS[@]}"
-
-       - name: Login to Docker Hub
-         if: ${{ !inputs.dry-run }}
-         uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
-         with:
-           username: ${{ secrets.DOCKER_USERNAME }}
-           password: ${{ secrets.DOCKER_AUTH_TOKEN }}
-
-       # driver docker: builds land in the local image store, so the plain docker push below works.
-       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-         with:
-           driver: docker
-
-       # Tags and pushes only :VERSION and :rc by name (not via the Makefile), then checks :latest's
-       # digest didn't move.
-       - name: Build the Docker image (push :VERSION and :rc unless dry-run)
-         run: |
-           latest_digest() { docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}'; }
-           BEFORE=$(latest_digest)
-           [ -n "$BEFORE" ] || { echo "::error::could not read $IMAGE:latest digest"; exit 1; }
-           docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" .
-           if [ "$DRY_RUN" != true ]; then
-             docker push "$IMAGE:$VERSION"
-             docker push "$IMAGE:rc"
-           fi
-           AFTER=$(latest_digest)
-           echo ":latest digest before $BEFORE, after $AFTER"
-           [ "$BEFORE" = "$AFTER" ] || { echo "::error::$IMAGE:latest changed"; exit 1; }
