@@ -40,8 +40,8 @@
      name: Publish to npm
      needs: [test]
      runs-on: ubuntu-x64
-     # RC tags (N.0.0-rc.M) are published only by rc-publish.yml (npm next, Docker :rc).
-     if: success() && github.ref_type == 'tag' && github.repository_owner == 'twilio' && !contains(github.ref_name, '-rc')
+     # Stable tags only: prereleases (any tag with a '-', e.g. N.0.0-rc.M) are published only by rc-publish.yml (npm next, Docker :rc).
+     if: success() && github.ref_type == 'tag' && github.repository_owner == 'twilio' && !contains(github.ref_name, '-')
      environment:
        name: production
        url: https://www.npmjs.com/package/twilio/v/${{ github.ref_name }}
