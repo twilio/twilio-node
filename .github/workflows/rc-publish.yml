@@ -110,6 +110,21 @@ jobs:
           [ "$AUTHOR" = "$FERN_LOGIN" ] || fail "$SHA is authored by '$AUTHOR', not $FERN_LOGIN"
           [ "$COMMITTER" = "$FERN_LOGIN" ] || [ "$COMMITTER" = web-flow ] || fail "$SHA is committed by '$COMMITTER'"
           [ "$VERIFIED" = true ] || fail "$SHA's signature is not verified"
+          # The Fern commit may not change anything the base's .fernignore keeps (nor .github/ or
+          # .fernignore), whether or not Fern honoured it. Every kept entry is a root-level name, so
+          # comparing root tree entries is exact and needs no file-list pagination.
+          gh api "$R/contents/.fernignore?ref=$BASE_SHA" --jq .content | base64 -d \
+            | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e 's#/$##' | grep -v '^$' > "$RUNNER_TEMP/kept"
+          printf '%s\n' .github .fernignore >> "$RUNNER_TEMP/kept"
+          if grep -q / "$RUNNER_TEMP/kept"; then fail "nested .fernignore entry: $(grep / "$RUNNER_TEMP/kept" | head -1)"; fi
+          root() { gh api "$R/git/trees/$(gh api "$R/git/commits/$1" --jq .tree.sha)" --jq '.tree[] | "\(.path) \(.sha)"'; }
+          root "$BASE_SHA" > "$RUNNER_TEMP/base-root"
+          root "$SHA" > "$RUNNER_TEMP/head-root"
+          while IFS= read -r k; do
+            b=$(awk -v k="$k" '$1 == k {print $2}' "$RUNNER_TEMP/base-root")
+            h=$(awk -v k="$k" '$1 == k {print $2}' "$RUNNER_TEMP/head-root")
+            [ "$b" = "$h" ] || fail "the RC commit changes kept path $k"
+          done < "$RUNNER_TEMP/kept"
           BASE_MAJOR=$(gh api "$R/contents/package.json?ref=$BASE_SHA" --jq .content | base64 -d | jq -r '.version | split(".")[0]')
           N=${VERSION%%.*}
           [[ "$BASE_MAJOR" =~ ^[0-9]+$ ]] && [ "$N" = "$((BASE_MAJOR + 1))" ] || fail "N=$N but $BASE_BRANCH is major $BASE_MAJOR"
@@ -163,6 +178,30 @@ jobs:
           LATEST=$(jq -r '."dist-tags".latest' "$RUNNER_TEMP/twilio.json")
           [[ "$LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "unexpected latest $LATEST"
           echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+      # For the production approver: match this against the Gen Pipeline build that ran Fern.
+      - name: Summary for the approver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.run.outputs.branch }}
+          SHA: ${{ steps.run.outputs.sha }}
+          VERSION: ${{ steps.run.outputs.version }}
+          SHA256: ${{ steps.tarball.outputs.sha256 }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          MSG=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.message | sed 's/```/` ` `/g')
+          {
+            echo "## RC $VERSION ($([ "$PUBLISH_ENABLED" = true ] && echo publish || echo dry-run))"
+            echo "- Branch: \`$BRANCH\`"
+            echo "- Commit: https://github.com/$GITHUB_REPOSITORY/commit/$SHA"
+            echo "- RC release run: $RUN_URL"
+            echo "- Base: \`$BASE_BRANCH\`"
+            echo "- Tarball sha256: \`$SHA256\`"
+            echo "- Commit message:"
+            echo '```'
+            echo "$MSG"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
