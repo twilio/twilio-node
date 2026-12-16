@@ -2,6 +2,8 @@
 .github/
 .gitignore
 .gitattributes
+# minimumReleaseAge for Artifactory curation (Fern writes the same file; keep ours).
+pnpm-workspace.yaml
 
 # Legacy twilio-node (Librarian-generated 6.x). Root files Fern also writes
 # (package.json, tsconfig.json, README.md, CONTRIBUTING.md) are Fern-owned on v*-rc-* branches.
