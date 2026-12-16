@@ -1,4 +1,4 @@
-name: RC publish
+name: RC deploy
 
 # Publishes a release candidate N.0.0-rc.M (npm dist-tag `next`, Docker `:rc`; never `latest`)
 # after an "RC release" run (rc-release.yml, on a v{N}-rc-{M} branch) succeeds. That run is
@@ -13,7 +13,7 @@ name: RC publish
 #   RC_BASE_BRANCH      the branch an RC branch must be one commit ahead of (default main).
 
 run-name: >-
-  RC publish ${{ github.event.workflow_run.head_branch }} ${{ github.event.workflow_run.head_sha }}
+  RC deploy ${{ github.event.workflow_run.head_branch }} ${{ github.event.workflow_run.head_sha }}
   (rc-release run ${{ github.event.workflow_run.id }}, ${{ vars.RC_PUBLISH_ENABLED == 'true' && 'publish' || 'dry-run' }})
 
 on:
@@ -22,7 +22,7 @@ on:
     types: [completed]
 
 concurrency:
-  group: rc-publish-${{ github.event.workflow_run.head_branch }}
+  group: rc-deploy-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 permissions: {}
