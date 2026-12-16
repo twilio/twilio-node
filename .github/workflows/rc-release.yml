@@ -2,7 +2,7 @@ name: RC release
 
 # Checks, builds and parity-checks N.0.0-rc.M on a v{N}-rc-{M} branch that Fern's hosted
 # generation pushed, and uploads the tarball. Unprivileged: no secrets, no environment, read-only
-# token. rc-publish.yml (on the default branch, triggered by this workflow's completion)
+# token. rc-deploy.yml (on the default branch, triggered by this workflow's completion)
 # re-verifies everything and publishes.
 #
 # Repo variable RC_BASE_BRANCH: the branch an RC branch must be one commit ahead of (default main).
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      id-token: write    # Artifactory OIDC only; npm trusts rc-publish.yml, not this workflow
+      id-token: write    # Artifactory OIDC only; npm trusts rc-deploy.yml, not this workflow
     steps:
       # Fail closed: only Fern's GitHub App may start an RC. Its login and id come from Fern's
       # hosted pushes to twilio-internal/twilio-node (e.g. run 45471103473).
@@ -134,7 +134,7 @@ jobs:
           PARITY_REQUIRE_CORE: '1'
         run: .github/scripts/parity-check.sh "$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz" "$RUNNER_TEMP"/base-pack/twilio-*.tgz
 
-      # rc-publish.yml publishes this exact tarball, so what passed parity is what ships.
+      # rc-deploy.yml publishes this exact tarball, so what passed parity is what ships.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: rc-tarball
