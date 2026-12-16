@@ -90,6 +90,19 @@ jobs:
           npm install
           npm run test
 
+  # The release Docker image is otherwise first built during a real release, after npm publish.
+  docker-build:
+    name: Docker image build
+    runs-on: ubuntu-x64
+    if: github.repository_owner == 'twilio'
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - run: docker build -t twilio/twilio-node:ci .
+      - run: docker run --rm twilio/twilio-node:ci node -e "require('twilio')"
+
   deploy-dry-run:
     name: Release Readiness Check - Build artifact
     needs: [test]
