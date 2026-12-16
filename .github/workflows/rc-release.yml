@@ -112,6 +112,7 @@ jobs:
         env:
           LATEST: ${{ steps.disttags.outputs.latest }}
           VERSION: ${{ steps.version.outputs.version }}
+          PARITY_REQUIRE_CORE: '1'
         run: .github/scripts/parity-check.sh "twilio-$VERSION.tgz" "$LATEST"
 
   tag:
@@ -136,8 +137,10 @@ jobs:
   publish:
     name: Publish
     needs: [verify, tag]
+    # deploy.yml's tag-path job asks for contents: write; a called workflow's jobs may not exceed
+    # the caller's grant even when skipped.
     permissions:
-      contents: read
+      contents: write
       id-token: write
     uses: ./.github/workflows/deploy.yml
     with:

@@ -12,7 +12,8 @@
 #   3. ESM: `import twilio from "twilio"` and `import("twilio/lib/<x>")` expose the same keys.
 #   4. TypeScript: a consumer file type-checks against both packages under node10, node16 and
 #      bundler resolution.
-#   5. If the candidate ships core/, `twilio/core` loads under require and import.
+#   5. If the candidate ships core/, `twilio/core` loads under require and import. With
+#      PARITY_REQUIRE_CORE=1 (RC releases) a candidate without core/ fails.
 set -euo pipefail
 
 CANDIDATE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -119,6 +120,8 @@ if [ -d "$C/core" ]; then
       && node --input-type=module -e 'const c=await import("twilio/core");if(!Object.keys(c).length)process.exit(1)'); then
     echo "ok"
   else echo "FAIL: twilio/core does not load"; FAIL=1; fi
+elif [ "${PARITY_REQUIRE_CORE:-}" = 1 ]; then
+  echo "FAIL: candidate has no core/ (PARITY_REQUIRE_CORE=1)"; FAIL=1
 else
   echo "skipped (candidate has no core/)"
 fi
