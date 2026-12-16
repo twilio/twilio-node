@@ -59,6 +59,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
+
       - name: Branch is the base plus one Fern-only commit, one major ahead
         id: version
         env:
@@ -74,6 +78,8 @@ jobs:
           # (legacy code, workflows, Makefile, Dockerfile, core/ ...), and not .fernignore itself.
           git show "origin/$BASE_BRANCH:.fernignore" | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/kept"
           echo .fernignore >> "$RUNNER_TEMP/kept"
+          CHANGED=$(git diff --name-only --no-renames HEAD^ HEAD)
+          [ -n "$CHANGED" ] || { echo "::error::RC commit changes nothing"; exit 1; }
           BAD=0
           while IFS= read -r f; do
             while IFS= read -r k; do
@@ -82,7 +88,7 @@ jobs:
                 *) if [ "$f" = "$k" ]; then echo "::error::RC commit changes kept path $f"; BAD=1; fi ;;
               esac
             done < "$RUNNER_TEMP/kept"
-          done < <(git diff --name-only --no-renames HEAD^ HEAD)
+          done <<< "$CHANGED"
           [ $BAD -eq 0 ] || exit 1
           BASE_MAJOR=$(git show "origin/$BASE_BRANCH:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version.split(".")[0]')
           [ "$N" = "$((BASE_MAJOR + 1))" ] || { echo "::error::N=$N but $BASE_BRANCH is major $BASE_MAJOR"; exit 1; }
@@ -110,10 +116,6 @@ jobs:
 
       - name: Artifactory OIDC Auth
         uses: twilio/sdk-actions/artifactory-oidc@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
-
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
-        with:
-          node-version: 24
 
       - run: corepack enable
 
@@ -203,6 +205,9 @@ jobs:
       BEFORE: ${{ needs.verify.outputs.latest }}
       VERSION: ${{ needs.verify.outputs.version }}
     steps:
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
       - run: |
           npm view twilio dist-tags --json --registry https://registry.npmjs.org
           AFTER=$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)

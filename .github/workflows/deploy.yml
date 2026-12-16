@@ -177,8 +177,9 @@
        # digest didn't move.
        - name: Build the Docker image (push :VERSION and :rc unless dry-run)
          run: |
-           latest_digest() { docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}' 2>/dev/null || echo none; }
+           latest_digest() { docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}'; }
            BEFORE=$(latest_digest)
+           [ -n "$BEFORE" ] || { echo "::error::could not read $IMAGE:latest digest"; exit 1; }
            docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" .
            if [ "$DRY_RUN" != true ]; then
              docker push "$IMAGE:$VERSION"
