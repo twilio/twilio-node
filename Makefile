@@ -1,14 +1,14 @@
-.PHONY: current-tag docker-build docker-push githooks test-install install test test-docker docs clean prettier
+.PHONY: docker-build docker-push githooks test-install install test test-docker docs clean prettier
 
 githooks:
 	ln -sf ../../githooks/pre-commit .git/hooks/pre-commit
 
 test-install:
-	pnpm install
+	pnpm install --frozen-lockfile
 
 install: githooks
 	@node --version || (echo "Node is not installed, please install Node >= 20"; exit 1);
-	pnpm install
+	pnpm install --frozen-lockfile
 
 test:
 	pnpm test
@@ -28,9 +28,6 @@ prettier:
 
 API_DEFINITIONS_SHA=$(shell git log --oneline | grep Regenerated | head -n1 | cut -d ' ' -f 5)
 CURRENT_TAG=$(shell expr "${GITHUB_TAG}" : ".*-rc.*" >/dev/null && echo "rc" || echo "latest")
-current-tag:
-	@echo ${CURRENT_TAG}
-
 # An RC image (CURRENT_TAG=rc) is built from Fern's code: it gets no apidefs tag, so it can't move a Librarian release's.
 docker-build:
 	docker build -t twilio/twilio-node .

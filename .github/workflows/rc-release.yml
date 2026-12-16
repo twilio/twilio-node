@@ -5,7 +5,7 @@ name: RC release
 #
 # Repo variables:
 #   RC_PUBLISH_ENABLED  'true' to tag and publish; anything else (default) makes the tag, npm and
-#                       Docker steps dry-runs.
+#                       Docker steps dry-runs and keeps the branch.
 #   RC_BASE_BRANCH      the branch an RC branch must be one commit ahead of (default main).
 
 on:
@@ -13,7 +13,7 @@ on:
     branches: ['v*-rc-*']
 
 concurrency:
-  group: rc-release
+  group: rc-release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions: {}
@@ -36,6 +36,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       latest: ${{ steps.disttags.outputs.latest }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
     steps:
       # Fail closed: only Fern's GitHub App may start an RC. Its login and id come from Fern's
       # hosted pushes to twilio-internal/twilio-node (e.g. run 45471103473).
@@ -43,11 +44,13 @@ jobs:
         env:
           ACTOR: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           SENDER: ${{ github.event.sender.login }}
           FORCED: ${{ github.event.forced }}
         run: |
-          if [ "$ACTOR" != 'fern-api[bot]' ] || [ "$ACTOR_ID" != '115122769' ] || [ "$SENDER" != 'fern-api[bot]' ]; then
-            echo "::error::RC branches are published only when fern-api[bot] (115122769) pushes them; pusher is $ACTOR ($ACTOR_ID), sender $SENDER"
+          FERN='fern-api[bot]'
+          if [ "$ACTOR" != "$FERN" ] || [ "$ACTOR_ID" != '115122769' ] || [ "$TRIGGERING_ACTOR" != "$FERN" ] || [ "$SENDER" != "$FERN" ]; then
+            echo "::error::RC branches are published only when $FERN (115122769) pushes them; actor $ACTOR ($ACTOR_ID), triggering actor $TRIGGERING_ACTOR, sender $SENDER"
             exit 1
           fi
           if [ "$FORCED" = true ]; then echo "::error::Force-push to an RC branch"; exit 1; fi
@@ -56,7 +59,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Branch is the base plus exactly one commit, one major ahead
+      - name: Branch is the base plus one Fern-only commit, one major ahead
         id: version
         env:
           BRANCH: ${{ github.ref_name }}
@@ -67,17 +70,30 @@ jobs:
           BASE_SHA=$(git rev-parse "origin/$BASE_BRANCH")
           [ "$(git rev-parse HEAD^)" = "$BASE_SHA" ] || { echo "::error::HEAD's parent is not $BASE_BRANCH's tip ($BASE_SHA)"; exit 1; }
           if git rev-parse -q --verify HEAD^2 >/dev/null; then echo "::error::HEAD is a merge commit"; exit 1; fi
-          if git diff --name-only HEAD^ HEAD | grep -q '^\.github/'; then
-            echo "::error::The RC commit changes .github/"; exit 1
-          fi
+          # The RC commit may only touch Fern-owned files: nothing the base's .fernignore keeps
+          # (legacy code, workflows, Makefile, Dockerfile, core/ ...), and not .fernignore itself.
+          git show "origin/$BASE_BRANCH:.fernignore" | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/kept"
+          echo .fernignore >> "$RUNNER_TEMP/kept"
+          BAD=0
+          while IFS= read -r f; do
+            while IFS= read -r k; do
+              case "$k" in
+                */) if [[ "$f" == "$k"* ]]; then echo "::error::RC commit changes kept path $f"; BAD=1; fi ;;
+                *) if [ "$f" = "$k" ]; then echo "::error::RC commit changes kept path $f"; BAD=1; fi ;;
+              esac
+            done < "$RUNNER_TEMP/kept"
+          done < <(git diff --name-only --no-renames HEAD^ HEAD)
+          [ $BAD -eq 0 ] || exit 1
           BASE_MAJOR=$(git show "origin/$BASE_BRANCH:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version.split(".")[0]')
           [ "$N" = "$((BASE_MAJOR + 1))" ] || { echo "::error::N=$N but $BASE_BRANCH is major $BASE_MAJOR"; exit 1; }
           VERSION="$N.0.0-rc.$M"
           PKG_VERSION=$(node -p "require('./package.json').version")
           [ "$PKG_VERSION" = "$VERSION" ] || { echo "::error::package.json is $PKG_VERSION, expected $VERSION"; exit 1; }
           [[ "$VERSION" == *-rc.* ]] || exit 1
-          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
-            echo "::error::Tag $VERSION already exists"; exit 1
+          node -e 'const p=require("./package.json").publishConfig||{}; if (p.tag||p.registry) { console.error("::error::package.json publishConfig sets tag/registry"); process.exit(1) }'
+          TAG_SHA=$(git ls-remote --tags origin "refs/tags/$VERSION" | cut -f1)
+          if [ -n "$TAG_SHA" ] && [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag $VERSION already exists at $TAG_SHA"; exit 1
           fi
           if npm view "twilio@$VERSION" version --registry https://registry.npmjs.org 2>/dev/null | grep -q .; then
             echo "::error::twilio@$VERSION is already on npm"; exit 1
@@ -86,14 +102,10 @@ jobs:
 
       - name: Record npm dist-tags
         id: disttags
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           npm view twilio dist-tags --json --registry https://registry.npmjs.org
           LATEST=$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)
           [ -n "$LATEST" ] || exit 1
-          # Parity compares against `latest`, which must be the base's legacy major.
-          [ "${LATEST%%.*}" = "$(( ${VERSION%%.*} - 1 ))" ] || { echo "::error::npm latest $LATEST is not major $(( ${VERSION%%.*} - 1 ))"; exit 1; }
           echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
 
       - name: Artifactory OIDC Auth
@@ -104,16 +116,43 @@ jobs:
           node-version: 24
 
       - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm pack
 
-      - name: Parity with the latest published release
+      # Parity reference: the base branch's own package, whose lib/ the RC must keep unchanged.
+      - name: Pack the base branch
+        run: |
+          git worktree add -q "$RUNNER_TEMP/base" "origin/$BASE_BRANCH"
+          cd "$RUNNER_TEMP/base"
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p "$RUNNER_TEMP/base-pack"  # pnpm pack writes a file named after a missing destination
+          pnpm pack --pack-destination "$RUNNER_TEMP/base-pack"
+
+      - name: Build and pack the RC
+        id: pack
         env:
-          LATEST: ${{ steps.disttags.outputs.latest }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p "$RUNNER_TEMP/rc-pack"
+          pnpm pack --pack-destination "$RUNNER_TEMP/rc-pack"
+          TGZ="$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz"
+          [ -f "$TGZ" ] || { echo "::error::expected $TGZ"; ls "$RUNNER_TEMP/rc-pack"; exit 1; }
+          echo "sha256=$(sha256sum "$TGZ" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Parity with the base branch's package
+        env:
           VERSION: ${{ steps.version.outputs.version }}
           PARITY_REQUIRE_CORE: '1'
-        run: .github/scripts/parity-check.sh "twilio-$VERSION.tgz" "$LATEST"
+        run: .github/scripts/parity-check.sh "$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz" "$RUNNER_TEMP"/base-pack/twilio-*.tgz
+
+      # deploy.yml publishes this exact tarball, so what passed parity is what ships.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rc-tarball
+          path: ${{ runner.temp }}/rc-pack/twilio-${{ steps.version.outputs.version }}.tgz
+          if-no-files-found: error
+          retention-days: 7
 
   tag:
     name: Tag
@@ -127,12 +166,15 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Push tag ${{ needs.verify.outputs.version }}
         run: |
-          if [ "$PUBLISH_ENABLED" = true ]; then
-            git tag "$VERSION" "$GITHUB_SHA"
-            git push origin "refs/tags/$VERSION"
-          else
+          if [ "$PUBLISH_ENABLED" != true ]; then
             echo "Dry run (RC_PUBLISH_ENABLED is not true): would tag $GITHUB_SHA as $VERSION"
+            exit 0
           fi
+          TAG_SHA=$(git ls-remote --tags origin "refs/tags/$VERSION" | cut -f1)
+          if [ "$TAG_SHA" = "$GITHUB_SHA" ]; then echo "Tag $VERSION already at $GITHUB_SHA (re-run)"; exit 0; fi
+          [ -z "$TAG_SHA" ] || { echo "::error::Tag $VERSION exists at $TAG_SHA"; exit 1; }
+          git tag "$VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/$VERSION"
 
   publish:
     name: Publish
@@ -145,6 +187,7 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       version: ${{ needs.verify.outputs.version }}
+      tarball-sha256: ${{ needs.verify.outputs.sha256 }}
       dry-run: ${{ vars.RC_PUBLISH_ENABLED != 'true' }}
     secrets:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
@@ -174,6 +217,8 @@ jobs:
   delete-branch:
     name: Delete RC branch
     needs: [publish, check-dist-tags]
+    # A dry run keeps the branch for inspection; delete it by hand.
+    if: vars.RC_PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-x64
     permissions:
       contents: write

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Checks that a packed twilio tarball keeps the legacy 6.x surface of a published release.
 #
-# Usage: parity-check.sh <candidate.tgz> [reference-version]
-#   reference-version defaults to the newest published twilio 6.x.
+# Usage: parity-check.sh <candidate.tgz> [reference]
+#   reference is a published version or a path to a reference .tgz; defaults to the newest
+#   published twilio 6.x.
 #
 # Checks:
 #   1. lib/ is byte-identical to the reference's lib/. With PARITY_ALLOW_LIB_DIFF=1 (PR CI, where
@@ -17,11 +18,12 @@
 set -euo pipefail
 
 CANDIDATE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-REF_VERSION=${2:-$(npm view 'twilio@6' version --json | node -e 'const v=JSON.parse(require("fs").readFileSync(0));console.log(Array.isArray(v)?v[v.length-1]:v)')}
+REF=${2:-$(npm view 'twilio@6' version --json | node -e 'const v=JSON.parse(require("fs").readFileSync(0));console.log(Array.isArray(v)?v[v.length-1]:v)')}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 echo "Candidate: $CANDIDATE"
-echo "Reference: twilio@$REF_VERSION"
+if [ -f "$REF" ]; then REF_SPEC=$(cd "$(dirname "$REF")" && pwd)/$(basename "$REF"); else REF_SPEC="twilio@$REF"; fi
+echo "Reference: $REF_SPEC"
 
 install() { # <dir> <spec>
   mkdir -p "$1"
@@ -29,7 +31,7 @@ install() { # <dir> <spec>
     && npm install --no-audit --no-fund --ignore-scripts --no-package-lock "$2" typescript@5.9 @types/node@20 >/dev/null)
 }
 install "$WORK/cand" "$CANDIDATE"
-install "$WORK/ref" "twilio@$REF_VERSION"
+install "$WORK/ref" "$REF_SPEC"
 C="$WORK/cand/node_modules/twilio"
 R="$WORK/ref/node_modules/twilio"
 FAIL=0
@@ -86,7 +88,9 @@ for (const s of ["twilio/lib/webhooks/webhooks.js", "twilio/lib/rest/Twilio.js",
 console.log(JSON.stringify(out));
 EOF
 cp "$WORK/esm.mjs" "$WORK/cand/" && cp "$WORK/esm.mjs" "$WORK/ref/"
-if [ "$(cd "$WORK/ref" && node esm.mjs)" = "$(cd "$WORK/cand" && node esm.mjs)" ]; then echo "ok"; else echo "FAIL: ESM exports differ"; FAIL=1; fi
+ESM_REF=$(cd "$WORK/ref" && node esm.mjs) || ESM_REF=
+ESM_CAND=$(cd "$WORK/cand" && node esm.mjs) || ESM_CAND=
+if [ -n "$ESM_REF" ] && [ "$ESM_REF" = "$ESM_CAND" ]; then echo "ok"; else echo "FAIL: ESM exports differ or failed to load"; FAIL=1; fi
 
 echo "--- 4. TypeScript"
 TS_FAIL=0
