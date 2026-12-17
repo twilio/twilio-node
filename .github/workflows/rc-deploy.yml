@@ -286,9 +286,12 @@ jobs:
       - name: Docker build and smoke test
         run: |
           echo "LATEST_BEFORE=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')" >> "$GITHUB_ENV"
+          # Multi-arch index digest of node:24, pinned for reproducible RC images. Dependabot can't see it here;
+          # refresh with: docker buildx imagetools inspect node:24 (the Digest: line).
+          NODE_IMAGE_DIGEST=sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
           CTX="$RUNNER_TEMP/docker"; mkdir "$CTX"
           cp "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "$CTX/twilio.tgz"
-          printf '%s\n' 'FROM node:24' 'ENV NODE_PATH=/usr/local/lib/node_modules' 'COPY twilio.tgz /tmp/twilio.tgz' \
+          printf '%s\n' "FROM node:24@$NODE_IMAGE_DIGEST" 'ENV NODE_PATH=/usr/local/lib/node_modules' 'COPY twilio.tgz /tmp/twilio.tgz' \
             'RUN npm install -g --ignore-scripts /tmp/twilio.tgz && rm /tmp/twilio.tgz' 'WORKDIR /twilio' > "$CTX/Dockerfile"
           docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
           docker run --rm --network none "$IMAGE:$VERSION" node -e "require('twilio'); require('twilio/core')"
