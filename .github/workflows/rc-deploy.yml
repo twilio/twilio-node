@@ -237,6 +237,12 @@ jobs:
       BRANCH: ${{ needs.verify.outputs.branch }}
       IMAGE: twilio/twilio-node
     steps:
+      # workflow_run checks out the default branch (trusted code). Only the RC Dockerfile is needed.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/rc
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: verified-tarball
@@ -281,19 +287,15 @@ jobs:
           for c in jq gh docker sha256sum; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
           docker buildx version
 
-      # The image installs the verified tarball (no repo Dockerfile or Makefile). The smoke test
+      # The image installs only the verified tarball (.github/rc/Dockerfile; no repo Dockerfile or Makefile). The smoke test
       # runs the tarball's code, so it runs before Docker login, with no network and no mounts.
       - name: Docker build and smoke test
         run: |
           echo "LATEST_BEFORE=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')" >> "$GITHUB_ENV"
-          # Multi-arch index digest of node:24, pinned for reproducible RC images. Dependabot can't see it here;
-          # refresh with: docker buildx imagetools inspect node:24 (the Digest: line).
-          NODE_IMAGE_DIGEST=sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
           CTX="$RUNNER_TEMP/docker"; mkdir "$CTX"
           cp "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "$CTX/twilio.tgz"
-          printf '%s\n' "FROM node:24@$NODE_IMAGE_DIGEST" 'ENV NODE_PATH=/usr/local/lib/node_modules' 'COPY twilio.tgz /tmp/twilio.tgz' \
-            'RUN npm install -g --ignore-scripts /tmp/twilio.tgz && rm /tmp/twilio.tgz' 'WORKDIR /twilio' > "$CTX/Dockerfile"
-          docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
+          cp .github/rc/Dockerfile "$CTX/Dockerfile"
+          docker build -f "$CTX/Dockerfile" -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
           docker run --rm --network none "$IMAGE:$VERSION" node -e "require('twilio'); require('twilio/core')"
 
       - name: Login to Docker Hub
