@@ -90,8 +90,9 @@ jobs:
           [ "$TRIGGERING_ACTOR" = "$FERN_LOGIN" ] && [ "$TRIGGERING_ACTOR_ID" = "$FERN_ID" ] || fail "run triggering actor is $TRIGGERING_ACTOR ($TRIGGERING_ACTOR_ID)"
           [ "$RUN_ATTEMPT" = 1 ] || fail "run attempt $RUN_ATTEMPT (re-runs are not published)"
           [[ "$BRANCH" =~ ^v([0-9]+)-rc-([0-9]+)$ ]] || fail "$BRANCH is not v{N}-rc-{M}"
+          N=${BASH_REMATCH[1]}; M=${BASH_REMATCH[2]}  # save before the next =~ overwrites BASH_REMATCH
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "bad head sha"
-          echo "version=${BASH_REMATCH[1]}.0.0-rc.${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
+          echo "version=$N.0.0-rc.$M" >> "$GITHUB_OUTPUT"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
