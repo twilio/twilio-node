@@ -27,6 +27,12 @@ concurrency:
 
 permissions: {}
 
+# Every step runs as bash -eo pipefail. No check pipes into grep -q: an early grep exit can SIGPIPE
+# the writer, and pipefail would then turn a match into a false "no match".
+defaults:
+  run:
+    shell: bash
+
 env:
   BASE_BRANCH: ${{ vars.RC_BASE_BRANCH || 'main' }}
   PUBLISH_ENABLED: ${{ vars.RC_PUBLISH_ENABLED == 'true' }}
@@ -54,7 +60,7 @@ jobs:
       - name: Runner has the tools this workflow uses
         run: |
           for c in jq gh curl tar sha256sum awk base64; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
-          tar --version | head -1 | grep -q 'GNU tar' || { echo "::error::tar is not GNU tar"; exit 1; }
+          [[ "$(tar --version)" == *'GNU tar'* ]] || { echo "::error::tar is not GNU tar"; exit 1; }
 
       - name: Check the triggering run
         id: run
@@ -159,7 +165,7 @@ jobs:
           tar -tvzf "$TGZ" > "$RUNNER_TEMP/long"
           tar -tzf "$TGZ" > "$RUNNER_TEMP/names"
           [ -s "$RUNNER_TEMP/names" ] || fail "empty tarball listing"
-          if awk '{print substr($1,1,1)}' "$RUNNER_TEMP/long" | grep -qv '^[-d]$'; then fail "tarball has links or special files"; fi
+          if awk 'substr($1,1,1) !~ /^[-d]$/ {bad=1} END {exit !bad}' "$RUNNER_TEMP/long"; then fail "tarball has links or special files"; fi
           if grep -qvE '^package/' "$RUNNER_TEMP/names"; then fail "tarball has entries outside package/"; fi
           if grep -qE '(^|/)\.\.(/|$)' "$RUNNER_TEMP/names"; then fail "tarball has .. entries"; fi
           mkdir "$RUNNER_TEMP/pj" && tar -xzf "$TGZ" -C "$RUNNER_TEMP/pj" package/package.json
@@ -231,6 +237,12 @@ jobs:
       BRANCH: ${{ needs.verify.outputs.branch }}
       IMAGE: twilio/twilio-node
     steps:
+      # workflow_run checks out the default branch (trusted code). Only the RC Dockerfile is needed.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/rc
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: verified-tarball
@@ -270,30 +282,25 @@ jobs:
           [ "$PUBLISH_ENABLED" = true ] || ARGS+=(--dry-run)
           npm publish "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "${ARGS[@]}"
 
-      # driver docker: builds land in the local image store for the plain docker push below.
       - name: Runner has the tools this job uses
         run: |
           for c in jq gh docker sha256sum; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
+          docker buildx version
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-        with:
-          driver: docker
-
-      # The image installs the verified tarball (no repo Dockerfile or Makefile). The smoke test
+      # The image installs only the verified tarball (.github/rc/Dockerfile; no repo Dockerfile or Makefile). The smoke test
       # runs the tarball's code, so it runs before Docker login, with no network and no mounts.
       - name: Docker build and smoke test
         run: |
           echo "LATEST_BEFORE=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')" >> "$GITHUB_ENV"
           CTX="$RUNNER_TEMP/docker"; mkdir "$CTX"
           cp "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "$CTX/twilio.tgz"
-          printf '%s\n' 'FROM node:24' 'ENV NODE_PATH=/usr/local/lib/node_modules' 'COPY twilio.tgz /tmp/twilio.tgz' \
-            'RUN npm install -g --ignore-scripts /tmp/twilio.tgz && rm /tmp/twilio.tgz' 'WORKDIR /twilio' > "$CTX/Dockerfile"
-          docker build -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
+          cp .github/rc/Dockerfile "$CTX/Dockerfile"
+          docker build -f "$CTX/Dockerfile" -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
           docker run --rm --network none "$IMAGE:$VERSION" node -e "require('twilio'); require('twilio/core')"
 
       - name: Login to Docker Hub
         if: env.PUBLISH_ENABLED == 'true'
-        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_AUTH_TOKEN }}
