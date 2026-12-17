@@ -113,7 +113,10 @@ jobs:
           # The Fern commit may not change anything the base's .fernignore keeps (nor .github/ or
           # .fernignore), whether or not Fern honoured it. Every kept entry is a root-level name, so
           # comparing root tree entries is exact and needs no file-list pagination.
-          gh api "$R/contents/.fernignore?ref=$BASE_SHA" --jq .content | base64 -d \
+          if ! FERNIGNORE=$(gh api "$R/contents/.fernignore?ref=$BASE_SHA" --jq .content); then
+            fail "$BASE_BRANCH has no .fernignore at $BASE_SHA; RC releases need the combined layout (twilio-node #1248)"
+          fi
+          printf '%s' "$FERNIGNORE" | base64 -d \
             | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e 's#/$##' | grep -v '^$' > "$RUNNER_TEMP/kept"
           printf '%s\n' .github .fernignore >> "$RUNNER_TEMP/kept"
           if grep -q / "$RUNNER_TEMP/kept"; then fail "nested .fernignore entry: $(grep / "$RUNNER_TEMP/kept" | head -1)"; fi
