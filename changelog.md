@@ -2,14 +2,12 @@
 
 ## [6.4.1] - 2026-12-15
 
-### Changed
-
-**Accounts**
+### Accounts
 - Add private BlockList Networks API to block carrier networks by MCC-MNC and list the MCC-MNC catalog
 - Add private BlockList Numbers API to block phone numbers and 1k prefixes for Messaging and Verify
 - Add Messaging GeoPermissions Inheritance API to fetch, enable or disable sub-account inheritance of SMS Geo Permissions
 
-**Api**
+### Api
 - # API Changes
 - ## 2026-12-10
 - The operations are gated by `api.audiences.enabled` alone: removed `api.unified.version.preview` from every operation's `betaFeature` and from every transaction's `betaFeaturesEnabled`.
@@ -95,7 +93,7 @@
 - ## 2026-12-02
 - The `Location` header of a created Redaction Configuration is now an absolute `https` URL.
 
-**Audiences**
+### Audiences
 - ## 2026-12-07
 - **The Audiences admin operations are available in prod** (`prod-us1`): `AdminListAudiences`, `AdminFetchAudience`, `AdminListAudienceSnapshots`, `AdminFetchAudienceSnapshot`, `AdminFetchAudienceOperation`, `AdminListAudienceOperations`, `AdminListAudienceSnapshotOperations` and `AdminListAccountAudienceOperations`.
 - ## 2026-12-04
@@ -149,15 +147,15 @@
 - `ListComputedTraitDefinitions` example: the `twilio.frequency_cap` definition lists its `maxSends` parameter
 - `ListComputedTraits` example: a second computed trait and a `nextToken`, showing a page with more to fetch
 
-**Cdp**
+### Cdp
 - # API Changes
 - ## 2026-11-26
 - Add the CDP Admin API on the `cdp.admin-api` subdomain with `GET /v1/Whoami`, served by `cdp-oneadmin-gateway` in `dev-us1` and `stage-us1`.
 
-**Content**
+### Content
 - Add the `twilio/pay` content type to the Content v1 `types`, with Pix, Boleto, payment link and One Tap (`payment_offsite_card`) payment methods
 
-**Data-ingress**
+### Data-ingress
 - ## 2026-12-03
 - **Added 4 new path(s)**:
 - `/v1/ControlPlane/KnowledgeSources` (ListKnowledgeSources, CreateKnowledgeSource)
@@ -167,13 +165,13 @@
 - **Content updates**:
 - `Dataset.sourceCategory` now includes `KNOWLEDGE`
 
-**Iam**
+### Iam
 - Changed the account access of the PUT /v1/Organization/AgentsRegistration/Permissions request: accountSids takes up to 100 accounts (was 20), and a subaccount can be chosen on its own. Each account is chosen by itself, so choosing a main account no longer covers its subaccounts (an agent is refused on a subaccount that is not chosen) and a subaccount sid is no longer a 400; account_type in account_access can now be SUBACCOUNT. A consent already made on a subaccount of a chosen main account stays valid until it is revoked. Deploy after id-oauth-authorizer-service, which accepts 100 accounts, so the spec does not promise more than the service accepts
 - Added the nullable route_category (for example ACCOUNT_MCP, ORGANIZATION_MCP or ACCOUNT_CLI: the route category of the section's or part's context in the agent's category) to each of the sections of the GET /v1/Account/AuthorizedApps response, to each of the sections of an MCP or CLI connection in GET /v1/Account/AuthorizedApps/{consentSid}, GET /v1/Account/AuthorizedApps/list, GET /v1/Organization/AuthorizedApps/{consentSid} and GET /v1/Organization/AuthorizedApps, and to each part of the GET and PUT /v1/Organization/AgentsRegistration/Permissions response, so a client such as Console can read the permissions of a context with the resource grant category the service holds for it, for CLI as for MCP. The field is ignored in a request. It is null when the service that answered does not return it yet, so the spec can be deployed before the services. The Organization AuthorizedApps endpoints return it once id-oauth-provider runs with the authorizer client that carries it
 - Added the nullable type (MCP or CLI) to the agent of the GET /v1/Account/AuthorizedApps response, so a consent page can tell a CLI flow from an MCP one when it loads, from the same call, and word its labels accordingly; a value it does not know is for a generic label, and the permissions to show come from route_category on each section. It is null when the service that answered does not return it yet. The type of a connection in the list and detail responses is unchanged
 - Added the POST /v1/Ciam/PasswordEvents and POST /v1/Ciam/MfaEvents routes, the Destinations webhook sinks for CIAM's events, routed to id-user-service and id-mfa-service (dev-us1, stage-us1, prod-us1). Both pass the raw body (transparentBody) and the X-Twilio-Signature header and bodySHA256 query parameter downstream, so the services can check the signature
 
-**Knowledge**
+### Knowledge
 - ## 2026-12-13
 - **Added 1 new path(s)**:
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/KnowledgeBases/{kbId}/Knowledge/{knowledgeId}/Refresh` (AdminRefreshKnowledgeMigrationSource)
@@ -210,10 +208,10 @@
 - `StorageCutover`: `manual`, and `runsAllowed` can list `cutover` and `rollback`
 - `StorageCutoverProgress`: `waiting` (`flip` or `unfreeze`) for a manual run
 
-**Lookups**
+### Lookups
 - Rename the `operationId` of the Lookup Bulk Jobs endpoints (`GET/POST /v2/Jobs`, `GET /v2/Jobs/{JobSid}`, `PATCH /v2/Jobs/{JobSid}/stop`) to `ListLookupBulkJobs`, `CreateLookupBulkJob`, `FetchLookupBulkJob` and `PatchLookupBulkJob`, so they are included in the public spec and helper libraries
 
-**Memory**
+### Memory
 - ## 2026-12-04
 - No path changes (schema only)
 - Marked `intelligenceServiceId` on the `Store` schema returned by `AdminFetchStore` as deprecated. It stays required and nullable, and is always `null`.
@@ -233,34 +231,32 @@
 - The endpoints are in preview, hidden from the helper libraries and gated behind the `api.memory.2026Q3` beta feature.
 - The endpoints are in preview, hidden from the helper libraries and gated behind the `api.memory.2026Q3` beta feature.
 
-**Verify**
+### Verify
 - Add `Email.From`, `Email.FromName` and `Email.TemplateId` optional parameters to service create and update, and the `email` object (`from`, `from_name`, `template_id`) to the service response, behind the `api.verify.twilio-email.preview-enabled` beta flag.
 - Add `AitProtection` resource to the Verify Service to fetch and replace the AIT Protection configuration of a channel (`Enabled`, `Mode`).
 - Add `Include` optional parameter on Fetch Service. With `Include=validity_period`, the response adds `verification_expiration_time_in_minutes`, the number of minutes a verification created with the Service stays valid. The property is omitted from the Service resource otherwise.
 
-**Voice**
+### Voice
 - Add mediaTransformations to Recording Configuration.
 
 ## [6.4.0] - 2026-12-04
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #1240](https://github.com/twilio/twilio-node/pull/1240): update package-lock.json to downgrade package versions. Thanks to [@mukhokhar](https://github.com/mukhokhar)!
 - [PR #1238](https://github.com/twilio/twilio-node/pull/1238): update package-lock.json to include resolved and integrity fields. Thanks to [@mukhokhar](https://github.com/mukhokhar)!
 
-**Twiml**
+### Twiml
 - Add `callerDisplayName` attribute to `<Dial>` verb for SIP From display name
 - Add support for `<Failover>` noun with `<Language>` children under `<ConversationRelay>`, and `turnMinSilence` attribute to `<ConversationRelay>`
 
-**Accounts**
+### Accounts
 - Update SMS Pumping Protection API `ProtectionMode` values to `sms-pumping-protection` and `disabled`
 - Change library and docs visibility of the SMS Pumping Protection API to public
 
-**Api**
+### Api
 - Added optional parameter `CallerDisplayName` for create call api
 
-**Audiences**
+### Audiences
 - ## 2026-11-16
 - **Added 8 new path(s)**:
 - `/preview/Audiences` (AdminListAudiences)
@@ -316,15 +312,15 @@
 - `/preview/ComputedTraits/{computedTraitId}/Status` (FetchComputedTraitStatus)
 - `/preview/ComputedTraitOperations/{computedTraitOperationId}` (FetchComputedTraitOperation)
 
-**Conversations**
+### Conversations
 - Add Contexts endpoints (create, list, fetch, delete) under Conversations v2 (dev-us1, beta)
 
-**Destinations**
+### Destinations
 - ## 2026-11-30
 - **Added 1 new path(s)**:
 - `/v1/ControlPlane/Subscriptions/{subscriptionId}/Mappings` (FetchSubscriptionMappings, UpdateSubscriptionMappings)
 
-**Iam**
+### Iam
 - Added the nullable added_by (the name of the user, looked up when read), added_by_sid and date_added to each account of account_access in the GET and PUT /v1/Organization/AgentsRegistration/Permissions response: who added the account to the selection and when. An account that stays in the selection keeps all three when it is saved again, and an account chosen before this was recorded has null for all three
 - Changed the refusals of POST /v1/Organization/AgentsRegistration to status 400 with code 70001 and an error_type (AGENT_ALREADY_REGISTERED, AGENT_REGISTERED_IN_OTHER_CATEGORY, AGENT_CLIENT_URL_INVALID, AGENT_TYPE_INVALID or AGENT_TYPE_NOT_ALLOWED_FOR_URL), so Console shows the message to the admin. A URL that is already registered was a 409 with code 1308, and the 409 response is removed; the other refusals were a 400 with a generic code, so only their code changes. The messages are unchanged, and 403 and 404 are unchanged. A consumer that matches the 409 or the old code has to match 400 and error_type instead
 - Added accountAccess (mode ALL_ACCOUNTS or SPECIFIC_ACCOUNTS, with up to 20 accountSids) to the PUT /v1/Organization/AgentsRegistration/Permissions request, to limit the agents of a CIMD category to chosen accounts, and account_access (the mode and the accounts, each with its name and type) to the GET and PUT responses, and AGENT_NOT_ENABLED_FOR_ACCOUNT to the error_type of a GET /v1/Account/AuthorizedApps 401. A chosen account covers its subaccounts, so accountSids takes main accounts only (a subaccount is a 400) and a subaccount of a chosen account is not refused
@@ -333,10 +329,10 @@
 - Changed the 404 body of GET /v1/Account/AuthorizedApps, for an oidcLoginState whose auth flow is unknown, expired or already finished (an MCP agent and an OAuth application alike): the code is now 70001 instead of the generic not-found code, the message is "This consent request has expired or was already completed", and the body adds error_type AUTH_FLOW_NOT_FOUND. The status stays 404. A consumer that matches on the old not-found code for this response has to match 70001 or the status instead
 - Added the MCP agent consent fields to GET /v1/Account/AuthorizedApps: agent, account, organization, sections (the offered permissions per context) and redirect, and a 401 body with redirect and client_id when the account is on the Legacy Console, has no organization, or its organization is not in the MCP private beta or has not registered or enabled the agent (code 70001 for all four; error_type says which: ACCOUNT_NOT_ON_ONE_CONSOLE, ACCOUNT_NOT_IN_ORG, AGENT_PRIVATE_BETA_DISABLED or AGENT_NOT_ENABLED_IN_ORG, and the last two also carry organization_sid and organization_friendly_name). oauth_app_sid, client_sid, consent_state and app_permissions are now nullable, since an MCP agent response does not use them
 
-**Insights**
+### Insights
 - Added `CONTAINS` and `NOT_CONTAINS` filter operators to Query and QueryJobs.
 
-**Instrumentation**
+### Instrumentation
 - ## 2026-12-02
 - **CreateInsightsQueryResults enabled in `stage-us1`**: `POST /v1/Insights/Query` sets its own `supportedRealms` (`dev-us1`, `stage-us1`) and enables IAM in `stage-us1`. Still behind `api.events-ingress.enabled`. The spec default stays `dev-us1`, so no other operation changes
 - ## 2026-12-01
@@ -349,11 +345,11 @@
 - **CreateBehavioralEvents CORS preflight allows `Content-Encoding`** (`dev-us1`): the OPTIONS response for `/v1/EventProducers/{producerId}/BehavioralEvents` adds `Content-Encoding` to `Access-Control-Allow-Headers`, so browsers can send gzip bodies, and sets `Access-Control-Max-Age: 600` so browsers cache the preflight for 10 minutes
 - **CreateBehavioralEvents 429s expose `Retry-After` to browsers** (`dev-us1`): `restProxyCorsHeadersOverride: false` on the POST. rest-proxy keeps CORS headers the downstream sends and adds its missing defaults (such as `Access-Control-Allow-Origin`) to every response, including 429s. The gateway's 429 sets `Access-Control-Expose-Headers: ETag, Twilio-Request-Id, Retry-After` (events-domain #229), so this only applies to 429s from the gateway's rate limiter
 
-**Intelligence**
+### Intelligence
 - Added admin `GET /v1/RedactionConfigurations` and `GET /v1/RedactionConfigurations/{id}` (read-only, OneAdmin)
 - Exposed admin `GET /v1/RedactionConfigurations` and `GET /v1/RedactionConfigurations/{id}` in prod-us1
 
-**Knowledge**
+### Knowledge
 - ## 2026-11-18
 - **Content updates**:
 - `AdminCreateKnowledgeMigrationRetry`: optional `kind` (`retry` or `repair`) in the request; with `repair` the dry run returns a `RepairPlan` and the start returns a `RepairRun`; new 422 reasons `NOT_CND_PRIMARY_OR_CND_ONLY` and `NOTHING_TO_REPAIR` (real run only; a dry run with nothing to repair returns the plan with `toRepair` 0)
@@ -361,11 +357,11 @@
 - Added schemas: RepairSkipReason, RepairCounts, RepairRecord, RepairPlanBody, RepairPlan, RepairRunRecord, RepairRun
 - Added properties to `RetryCreate`: kind
 
-**Lookups**
+### Lookups
 - Replace the `Next` query parameter and `next` response field of `GET /v2/Jobs` with the `PageToken` query parameter and `metadata` (`next_page_token`, `previous_page_token`, `page_size`) in the response **(breaking change)**
 - Add `POST /v2/PhoneNumbers/Query` endpoint to lookup a phone number sending all the inputs in the request body
 
-**Memory**
+### Memory
 - ## 2026-11-26
 - **Added 4 new path(s)** for Entities:
 - `/v1/Stores/{storeId}/Entities` (ListEntities, CreateEntities)
@@ -374,34 +370,32 @@
 - `/v1/Stores/{storeId}/Entities/{entityId}/ReferencedBy` (ListEntityReferencedBy)
 - The endpoints are in preview, hidden from the helper libraries and gated behind the `api.sierra.enabled` beta feature.
 
-**Segment**
+### Segment
 - ## 2026-11-19
 - Add Query Athena routes through the oneadmin-gateway DB service: `POST /v1/Segment/Db/Athena/Queries`, `POST /v1/Segment/Db/Athena/Queries/{QueryId}/Results`, `GET /v1/Segment/Db/Athena/Queries/{QueryId}/Csv`, `GET /v1/Segment/Db/Athena/Stored/ListTables`
 - Warehouse Tool CLI parity: remove `POST /v1/Segment/WarehouseTool/Warehouses/{WarehouseId}/Schemas/DisableCollections` (use `Schemas/UpdateCollections` with `disable`)
 - Warehouse Tool: `run_id` is optional on `GET .../Sync` and `GET .../Sync/Tasks`; `source`, `collection` and `date` are required on `GET /Objects/Get`, `/Objects/Count` and `/Objects/Changes` (`internal_id` also required on Get); `backfill_id` is required on `GET /Backfill`
 - Warehouse Tool: `Backfill/Start` takes `notify` as a boolean and `allowed_tables` as an array of strings; document from/to vs full rules; `Feature/Enable` requires `project` when `profile_sync` is true; document `Schemas/Update` and `Schemas/UpdateCollections` enable/disable/type rules
 
-**Serverless**
+### Serverless
 - Add Build Status Details endpoint
 
-**Verify**
+### Verify
 - Add `Risk.TelemetryId` optional parameter on Verification creation to request a device risk evaluation.
 - Add `risk_response` to the Verification resource, the outcome of the device risk evaluation (`allow`, `block`, `unavailable` or `error`), recorded on Verification creation when an evaluation was requested and returned by create, fetch and update. Omitted when no evaluation was requested.
 - Document the 403 (`60413`) returned on Verification creation when the device risk evaluation blocks it and the service enforces the result.
 
 ## [6.3.1] - 2026-11-18
 
-### Changed
-
-**Twiml**
+### Twiml
 - Add `conversation_id` and `conversation_configuration` attributes to `<ConversationRelay>` and `<Transcription>` nouns
 - Add support for `<MediaFilter>` noun under `<Start>` and `<Stop>` verbs
 
-**Accounts**
+### Accounts
 - Enable the Compliance Signals Check API in prod.
 - Add Compliance Signals Check API
 
-**Audiences**
+### Audiences
 - ## 2026-11-04
 - **Content updates**:
 - Updated description for `AdminListOperations`
@@ -428,7 +422,7 @@
 - Updated schema description for `CohortOperationResult`
 - ...and 1 more changes
 
-**Destinations**
+### Destinations
 - ## 2026-11-10
 - **Content updates**:
 - Updated description for `TriggerReplay`
@@ -436,12 +430,12 @@
 - ## 2026-11-10
 - Minor updates (formatting, metadata)
 
-**Iam**
+### Iam
 - Added the optional clientSid query parameter to GET /v1/Account/AuthorizedApps/list: keeps only the items of one application or agent by the item's client_sid (for an MCP or CLI connection, the agent's registration_sid), an exact match like the one GET /v1/Organization/AuthorizedApps already has. A value that is not an OAuth app SID is a bad request
 - Added the optional app_permissions and allowed_permissions to the response of GET /v1/Organization/AuthorizedApps/{consentSid}, for an OAuth application: what the application is configured for and what the organization allowed it, as the account detail already has. The response is the new iam.v1.organization-consent-detail, iam.v1.consent plus those two fields, so the lists are unchanged. Both are empty arrays for an MCP or CLI connection, whose grant is in sections. Added offered to each of the sections of an MCP or CLI connection: what consent would offer the context now (the pool narrowed by the organization's agent permissions and by what the user who consented holds), worked out when the detail is fetched, so the detail page can show the full set and tick what the mode, read and write grant. It is nullable: empty on a list and when the detail could not read it, null when the service that answered does not return it yet, so the spec can be deployed before the services. GET /v1/Account/AuthorizedApps/{consentSid} returns it too, on the sections of an MCP or CLI connection (iam.v1.account-consent-detail), so any admin of the account sees it, including permissions the consenting user held but did not select
 - Added the CIMD category type (MCP or CLI) to the POST /v1/Organization/AgentsRegistration request, where the Twilio CLI's URL may be registered as CLI only and any other URL as MCP only, and a type left out is taken from the URL and cimd_category to its response, a type query parameter to GET and a type to the PUT /v1/Organization/AgentsRegistration/Permissions request, whose organization and user parts are null for CLI, and CLI to the GET /v1/Account/AuthorizedApps type
 
-**Instrumentation**
+### Instrumentation
 - ## 2026-11-10
 - Synced with the instrumentation Control Plane spec (dev-us1, stage-us1):
 - Replaced `/v1/ControlPlane/EventProducers/{producerId}/EventSchemas` (AdminListEventProducerSchemaAttachments) with `/v1/ControlPlane/EventProducers/{producerId}/EventSchemaAttachments` (AdminListEventSchemaAttachments); items carry `attachmentId` and `eventName`, the list key is `eventSchemaAttachments`
@@ -475,14 +469,14 @@
 - DeleteEventProducer `409` is `550106` (schema version attached), replacing `550107` (Memory Store attached); DeleteEventSchema no longer returns `550103`; PatchEventSchema `409` adds `550111` for the version limit
 - Updated descriptions, examples and transaction tests
 
-**Knowledge**
+### Knowledge
 - ## 2026-11-05
 - **Added 3 new path(s)**:
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/FailedRecords` (AdminListKnowledgeMigrationFailedRecords)
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/Retries` (AdminCreateKnowledgeMigrationRetry)
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/Retries/{retryId}` (AdminFetchKnowledgeMigrationRetry)
 
-**Memory**
+### Memory
 - ## 2026-11-09
 - Added `PatchProfileTraits` (`PATCH /v1/Stores/{storeId}/Profiles/{profileId}/Traits`) to create or
 - update up to 100 traits on a profile in one request, optionally recording where each value came from
@@ -495,34 +489,32 @@
 - that is pending deletion. The `Conflict` response now includes a `Retry-After` header with the
 - number of seconds to wait before retrying.
 
-**Routes**
+### Routes
 - Add `GET`/`POST` `/v3/RcsAgents/{agentId}` to assign and fetch the Inbound Processing Region for RCS agents
 - Set SDK and docs visibility of `GET`/`POST` `/v3/RcsAgents/{agentId}` to `private`, maturity to `preview`
 
-**Segment**
+### Segment
 - ## 2026-11-17
 - Add Warehouse Tool routes under `/v1/Segment/WarehouseTool` (read, run/replay/backfill, feature and schema updates, stop task, SQL sessions)
 - ## 2026-11-11
 - Add Cob routes: `DELETE /v1/Segment/Cob/Records/{Family}/{Name}`, `POST /v1/Segment/Cob/Records`, `POST /v1/Segment/Cob/Records/{Family}/{Name}/Clone`
 
-**Trusthub**
+### Trusthub
 - Document the 409 (error code 60736) returned by DELETE /v1/CustomerProfiles/{CustomerProfileSid}/ChannelEndpointAssignments/{Sid} and DELETE /v1/TrustProducts/{TrustProductSid}/ChannelEndpointAssignments/{Sid} when a Branded Calling trust product still depends on the phone number.
 
 ## [6.3.0] - 2026-11-05
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1226](https://github.com/twilio/twilio-node/pull/1226): support HMAC-SHA256 webhook signatures in validateRequest. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #1228](https://github.com/twilio/twilio-node/pull/1228): replace mock-fs with jest fs mock in RequestClient spec. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Twiml**
+### Twiml
 - Add ElevenLabs voices to `<Say>` verb.
 - Add `partialPromptOnHangup`, `eagerEotThreshold`, `asrSmartFormat`, `ttsTextNormalization`, `ttsLanguageTextNormalization`, `elevenlabsLanguageTextNormalization`, `includeInPrompt`, `customerName`, `applicationReconnect`, `echoPromptFiltering`, `turnDetection` attributes to `<ConversationRelay>`, and `hints`, `asrSmartFormat`, `ttsTextNormalization`, `ttsLanguageTextNormalization` attributes to `<Language>`
 
-**Api**
+### Api
 - # API Changes
 - ## 2026-09-22
 - Simplified the `criteria` field description.
@@ -568,7 +560,7 @@
 - Added the Redaction Catalog resource (`/v1/RedactionCatalog`), under the same beta feature. It is restricted to One Console.
 - Add `ApplicationSid` parameter to TwimlSession and TwimlProcess Create endpoints
 
-**Audiences**
+### Audiences
 - ## 2026-10-23
 - **Content updates**:
 - Updated description for `AdminFetchRecord`
@@ -599,20 +591,20 @@
 - ## 2026-10-07
 - Minor updates (formatting, metadata)
 
-**Conversations**
+### Conversations
 - Enable the Imports endpoints (list, create, fetch, cancel) and the Import Outcomes list endpoint in prod-us1
 - Add GET /v2/Imports/{ImportId}/Outcomes to list an import's per-resource outcomes (dev-us1 and stage-us1)
 - Add `EMAIL` to the Conversations v2 Communication channel enum.
 
-**Deletions**
+### Deletions
 - ## 2026-10-28
 - Enable the User Data Deletions API in the `stage-us1` realm.
 
-**Destinations**
+### Destinations
 - ## 2026-11-03
 - Enable Replay admin APIs for prod-us1 and prod-ie1 realms
 
-**Iam**
+### Iam
 - Raised the most permissions in a POST /v1/Account/AuthorizedApps section, and in a part of the PUT /v1/Organization/AgentsRegistration/Permissions request, to 2000 for MCP agents; the limit of other consents is unchanged
 - Lowered the most permissions in a POST /v1/Account/AuthorizedApps section to 150, which is what an XMS policy holds
 - Made the GET and PUT /v1/Organization/AgentsRegistration/Permissions routes available in stage-us1 and prod-us1
@@ -628,7 +620,7 @@
 - Fixed the pagination meta of the GET /v1/Organization/AgentsRegistration response: it is mapped from the service's snake_case fields, as in the other IAM list routes, so key, pageSize and the tokens are no longer null
 - Added the /v1/Organization/AgentsRegistration routes (list, register, fetch, enable or disable, remove) for the MCP agents an organization lets its users connect (dev-us1)
 
-**Instrumentation**
+### Instrumentation
 - # API Changes
 - ## 2026-10-12
 - Initial read-only admin-api spec for the Behavioral Events (events-domain) One Admin console: event producers (list, fetch), write keys (list), event schemas (list, fetch). dev-us1 and stage-us1 only.
@@ -652,7 +644,7 @@
 - Added `/v1/ControlPlane/EventSchemas/{schemaId}/Versions/{version}` (FetchEventSchemaVersion, DeleteEventSchemaVersion)
 - Updated `/v1/ControlPlane/Operations/{operationId}` (FetchControlPlaneOperationStatus) to the new operation shape; now `dev-us1` only
 
-**Knowledge**
+### Knowledge
 - ## 2026-10-27
 - **Added 1 new path(s)**:
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/Limits` (AdminFetchKnowledgeMigrationLimits)
@@ -670,10 +662,10 @@
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/Transitions` (AdminListKnowledgeMigrationTransitions, AdminCreateKnowledgeMigrationTransition)
 - `/v2/ControlPlane/KnowledgeMigrations/{accountSid}/Transitions/{transitionId}` (AdminFetchKnowledgeMigrationTransition)
 
-**Lookups**
+### Lookups
 - Add test api support for Lookup Bulk Jobs endpoints
 
-**Memory**
+### Memory
 - ## 2026-10-14
 - No path changes (schema only)
 - Added optional `dataAsOf` to the `Store` schema returned by `AdminFetchStore`.
@@ -690,24 +682,24 @@
 - track the operation.
 - Additive and backwards compatible: existing request and response fields are unchanged.
 
-**Messaging**
+### Messaging
 - Add data access policy admin endpoints (`GET/PUT /v1/Accounts/{AccountSid}/DataAccessPolicy`) to the messaging admin-api, backed by `postflight-messaging-api` (dev-us1 and stage-us1 only)
 - Enable data access policy admin endpoints (`GET/PUT /v1/Accounts/{AccountSid}/DataAccessPolicy`) in prod-us1 and prod-ie1
 
-**Segment**
+### Segment
 - # API Changes
 - ## 2026-11-04
 - Add read-only Cob routes: `GET /v1/Segment/Cob/Whoami`, `/Records`, `/Audits`, `/Audits/{Family}/{Name}`
 - ## 2026-10-30
 - Add `GET /v1/Whoami` (One Admin identity check for the Segment oneadmin-gateway)
 
-**Trusthub**
+### Trusthub
 - Make id, sessionId and sessionToken required and non-nullable in the A2P embedded session response. **(breaking change)**
 
-**Voice**
+### Voice
 - Add internal console ProvisioningStatus endpoint.
 
-**Webhooks**
+### Webhooks
 - ## 2026-10-28
 - **Changed**: Rule `prefix` and `value` are limited to 1000 characters. A `prefix` must end with `/` and a `value` must not.
 - ## 2026-10-13
@@ -715,16 +707,14 @@
 
 ## [6.2.0] - 2026-10-12
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1218](https://github.com/twilio/twilio-node/pull/1218): replace deprecated scmp with crypto.timingSafeEqual. Thanks to [@kridai](https://github.com/kridai)!
 - [PR #1213](https://github.com/twilio/twilio-node/pull/1213): added Response forward compatibility tests. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Twiml**
+### Twiml
 - Add `audio_format` and `sample_rate` to Stream for HDCodec
 
-**Api**
+### Api
 - # API Changes
 - ## 2026-09-22
 - Simplified the `criteria` field description.
@@ -763,7 +753,7 @@
 - Add `TwimlProcessStatusCallbackEvents` parameter to CreateTwimlProcess endpoint
 - Add `twiml_process` resource alongside `twiml_session` (`twiml_session` is deprecated and will be removed in a future release)
 
-**Audiences**
+### Audiences
 - ## 2026-10-06
 - Minor updates (formatting, metadata)
 - ## 2026-10-05
@@ -830,17 +820,17 @@
 - Updated summary for `FetchCohortOperation`
 - Updated schema description for `ResourceLabels`
 
-**Capabilities**
+### Capabilities
 - Add a feature-gated preview endpoint to create Capabilities.
 
-**Conversations**
+### Conversations
 - Add PATCH /v2/Imports/{id} to cancel an import, and the `CANCELED` import status (dev-us1 and stage-us1)
 - Add Imports endpoints for 1console (private visibility, dev-us1 and stage-us1)
 - Add `traitExtractionStrategyIds` and `observationExtractionStrategyIds` to the Conversations v2 Admin Configuration schema.
 - Align the Conversations v2 Capabilities list and create contracts with the backend `domainId` field.
 - Add the feature-gated Capabilities list and create endpoints to Conversations v2.
 
-**Data-ingress**
+### Data-ingress
 - ## 2026-10-01
 - Minor updates (formatting, metadata)
 - ## 2026-09-17
@@ -877,7 +867,7 @@
 - `/v1/ControlPlane/WarehouseSources/{SourceId}/Datasets` (ListWarehouseDatasets, CreateWarehouseDataset)
 - ...and 21 more paths
 
-**Destinations**
+### Destinations
 - ## 2026-09-24
 - **Content updates**:
 - Removed `GET` from the `method` enum on the `webhook` destination type's config options
@@ -903,19 +893,19 @@
 - Made `ListDestinationTypes` and `GetDestinationType` unauthenticated (`security: []`).
 - Removed `iamOperation`, `addAuthorizationHeader`, and `betaFeature` from these operations.
 
-**Events**
+### Events
 - Remove the Replays API (`/v1/Replays`, beta feature `api.eventstreams.replay`); the feature was never GA and is being sunset **(breaking change)**
 
-**Iam**
+### Iam
 - Removed user_context from the POST /v1/actions/post_login (PostLoginActionRequest) webhook payload; the login email is read from authentication_context.methods
 - Replaced acr and completed_factors with authentication_context (acr, amr, methods) on the POST /v1/actions/post_login (PostLoginActionRequest) webhook payload
 - Made request_context and request_context.ip_address required on the POST /v1/actions/post_login (PostLoginActionRequest) webhook payload
 
-**Intelligence**
+### Intelligence
 - Added optional `rule.operators[]` parameter override field to `POST /v3/RuleExecutions
 - Change Summary in `POST /v3/RuleExecutions`
 
-**Knowledge**
+### Knowledge
 - ## 2026-09-23
 - **Content updates**:
 - Added properties to `WebSourceDetails`: errors
@@ -925,7 +915,7 @@
 - **Routing updates**:
 - Changed `downstreamServiceName` from `memora-domain` to `enterprise-knowledge-domain` for all operations
 
-**Memory**
+### Memory
 - ## 2026-09-03
 - No path changes (schema description only)
 - Clarified the `DataMappingCore` description: the PATCH body requires at least one field.
@@ -937,38 +927,36 @@
 - ## 2026-09-03
 - `UpdateStore`, `UpdateTraitGroup`, and `UpdateDataMapping` now require a body with at least one property. An empty `{}` gets a 400.
 
-**Messaging**
+### Messaging
 - Add opt-out configuration admin endpoints (`GET/PUT/DELETE /v1/Accounts/{AccountSid}/OptOuts/{OptOutSid}/...`) to the messaging admin-api (dev-us1 and stage-us1 only)
 - Add create opt-out configuration endpoint (`POST /v1/Accounts/{AccountSid}/OptOuts`) to the messaging admin-api (dev-us1 and stage-us1 only)
 - Add update messaging service endpoint (`PUT /v1/Accounts/{AccountSid}/Services/{MessagingServiceSid}`) to the messaging admin-api (dev-us1 and stage-us1 only)
 - Enable messaging service add-ons, update messaging service, and opt-out configuration admin endpoints in prod-us1 and prod-ie1
 - Add WhatsApp display name change support to Sender API: `pending_display_name`, `pending_display_name_status` and `pending_display_name_status_date` on fetch, and `display_name_status` on update and partial update
 
-**Routes**
+### Routes
 - Add `GET`/`POST` `/v3/ShortCodes/{isoCountryCode}/{shortCode}` to assign and fetch the Inbound Processing Region for short codes
 - Set SDK and docs visibility of `GET`/`POST` `/v3/ShortCodes/{isoCountryCode}/{shortCode}` to `public`, maturity to `ga`
 
-**Verify**
+### Verify
 - Add `aaguid` and `date_last_approved` to passkeys factors `metadata`.
 
-**Voice**
+### Voice
 - Add typed Recording AccountDefaultConfiguration public API endpoints.
 
-**Webhooks**
+### Webhooks
 - ## 2026-09-24
 - **Changed**: `GET /v1/Webhooks/Settings` now documents each item as the full `Setting` rather than `SettingSummary`, adding `auth`, `signature`, `connection` and `edgeZones` to the list response. The service already returned these fields; only the schema understated them. Additive for consumers — no field is removed or renamed. The now-unreferenced `SettingSummary` schema is removed.
 
 ## [6.1.2] - 2026-09-28
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1213](https://github.com/twilio/twilio-node/pull/1213): added Response forward compatibility tests. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Twiml**
+### Twiml
 - Add `audio_format` and `sample_rate` to Stream for HDCodec
 
-**Api**
+### Api
 - # API Changes
 - ## 2026-09-22
 - Simplified the `criteria` field description.
@@ -1007,7 +995,7 @@
 - Add `TwimlProcessStatusCallbackEvents` parameter to CreateTwimlProcess endpoint
 - Add `twiml_process` resource alongside `twiml_session` (`twiml_session` is deprecated and will be removed in a future release)
 
-**Audiences**
+### Audiences
 - ## 2026-09-14
 - Minor updates (formatting, metadata)
 - ## 2026-09-11
@@ -1045,13 +1033,13 @@
 - Updated summary for `FetchCohortOperation`
 - Updated schema description for `ResourceLabels`
 
-**Capabilities**
+### Capabilities
 - Add a feature-gated preview endpoint to create Capabilities.
 
-**Conversations**
+### Conversations
 - Add the feature-gated Capabilities list and create endpoints to Conversations v2.
 
-**Data-ingress**
+### Data-ingress
 - ## 2026-09-07
 - Minor updates (formatting, metadata)
 - ## 2026-09-09
@@ -1080,7 +1068,7 @@
 - `/v1/ControlPlane/WarehouseSources/{SourceId}/Datasets` (ListWarehouseDatasets, CreateWarehouseDataset)
 - ...and 21 more paths
 
-**Destinations**
+### Destinations
 - ## 2026-09-24
 - **Content updates**:
 - Removed `GET` from the `method` enum on the `webhook` destination type's config options
@@ -1106,23 +1094,23 @@
 - Made `ListDestinationTypes` and `GetDestinationType` unauthenticated (`security: []`).
 - Removed `iamOperation`, `addAuthorizationHeader`, and `betaFeature` from these operations.
 
-**Iam**
+### Iam
 - Removed user_context from the POST /v1/actions/post_login (PostLoginActionRequest) webhook payload; the login email is read from authentication_context.methods
 - Replaced acr and completed_factors with authentication_context (acr, amr, methods) on the POST /v1/actions/post_login (PostLoginActionRequest) webhook payload
 - Made request_context and request_context.ip_address required on the POST /v1/actions/post_login (PostLoginActionRequest) webhook payload
 
-**Intelligence**
+### Intelligence
 - Added optional `rule.operators[]` parameter override field to `POST /v3/RuleExecutions
 - Change Summary in `POST /v3/RuleExecutions`
 
-**Knowledge**
+### Knowledge
 - ## 2026-09-23
 - **Content updates**:
 - Added properties to `WebSourceDetails`: errors
 - **Routing updates**:
 - Changed `downstreamServiceName` from `memora-domain` to `enterprise-knowledge-domain` for all operations
 
-**Memory**
+### Memory
 - ## 2026-09-18
 - **Added 2 new path(s)**:
 - `/v1/ControlPlane/TraitExtractionStrategies` (AdminListTraitExtractionStrategies)
@@ -1142,28 +1130,26 @@
 - ## 2026-09-03
 - `UpdateStore`, `UpdateTraitGroup`, `UpdateDataMapping`, and `UpdateTraitExtractionStrategy` now require a body with at least one property. An empty `{}` gets a 400.
 
-**Routes**
+### Routes
 - Add `GET`/`POST` `/v3/ShortCodes/{isoCountryCode}/{shortCode}` to assign and fetch the Inbound Processing Region for short codes
 
-**Verify**
+### Verify
 - Add `aaguid` and `date_last_approved` to passkeys factors `metadata`.
 
-**Voice**
+### Voice
 - Add typed Recording AccountDefaultConfiguration public API endpoints.
 
-**Webhooks**
+### Webhooks
 - ## 2026-09-24
 - **Changed**: `GET /v1/Webhooks/Settings` now documents each item as the full `Setting` rather than `SettingSummary`, adding `auth`, `signature`, `connection` and `edgeZones` to the list response. The service already returned these fields; only the schema understated them. Additive for consumers — no field is removed or renamed. The now-unreferenced `SettingSummary` schema is removed.
 
 ## [6.1.1] - 2026-09-09
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #1211](https://github.com/twilio/twilio-node/pull/1211): lockfile hygiene maintenance. Thanks to [@shrutiburman](https://github.com/shrutiburman)!
 - [PR #1205](https://github.com/twilio/twilio-node/pull/1205): Update Artifactory OIDC Auth action version. Thanks to [@shrutiburman](https://github.com/shrutiburman)!
 
-**Audiences**
+### Audiences
 - ## 2026-09-01
 - Backticked brace- and angle-bracket-bearing tokens in descriptions for MDX safety.
 - Updated a prose reference to the renamed `FetchCohortSnapshot` operation.
@@ -1209,11 +1195,11 @@
 - Hid the deprecated Audiences/Snapshots paths and `/preview/Operations/{operationId}`.
 - Backticked 11 brace-bearing tokens in descriptions for MDX safety.
 
-**Conversations**
+### Conversations
 - Add PATCH support for partial updates to Configuration
 - Add `VIDEO` to the Conversations v2 Communication channel enum.
 
-**Data-ingress**
+### Data-ingress
 - # API Changes
 - ## 2026-09-01
 - Minor updates (formatting, metadata)
@@ -1222,7 +1208,7 @@
 - ## 2026-08-12
 - Initial release with 13 paths and 13 operations
 
-**Destinations**
+### Destinations
 - ## 2026-09-08
 - Added `prod-ie1` to `supportedRealms` and `iamOperationEnabledRealms` for all endpoints
 - ## 2026-09-01
@@ -1249,7 +1235,7 @@
 - Added properties to `DestinationType`: releaseStatus
 - Removed properties from `DestinationType`: maturity
 
-**Email**
+### Email
 - # API Changes
 - ## 2026-09-02
 - **Added 1 new path(s)**:
@@ -1274,13 +1260,13 @@
 - Updated schema description for `SuppressionsGroup`
 - Updated schema description for `SuppressionsGlobal`
 
-**Iam**
+### Iam
 - Removed redirect_urls from the GET /v1/Account/AuthorizedApps/{consentSid} response
 - Added company_name, homepage_url, tos_url, and redirect_urls to the GET /v1/Account/AuthorizedApps/{consentSid} response
 - Added GET /v1/Account/AuthorizedApps/{consentSid} - fetch authorized app details, including allowed permissions, by consent identifier SID
 - added container-scoped entitlements endpoint (GET /v2/Container/{containerId}/Entitlements)
 
-**Instrumentation**
+### Instrumentation
 - # API Changes
 - ## 2026-09-04
 - **Content updates**:
@@ -1328,13 +1314,13 @@
 - `/v1/EventSources/{sourceId}/Signals/{signalKey}` (GetSignalBySignalKey)
 - `/v1/EventSources/{sourceId}/SignalStats` (ListSignalStats)
 
-**Knowledge**
+### Knowledge
 - ## 2026-07-20
 - **Content updates**:
 - Added new schemas: `KnowledgeErrorInstance`, `KnowledgeErrorGroup`
 - Added `errors` field to `WebSourceDetails` for reporting web crawl errors
 
-**Memory**
+### Memory
 - ## 2026-08-18
 - **Breaking change**:
 - Removed the deprecated `CSV` and `DATASET` values from the `DataMappingType` enum.
@@ -1383,15 +1369,15 @@
 - Additive and backwards compatible: existing `CSV` and `DATASET` payloads are
 - unaffected.
 
-**Messaging**
+### Messaging
 - Add SenderIdentity, SenderType, and SenderRegion filter query parameters to list numbers and senders endpoint (beta)
 - Add capabilities field to the numbers and senders response (beta)
 - Remove the WhatsApp Senders v1 endpoints (`/v1/Channels/WhatsApp/Senders`) from RestProxy; the sender was routed to the sunsetting `messaging-whatsapp-k8s-orch` downstream. Use the Senders v2 API (`/v2/Channels/Senders`) instead.
 
-**Verify**
+### Verify
 - Add `Templates` optional parameter on Verification creation (a stringified JSON array of `sid`/`substitutions` entries). When provided, `Templates` takes precedence over `TemplateSid`.
 
-**Voice**
+### Voice
 - ## 2026-09-03
 - Added `links.conversation` to Transcription resources as the absolute Conversations API URL for the
 - transcript's `conversationId`. It is present once the transcript has been stored; the `links` object
@@ -1402,37 +1388,35 @@
 - ## 2026-08-05
 - Added GET /v3/Transcriptions to list and filter transcriptions (status, sourceId, languageCode, createdAfter/createdBefore) with pageSize/pageToken pagination. createdAfter is inclusive and createdBefore exclusive. Returns 422 (error code 17535) when a sourceId's historical item count exceeds the service scan cap
 
-**Webhooks**
+### Webhooks
 - # API Changes
 - ## 2026-08-24
 - **Changed**: Created Webhooks Config API ( https://docs.google.com/document/d/1zkAJD8a8MgoxWifdYDl_d465Az3W6CcD9fuCC2xlSXE/edit?tab=t.0#heading=h.u9e0ry6oe89j ), that includes 7 new resource(s)**: SharedKeys, AuthProfiles, Settings, Rules, Operations, Tests, EdgeZones in /v1/Webhooks referencing webhooks-config downstream.
 
 ## [6.1.0] - 2026-08-11
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1202](https://github.com/twilio/twilio-node/pull/1202): Update deploy.yml to modify tag handling. Thanks to [@kridai](https://github.com/kridai)!
 - [PR #1199](https://github.com/twilio/twilio-node/pull/1199): remove assistants API. Thanks to [@shrutiburman](https://github.com/shrutiburman)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #1196](https://github.com/twilio/twilio-node/pull/1196): updates to release process. Thanks to [@shrutiburman](https://github.com/shrutiburman)!
 
-**Twiml**
+### Twiml
 - Remove `<Assistant>` noun from `<Connect>` verb as part of the AI Assistants deprecation **(breaking change)**
 - Add `passports` attribute to `<Dial>` verb for SHAKEN/STIR passport passthrough
 
-**Accounts**
+### Accounts
 - Add `SuppressEmailNotification` parameter to the Secondary Auth Token and Auth Token promotion endpoints. Set it to `true` to suppress the email notification sent to account owners and administrators. Defaults to `false`, preserving existing behavior.
 - Add SMS Pumping Protection GET and POST API
 
-**Ai**
+### Ai
 - Removing ai workbench apis
 
-**Api**
+### Api
 - Add missing `uri` property to the `twiml_session` resource
 
-**Data-ingress**
+### Data-ingress
 - ## 2026-08-07
 - **Removed 1 API path**:
 - `/v1/DataQuery` (Realtime DataQuery)
@@ -1521,7 +1505,7 @@
 - `/v1/ControlPlane/WarehouseSources/{SourceId}/Datasets` (ListWarehouseDatasets, CreateWarehouseDataset)
 - ...and 6 more paths
 
-**Deletions**
+### Deletions
 - # API Changes
 - ## 2026-06-23
 - Initial public Rest Proxy registration for the User Data Deletions API
@@ -1530,7 +1514,7 @@
 - A single request may mix identifier formats: E.164 phone numbers, email
 - addresses, and profile IDs.
 
-**Destinations**
+### Destinations
 - # API Changes
 - ## 2026-08-07
 - **Content updates**:
@@ -1579,10 +1563,10 @@
 - ## 2026-07-16
 - Initial release with 9 paths and 18 operations
 
-**Events**
+### Events
 - Add `stage-ie1` realm support for EventTypes and Schemas endpoints (datataps-catalog)
 
-**Memory**
+### Memory
 - ## 2026-08-10
 - Removed `Events` endpoints from the spec, as they were hidden, never implemented, and are not part of the public API
 - ## 2026-08-07
@@ -1637,37 +1621,33 @@
 - Added properties to `TraitDefinition`: validationRule
 - Removed properties from `MappingTraitItem`: fieldName
 
-**Messaging_admin**
+### Messaging_admin
 - Add Intelligent Alerts endpoints at `/v1/Messaging/IntelligentAlertsEvents/*`, routing to intelligent-alerts-api via messaging-monkey-backend. Account SID is a required query parameter (`accountSid`) on all three endpoints.
 
 ## [6.0.2] - 2026-05-07
 
-### Changed
-
-**Conversations**
+### Conversations
 - update actions api visibility
 
-**Memory**
+### Memory
 - ## 2026-05-07
 - **Content updates**:
 - include store api
 
 ## [6.0.1] - 2026-05-06
 
-### Changed
-
-**Twiml**
+### Twiml
 - Set `recording_configuration_id` attribute to public visibility in `<Conference>`, `<Dial>`, `<Record>` verbs and `<Recording>` noun
 
-**Api**
+### Api
 - Add RecordingConfigurationId parameter for CreateCall, CreateCallRecording, CreateConferenceRecording, and CreateParticipant endpoints
 
-**Authy**
+### Authy
 - # Changelog
 - ## v1
 - Added Authy API v1 under `/v1` — initial onboarding of Public API (`/v1/protected/*`), Device API (`/v1/json/*`), and Dashboard API (`/v1/dashboard/*`) behind REST Proxy using transparent proxy mode.
 
-**Data-ingress**
+### Data-ingress
 - ## 2026-04-21
 - **Content updates**:
 - Updated description for `CreateDataSync`
@@ -1683,7 +1663,7 @@
 - **Added 1 new path(s)**:
 - `/v1/DataSyncs/Latest` (GetLatestDataSyncs)
 
-**Memory**
+### Memory
 - ## 2026-04-21
 - **Content updates**:
 - Remove Prefer/Async-Operation headers
@@ -1696,7 +1676,7 @@
 - `/v1/ControlPlane/Stores/{storeId}` (added delete)
 - Minor updates (formatting, metadata)
 
-**Voice**
+### Voice
 - ## 2026-04-17
 - Added `I-Twilio-Auth-Account` to `downstreamRequest` headers in POST /v3/Transcriptions transactions to document RestProxy account header injection
 - ## 2026-04-10
@@ -1705,23 +1685,19 @@
 
 ## [6.0.0] - 2026-04-16
 
-### Changed
-
-**Library - Breaking Changes**
+### Library - Breaking Changes
 - Bump version to 6.0.0 (major version release)
 - Raise minimum Node.js engine from >=14.0 to >=20.0
 
 ## [5.13.2] - 2026-04-14
 
-### Changed
-
-**Twiml**
+### Twiml
 - Add `backgroundNoiseReduction`, `speechTimeout`, `deepgramSmartFormat`, `ignoreBackchannel`, `events` attributes to `<ConversationRelay>`
 
-**Api**
+### Api
 - Enabled incoming phone numbers(IPN) public apis in stage-ie1
 
-**Data-ingress**
+### Data-ingress
 - ## 2026-04-09
 - **Content updates**:
 - Added parameter(s) to `GetDataSync`: datasetId
@@ -1778,16 +1754,16 @@
 - Use `explode: true` for query params when getting by ids and limit max items to 25
 - Make schema description for `Schema` more specific by using oneOf without discriminator for now.
 
-**Insights**
+### Insights
 - Added Insights Domains endpoints under `/v3/InsightsDomains/*` (Query + Metadata) to provide a versioned, GA-ready namespace alongside existing `/preview` endpoints.
 
-**Mcp**
+### Mcp
 - # API Changes
 - ## 2026-04-07
 - **Added 1 new path(s)**:
 - `/v1/docs` (InvokeDocsMcp)
 
-**Memory**
+### Memory
 - ## 2026-04-09
 - **Removed 2 path(s)**:
 - `/v1/Stores/{storeId}/Profiles/Import` (ListProfileImports, CreateProfilesImport)
@@ -1827,9 +1803,7 @@
 
 ## [5.13.1] - 2026-03-24
 
-### Changed
-
-**Data-ingress**
+### Data-ingress
 - # API Changes
 - ## 2026-03-23
 - Added stage-us1 to supportedRealms for all endpoints
@@ -1853,7 +1827,7 @@
 - ## 2026-03-05
 - Initial release with 10 paths and 22 operations
 
-**Memory**
+### Memory
 - ## 2026-03-19
 - **Added 1 new path(s)**:
 - `/v1/ControlPlane/Operations/{operationId}` (FetchOperation)
@@ -1862,22 +1836,20 @@
 
 ## [5.13.0] - 2026-03-12
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #1182](https://github.com/twilio/twilio-node/pull/1182): Update README.md. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #1178](https://github.com/twilio/twilio-node/pull/1178): upgrade axios to ^1.13.5 to remediate CVE-2026-25639. Thanks to [@Copilot](https://github.com/Copilot)!
 - [PR #1173](https://github.com/twilio/twilio-node/pull/1173): Security upgrade eslint from 8.57.1 to 10.0.0. Thanks to [@twilio-product-security](https://github.com/twilio-product-security)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #1172](https://github.com/twilio/twilio-node/pull/1172): Update jsonwebtoken to 9.0.3 to resolve jws HMAC vulnerability. Thanks to [@Copilot](https://github.com/Copilot)!
 
-**Twiml**
+### Twiml
 - Rename `recording_configuration` to `recording_configuration_id` attribute in `<Conference>`, `<Dial>`, `<Record>` verbs and `<Recording>` noun
 
-**Ace**
+### Ace
 - # ACE Signals API Changes
 - ## 2026-02-18
 - Initial release: POST /signals, GET/POST /signals/{signal_id}/results, GET /health
@@ -1885,24 +1857,22 @@
 - Supports permission-based authorization for signal operations
 - Health endpoint available for monitoring without authentication
 
-**Api**
+### Api
 - Added optional parameter `Confirmation` to Payments create endpoint to enable payment confirmation prompt before gateway submission
 - Added optional parameter `RequireMatchingInputs` to Payments create endpoint for input confirmation in agent-assisted payment flows
 - Added matcher capture types (`payment-card-number-matcher`, `expiration-date-matcher`, `security-code-matcher`, `postal-code-matcher`) to Payments update endpoint
 
-**Memory**
+### Memory
 - ## 2026-03-06
 - **Modified 1 path(s)**:
 - `/v1/Stores/{storeId}/Profiles/{profileId}/ConversationSummaries/{summaryId}` (added patch, get)
 
 ## [5.12.2] - 2026-02-18
 
-### Changed
-
-**Api**
+### Api
 - Remove inequality examples from Calls StartTime and EndTime filter descriptions
 
-**Memory**
+### Memory
 - ## 2026-02-06
 - Minor updates (formatting, metadata)
 - ## 2026-02-06
@@ -1926,19 +1896,17 @@
 
 ## [5.12.1] - 2026-02-05
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1170](https://github.com/twilio/twilio-node/pull/1170): Regional API domain processing. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Twiml**
+### Twiml
 - Add `recording_configuration` attribute to `<Recording>` noun
 
-**Api**
+### Api
 - Clarify the behavior of date filters with the Calls API
 - Added Phone Number `type` property to `/IncomingPhoneNumbers` resource
 
-**Memory**
+### Memory
 - ## 2026-01-23
 - No path changes (updated metadata only)
 - ## 2026-01-22
@@ -1949,25 +1917,23 @@
 
 ## [5.12.0] - 2026-01-22
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #1169](https://github.com/twilio/twilio-node/pull/1169): upgrade package qs to fix CVE-2025-15284 vulnerability. Thanks to [@kridai](https://github.com/kridai)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #1167](https://github.com/twilio/twilio-node/pull/1167): add support for response headers. Thanks to [@kridai](https://github.com/kridai)!
 - [PR #1164](https://github.com/twilio/twilio-node/pull/1164): add support for new twilioServiceException. Thanks to [@kridai](https://github.com/kridai)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #1162](https://github.com/twilio/twilio-node/pull/1162): Token pagination support. Thanks to [@kridai](https://github.com/kridai)!
 
-**Twiml**
+### Twiml
 - Added support for <Uri> and <Headers> inside <Dial><Sip>
 
-**Assistants**
+### Assistants
 - AI Assistants v1 release
 
-**Autopilot**
+### Autopilot
 - Remove Export resource from Autopilot Assistant
 - Add dialogue_sid param to Query list resource
 - Add Restore resource to Autopilot Assistant
@@ -1977,16 +1943,16 @@
 - Add Webhooks resource to Autopilot Assistant.
 - Introduce `autopilot` subdomain with all resources from `preview.understand`
 
-**Compliance**
+### Compliance
 - Added the new InventoryComplianceInsights API under version `/v1`.
 
-**Content**
+### Content
 - changes for adding v2 endpoints
 
-**Marketplace**
+### Marketplace
 - Initial transition to Marketplace domain
 
-**Memory**
+### Memory
 - # API Changes
 - ## 2026-01-15
 - No path changes (updated metadata only)
@@ -2017,714 +1983,626 @@
 - **Added 1 new path(s)**:
 - `/v1/Stores/{storeId}/Profiles/{profileId}/Observations/{observationId}/Revisions` (ListObservationRevisions)
 
-**Sender-ids**
+### Sender-ids
 - Added all v2 sender-id-service endpoints
 
-**Trusthub**
+### Trusthub
 - Add new delete endpoint for compliance_registration.
 
-**Voice**
+### Voice
 - Add ProvisioningStatus public API endpoints.
 
-**Wise_owl**
+### Wise_owl
 - Init API as open-api spec
 - Updated Get Chat, Send Message and Create Chat to include `contexts` in Message, instead of root Chat
 
-**Www**
+### Www
 - Port APIs from oauth.twilio.com to www.twilio.com
 
 ## [5.11.2] - 2026-01-07
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1161](https://github.com/twilio/twilio-node/pull/1161): reinstate npm install before npm publish. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Added optional parameter `clientNotificationUrl` for create call api
 - Added optional parameter `clientNotificationUrl` for create participant api
 
 ## [5.11.1] - 2025-12-18
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1161](https://github.com/twilio/twilio-node/pull/1161): reinstate npm install before npm publish. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
 ## [5.11.0] - 2025-12-17
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1155](https://github.com/twilio/twilio-node/pull/1155): Add trusted publisher. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 - [PR #1156](https://github.com/twilio/twilio-node/pull/1156): allow 2XX response for delete. Thanks to [@kridai](https://github.com/kridai)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #1151](https://github.com/twilio/twilio-node/pull/1151): Add patch functionality. Thanks to [@kridai](https://github.com/kridai)!
 
-**Trunking**
+### Trunking
 - Corrected the type used for phone number capabilities when accessed through a Trunk. **(breaking change)**
 - Corrected the type used for phone number capabilities when accessed through a Trunk. **(breaking change)**
 
-**Trusthub**
+### Trusthub
 - Added new parameters in in toll-free initialize api payload.
 - Remove the invalid status transition to Draft from the examples
 - Change the value of email to a valid one in the examples.
 
 ## [5.10.7] - 2025-12-03
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1154](https://github.com/twilio/twilio-node/pull/1154): Regional API domain processing. Thanks to [@manisha1997](https://github.com/manisha1997)!
 - [PR #1150](https://github.com/twilio/twilio-node/pull/1150): Regional API domain processing. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Api**
+### Api
 - Add `twiml_session` resource for calls
 - Add `twiml_session` resource for calls
 
-**Monitor**
+### Monitor
 - Update default output properties
 
-**Trusthub**
+### Trusthub
 - Added customer_profile_sid in toll-free initialize api payload.
 
 ## [5.10.6] - 2025-11-20
 
-### Changed
-
-**Memory**
+### Memory
 - # Memory API Changes
 - Added initial Memory API endpoints with darkseagreen badge status
 
 ## [5.10.5] - 2025-11-11
 
-### Changed
-
-**Twiml**
+### Twiml
 - Add new noun `<ConversationRelaySession>`
 - Add support for `<Recording>` noun under `<Start>` verb
 
 ## [5.10.4] - 2025-10-28
 
-### Changed
-
-**Ai**
+### Ai
 - Add `error` as possible transcript status
 - Add `error` as possible transcript status
 
-**Chat**
+### Chat
 - Updated v2 UserChannel `channel_status` from `not_participating` to `notParticipating`
 
-**Intelligence**
+### Intelligence
 - Make intelligence work with RestProxy
 - Add additional enums to better represent the possible states
 - Add `error` enum to transcription status to better align with possible outputs
 - Add `json` output type to text classification
 
-**Trusthub**
+### Trusthub
 - Remove required parameter Primary Profile Sid from compliance_inquiry and compliance_inquiry_individual
 
-**Accounts**
+### Accounts
 - Add Messaging GeoPermissions API changes
 
 ## [5.10.3] - 2025-10-14
 
-### Changed
-
-**Api**
+### Api
 - Updated description for property `CallerDisplayName` for participant create request
 - Updated description for property `CallerDisplayName` for participant create request
 
-**Accounts**
+### Accounts
 - FILE_IS_AUTO_GENERATED: false
 
 ## [5.10.2] - 2025-09-30
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1139](https://github.com/twilio/twilio-node/pull/1139): change oauth token endpoint. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Insights**
+### Insights
 - Replace `field` with `key` in Request Filters and Response Metadata Filters and  for Reports API
 
 ## [5.10.1] - 2025-09-25
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1137](https://github.com/twilio/twilio-node/pull/1137): revert esm changes. Thanks to [@manisha1997](https://github.com/manisha1997)!
 - [PR #1132](https://github.com/twilio/twilio-node/pull/1132): Add lib-esm and scripts directories to Dockerfile. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Added optional parameter `CallerDisplayName` for conference participant outbound
 - Updated description for property `to` in the participant create request
 
 ## [5.10.0] - 2025-09-18
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #1130](https://github.com/twilio/twilio-node/pull/1130): Add ESM (ECMAScript Modules) support with dual CommonJS/ESM builds. Thanks to [@Copilot](https://github.com/Copilot)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #1131](https://github.com/twilio/twilio-node/pull/1131): upgrade axios due to security vulnerability. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Add `date_created` property to media resource and date_created filtering parameters for read action
 - Updated the Recordings Resource `channels` property to clarify channels = # of channels in the recording resource and how to specify the # of channels in recording download
 
-**Intelligence**
+### Intelligence
 - Add encryption_credential_sid field in transcripts and services in v2
 
-**Trusthub**
+### Trusthub
 - Remove beta feature flag for all TH APIs
 - Remove beta feature flag for ComplianceInquiries API to support OneConsole traffic
 
-**Twiml**
+### Twiml
 - Add new noun `<AiSession>`
 
 ## [5.9.0] - 2025-09-04
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #1110](https://github.com/twilio/twilio-node/pull/1110): Add RestException export to main twilio package with examples and documentation. Thanks to [@Copilot](https://github.com/Copilot)!
 
-**Api**
+### Api
 - Remove usage category enum from usage record and usage triggers API **(breaking change)**
 
 ## [5.8.2] - 2025-08-28
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1116](https://github.com/twilio/twilio-node/pull/1116): upgrade typescript and typedoc version. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Studio**
+### Studio
 - Add `type` to Step resource APIs
 
-**Verify**
+### Verify
 - Allow to update all passkeys parameters in the service update
 
 ## [5.8.1] - 2025-08-18
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1112](https://github.com/twilio/twilio-node/pull/1112): add close-stale-issues workflow. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #1107](https://github.com/twilio/twilio-node/pull/1107): converting from any to string type. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Accounts**
+### Accounts
 - Update beta feature flag for consent and contact bulk upsert APIs
 
-**Api**
+### Api
 - Add multiple missing usage categories to usage records and usage triggers api
 - Add `channels-whatsapp-template-marketing` and `channels-whatsapp-template-utility` to usage categories
 
-**Conversations**
+### Conversations
 - Fix `state` spelling for `initializing` enum value
 - Update `state` to include `intializing` for ServiceConversationWithParticipants and ConversationWithParticipants
 
-**Flex**
+### Flex
 - Adding new optional parameter `identity` to `web_channels` API in version `v2`
 
-**Trusthub**
+### Trusthub
 - Add required Permissions to the ComplianceInquiries API
 
-**Verify**
+### Verify
 - Add passkeys support to Verify API creating and updating services.
 - Update `ienum` type for Factor creation
 - Add passkeys as challenge and factor type
 
 ## [5.8.0] - 2025-07-24
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1106](https://github.com/twilio/twilio-node/pull/1106): upgrade axios version. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Events**
+### Events
 - Remove `SinkSid` parameter when updating subscriptions. **(breaking change)**
 
-**Twiml**
+### Twiml
 - Remove Duplicates.
 - Add Polly Generative voices.
 - Add Latest Google (Chirp3-HD) voices.
 
 ## [5.7.3] - 2025-07-10
 
-### Changed
-
-**Flex**
+### Flex
 - update team name for web_channel, webchat_init_token, webchat_refresh_token
 
 ## [5.7.2] - 2025-07-03
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1091](https://github.com/twilio/twilio-node/pull/1091): Remove references to microvisor. Thanks to [@akhani18](https://github.com/akhani18)!
 - [PR #1098](https://github.com/twilio/twilio-node/pull/1098): remove knowledge domain. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Bulkexports**
+### Bulkexports
 - Changed the type of 'details' field to be a list of objects instead of a single object
 
-**Conversations**
+### Conversations
 - Updates to `method` casing for ConfgurationAddress, ConversationScopedWebhook, and ServiceConversationScopedWebhook for RestProxy compatibility
 
-**Proxy**
+### Proxy
 - remove shortcodes resource as its no longer used
 
-**Serverless**
+### Serverless
 - Change log field level from type `ienum` to `string` in Logs api
 
-**Taskrouter**
+### Taskrouter
 - Remove `URL-encoded` from attributes param definition in tasks
 
-**Trunking**
+### Trunking
 - Added `symmetric_rtp_enabled` property on Trunks.
 
-**Twiml**
+### Twiml
 - Add support for `<WhatsApp>` noun under `<Dial>` verb
 
 ## [5.7.1] - 2025-06-12
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1097](https://github.com/twilio/twilio-node/pull/1097): Remove knowledge library. Thanks to [@krishnakalluri](https://github.com/krishnakalluri)!
 
-**Api**
+### Api
 - Change DependentPhoneNumber `capabilities` type `object` and `date_created`, `date_updated` to `date_time<rfc2822>`
 - Updated the `Default` value from 0 to 1 in the Recordings Resource `channels` property
 
-**Serverless**
+### Serverless
 - Update `ienum` type level in Logs api
 
-**Verify**
+### Verify
 - Update Channel list in Verify Attempst API
 - Update `ienum` type for Conversion_Status in Verify Attempts API
 
-**Twiml**
+### Twiml
 - Add `us2` to the list of supported values for the region attribute in the `<Conference>` TwiML noun.
 
 ## [5.7.0] - 2025-05-29
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #1088](https://github.com/twilio/twilio-node/pull/1088): add public key client validation. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #1092](https://github.com/twilio/twilio-node/pull/1092): fix cluster test. Thanks to [@manisha1997](https://github.com/manisha1997)!
 - [PR #1089](https://github.com/twilio/twilio-node/pull/1089): Update IAM token endpoint from Preview to IAM. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Api**
+### Api
 - Added several usage category enums to `usage_record` API
 
-**Numbers**
+### Numbers
 - Update the porting documentation
 
-**Verify**
+### Verify
 - Update `ienum` type for Channels in Verify Attempts API
 
 ## [5.6.1] - 2025-05-13
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #1063](https://github.com/twilio/twilio-node/pull/1063): Logging. Thanks to [@ari-at-backbone](https://github.com/ari-at-backbone)!
 
-**Accounts**
+### Accounts
 - Changes to add date_of_consent param in Bulk Consent API
 
-**Api**
+### Api
 - Change `friendly_name`, `date_created` and `date_updated` properties to type `string`.
 
-**Twiml**
+### Twiml
 - Update twiml definition for `<ConversationRelay>` and `<Assistant>`
 
 ## [5.6.0] - 2025-05-05
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1078](https://github.com/twilio/twilio-node/pull/1078): fixed axios vulnerability by upgrading 1.7.4 to 1.8.3. Thanks to [@sujay-neglur](https://github.com/sujay-neglur)!
 
-**Api**
+### Api
 - Add `response_key` for `Usage Triggers` fetch endpoint.
 
-**Flex**
+### Flex
 - Add Update Interaction API
 - Adding `webhook_ttid` as optional parameter in Interactions API
 
-**Serverless**
+### Serverless
 - Add node22 as a valid Build runtime
 - Add node20 as a valid Build runtime
 
-**Video**
+### Video
 - removed `transcribe_participants_on_connect` and `transcriptions_configuration` from the room resource **(breaking change)**
 - Added `transcribe_participants_on_connect` and `transcriptions_configuration` to the room resource
 
 ## [5.5.2] - 2025-04-07
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1083](https://github.com/twilio/twilio-node/pull/1083): fix message on unit tests. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Studio**
+### Studio
 - Add documentation for parent_step_sid field in Step resource
 
 ## [5.5.1] - 2025-03-20
 
-### Changed
-
-**Accounts**
+### Accounts
 - Update Safelist API docs as part of prefix supoort
 
-**Flex**
+### Flex
 - Removing `first_name`, `last_name`, and `friendly_name` from the Flex User API
 
-**Messaging**
+### Messaging
 - Add missing tests under transaction/phone_numbers and transaction/short_code
 
 ## [5.5.0] - 2025-03-11
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #1075](https://github.com/twilio/twilio-node/pull/1075): MVR release preparations. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #1074](https://github.com/twilio/twilio-node/pull/1074): fix typescript version. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Api**
+### Api
 - Add the missing `emergency_enabled` field for `Address Service` endpoints
 
-**Messaging**
+### Messaging
 - Add missing enums for A2P and TF
 
-**Numbers**
+### Numbers
 - add missing enum values to hosted_number_order_status
 
-**Twiml**
+### Twiml
 - Convert Twiml Attribute `speechModel` of type enum to string **(breaking change)**
 
 ## [5.4.5] - 2025-02-20
 
-### Changed
-
-**Flex**
+### Flex
 - Adding Digital Transfers APIs under v1/Interactions
 
-**Numbers**
+### Numbers
 - Convert webhook_type to ienum type in v1/Porting/Configuration/Webhook/{webhook_type}
 
-**Trusthub**
+### Trusthub
 - Changing TrustHub SupportingDocument status enum from lowercase to uppercase since kyc-orch returns status capitalized and rest proxy requires strict casing
 
 ## [5.4.4] - 2025-02-11
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1070](https://github.com/twilio/twilio-node/pull/1070): update axios version. Thanks to [@manisha1997](https://github.com/manisha1997)!
 - [PR #1071](https://github.com/twilio/twilio-node/pull/1071): update readme to include node 22 in supported versions. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Api**
+### Api
 - Change downstream url and change media type for file `base/api/v2010/validation_request.json`.
 
-**Intelligence**
+### Intelligence
 - Add json_results for Generative JSON operator results
 
-**Messaging**
+### Messaging
 - Add DestinationAlphaSender API to support Country-Specific Alpha Senders
 
-**Video**
+### Video
 - Change codec type from enum to case-insensitive enum in recording and room_recording apis
 
 ## [5.4.3] - 2025-01-28
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #1061](https://github.com/twilio/twilio-node/pull/1061): validate Twilio signatures with escaped and unescaped query string values fixes #1059. Thanks to [@leon19](https://github.com/leon19)!
 
-**Api**
+### Api
 - Add open-api file tag to `conference/call recordings` and `recording_transcriptions`.
 
-**Events**
+### Events
 - Add support for subaccount subscriptions (beta)
 
-**Insights**
+### Insights
 - add new region to conference APIs
 
-**Lookups**
+### Lookups
 - Add new `parnter_sub_id` query parameter to the lookup request
 
 ## [5.4.2] - 2025-01-13
 
-### Changed
-
-**Messaging**
+### Messaging
 - Adds validity period Default value in service resource documentation
 
 ## [5.4.1] - 2025-01-09
 
-### Changed
-
-**Numbers**
+### Numbers
 - Change beta feature flag to use v2/BulkHostedNumberOrders
 
 ## [5.4.0] - 2024-12-12
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1058](https://github.com/twilio/twilio-node/pull/1058): add v22 support. Thanks to [@manisha1997](https://github.com/manisha1997)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #1057](https://github.com/twilio/twilio-node/pull/1057): add support for OAuth and Orgs API. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
 ## [5.3.7] - 2024-12-05
 
-### Changed
-
-**Api**
+### Api
 - Add optional parameter `intelligence_service` to `transcription`
 - Updated `phone_number_sid` to be populated for sip trunking terminating calls.
 
-**Numbers**
+### Numbers
 - Add Update Hosted Number Order V2 API endpoint
 - Update Port in docs
 
-**Twiml**
+### Twiml
 - Add optional parameter `intelligence_service` to `<Transcription>`
 - Add support for new `<ConversationRelay>` and `<Assistant>` noun
 - Add `events` attribute to `<Dial>` verb
 
 ## [5.3.6] - 2024-11-15
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1040](https://github.com/twilio/twilio-node/pull/1040): pass http agent options to client. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 - [PR #1041](https://github.com/twilio/twilio-node/pull/1041): remove preview sync api. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Api**
+### Api
 - Added `ivr-virtual-agent-custom-voices` and `ivr-virtual-agent-genai` to `usage_record` API.
 - Add open-api file tag to realtime_transcriptions
 
-**Taskrouter**
+### Taskrouter
 - Add `api-tag` property to workers reservation
 - Add `api-tag` property to task reservation
 
 ## [5.3.5] - 2024-10-24
 
-### Changed
-
-**Conversations**
+### Conversations
 - Expose ConversationWithParticipants resource that allows creating a conversation with participants
 
 ## [5.3.4] - 2024-10-17
 
-### Changed
-
-**Api**
+### Api
 - Add response key `country` to fetch AvailablePhoneNumber resource by specific country.
 
-**Messaging**
+### Messaging
 - Make library and doc public for requestManagedCert Endpoint
 
 ## [5.3.3] - 2024-10-03
 
-### Changed
-
-**Messaging**
+### Messaging
 - Add A2P external campaign CnpMigration flag
 
-**Numbers**
+### Numbers
 - Add address sid to portability API
 
-**Verify**
+### Verify
 - Add `SnaClientToken` optional parameter on Verification check.
 - Add `EnableSnaClientToken` optional parameter for Verification creation.
 
 ## [5.3.2] - 2024-09-25
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1037](https://github.com/twilio/twilio-node/pull/1037): Sync for IoT has reached EOL; removing reference to Deployed Devices. Thanks to [@wanjunsli](https://github.com/wanjunsli)!
 
-**Accounts**
+### Accounts
 - Update docs and mounts.
 - Change library visibility to public
 - Enable consent and contact bulk upsert APIs in prod.
 
-**Serverless**
+### Serverless
 - Add is_plugin parameter in deployments api to check if it is plugins deployment
 
 ## [5.3.1] - 2024-09-18
 
-### Changed
-
-**Intelligence**
+### Intelligence
 - Remove public from operator_type
 - Update operator_type to include general-availablity and deprecated
 
-**Numbers**
+### Numbers
 - Remove beta flag for bundle clone API
 
 ## [5.3.0] - 2024-09-05
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1032](https://github.com/twilio/twilio-node/pull/1032): upgrade axios from 1.6.8 to 1.7.4. Thanks to [@jl-yang](https://github.com/jl-yang)!
 
-**Iam**
+### Iam
 - updated library_visibility public for new public apikeys
 
-**Numbers**
+### Numbers
 - Add new field in Error Codes for Regulatory Compliance.
 - Change typing of Port In Request date_created field to date_time instead of date **(breaking change)**
 
 ## [5.2.3] - 2024-08-26
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1030](https://github.com/twilio/twilio-node/pull/1030): removing preview_iam references. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Update documentation of `error_code` and `error_message` on the Message resource.
 - Remove generic parameters from `transcription` resource
 - Added public documentation for Payload Data retrieval API
 
-**Flex**
+### Flex
 - Adding update Flex User api
 
-**Insights**
+### Insights
 - Added 'branded', 'business_profile' and 'voice_integrity' fields in List Call Summary
 
-**Intelligence**
+### Intelligence
 - Add `words` array information to the Sentences v2 entity.
 - Add `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`, and `X-Rate-Limit-Config` headers for Operator Results.
 - Change the path parameter when fetching an `/OperatorType/{}` from `sid<EY>` to `string` to support searching by SID or by name
 - Add `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`, and `X-Rate-Limit-Config` headers for Transcript and Service endpoints.
 
-**Messaging**
+### Messaging
 - Adds two new channel senders api to add/remove channel senders to/from a messaging service
 - Extend ERC api to accept an optional attribute in request body to indicate CNP migration for an ERC
 
-**Numbers**
+### Numbers
 - Modify visibility to public in bundle clone API
 - Add `port_date` field to Port In Request and Port In Phone Numbers Fetch APIs
 - Change properties docs for port in phone numbers api
 - Add is_test body param to the Bundle Create API
 - Change properties docs for port in api
 
-**Trusthub**
+### Trusthub
 - Add new field in themeSetId in compliance_inquiry.
 
-**Verify**
+### Verify
 - Update `custom_code_enabled` description on verification docs
 
 ## [5.2.2] - 2024-07-02
 
-### Changed
-
-**Intelligence**
+### Intelligence
 - Deprecate account flag api.twilio-intelligence.v2
 
 ## [5.2.1] - 2024-06-27
 
-### Changed
-
-**Api**
+### Api
 - Add `transcription` resource
 - Add beta feature request managed cert
 
-**Flex**
+### Flex
 - Changed mount name for flex_team v2 api
 
-**Intelligence**
+### Intelligence
 - Add `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`, and `X-Rate-Limit-Config` as Response Headers to Operator resources
 
-**Numbers**
+### Numbers
 - Added include_constraints query parameter to the Regulations API
 
-**Twiml**
+### Twiml
 - Add support for `<Transcription>` noun
 
 ## [5.2.0] - 2024-06-18
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1024](https://github.com/twilio/twilio-node/pull/1024): adding contentType in post and put. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Events**
+### Events
 - Add `status` and `documentation_url` to Event Types
 
-**Lookups**
+### Lookups
 - Removed unused `fraud` lookups in V1 only to facilitate rest proxy migration
 
-**Numbers**
+### Numbers
 - Add date_created field to the Get Port In Request API
 - Rename the `status_last_time_updated_timestamp` field to `last_updated` in the Get Port In Phone Number API **(breaking change)**
 - Add Rejection reason and rejection reason code to the Get Port In Phone Number API
 - Remove the carrier information from the Portability API
 
-**Proxy**
+### Proxy
 - Change property `type` from enum to ienum
 
-**Trusthub**
+### Trusthub
 - Add skipMessagingUseCase field in compliance_tollfree_inquiry.
 
 ## [5.1.1] - 2024-06-06
 
-### Changed
-
-**Api**
+### Api
 - Mark MaxPrice as obsolete
 
-**Lookups**
+### Lookups
 - Update examples for `phone_number_quality_score`
 
-**Messaging**
+### Messaging
 - List tollfree verifications on parent account and all sub-accounts
 
 ## [5.1.0] - 2024-05-24
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #1022](https://github.com/twilio/twilio-node/pull/1022): corrected options.validate to default true. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #1020](https://github.com/twilio/twilio-node/pull/1020): removing previewMessaging reference. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Add ie1 as supported region for UserDefinedMessage and UserDefinedMessageSubscription.
 
-**Flex**
+### Flex
 - Adding validated field to `plugin_versions`
 - Corrected the data type for `runtime_domain`, `call_recording_webhook_url`, `crm_callback_url`, `crm_fallback_url`, `flex_url` in Flex Configuration
 - Making `routing` optional in Create Interactions endpoint
 
-**Intelligence**
+### Intelligence
 - Expose operator authoring apis to public visibility
 - Deleted `language_code` parameter from updating service in v2 **(breaking change)**
 - Add read_only_attached_operator_sids to v2 services
 
-**Numbers**
+### Numbers
 - Add API endpoint for GET Porting Webhook Configurations By Account SID
 - Remove bulk portability api under version `/v1`. **(breaking change)**
 - Removed porting_port_in_fetch.json files and move the content into porting_port_in.json files
@@ -2733,7 +2611,7 @@
 - Add Create Porting webhook configuration API
 - Added bundle_sid and losing_carrier_information fields to Create PortInRequest api to support Japan porting
 
-**Taskrouter**
+### Taskrouter
 - Add back `routing_target` property to tasks
 - Add back `ignore_capacity` property to tasks
 - Removing `routing_target` property to tasks due to revert
@@ -2741,228 +2619,214 @@
 - Add `routing_target` property to tasks
 - Add `ignore_capacity` property to tasks
 
-**Trusthub**
+### Trusthub
 - Add new field errors to bundle as part of public API response in customer_profile.json and trust_product.json **(breaking change)**
 - Add themeSetId field in compliance_tollfree_inquiry.
 
-**Verify**
+### Verify
 - Update `friendly_name` description on service docs
 
 ## [5.0.4] - 2024-04-18
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1018](https://github.com/twilio/twilio-node/pull/1018): upgrading jsonwebtoken to fix vulnerability. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 - [PR #1017](https://github.com/twilio/twilio-node/pull/1017): moving off from url-parse. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 - [PR #993](https://github.com/twilio/twilio-node/pull/993): Upgrade axios to version 1.6.8. Thanks to [@robertbagge](https://github.com/robertbagge)!
 
-**Library - Docs**
+### Library - Docs
 - [PR #1000](https://github.com/twilio/twilio-node/pull/1000): update README node version. Thanks to [@yashvesikar](https://github.com/yashvesikar)!
 
-**Flex**
+### Flex
 - Add header `ui_version` to `web_channels` API
 
-**Messaging**
+### Messaging
 - Redeploy after failed pipeline
 
-**Numbers**
+### Numbers
 - Add Delete Port In request phone number api and Add Delete Port In request api
 
 ## [5.0.3] - 2024-04-04
 
-### Changed
-
-**Api**
+### Api
 - Correct conference filtering by date_created and date_updated documentation, clarifying that times are UTC.
 
-**Flex**
+### Flex
 - Remove optional parameter from `plugins` and it to `plugin_versions`
 
-**Lookups**
+### Lookups
 - Add new `pre_fill` package to the lookup response
 
-**Messaging**
+### Messaging
 - Cleanup api.messaging.next-gen from Messaging Services endpoints
 - Readd Sending-Window after fixing test failure
 
-**Verify**
+### Verify
 - Add `whatsapp.msg_service_sid` and `whatsapp.from` parameters to create, update, get and list of services endpoints
 
-**Voice**
+### Voice
 - Correct conference filtering by date_created and date_updated documentation, clarifying that times are UTC.
 
-**Twiml**
+### Twiml
 - Add new `token_type` value `payment-method` for `Pay` verb
 
 ## [5.0.2] - 2024-04-01
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1014](https://github.com/twilio/twilio-node/pull/1014): remove media reference. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Add property `queue_time` to conference participant resource
 - Update RiskCheck documentation
 - Correct call filtering by start and end time documentation, clarifying that times are UTC.
 
-**Flex**
+### Flex
 - Adding optional parameter to `plugins`
 
-**Media**
+### Media
 - Remove API: MediaProcessor
 
-**Messaging**
+### Messaging
 - Remove Sending-Window due to test failure
 - Add Sending-Window as a response property to Messaging Services, gated by a beta feature flag
 
-**Numbers**
+### Numbers
 - Correct valid_until_date field to be visible in Bundles resource
 - Adding port_in_status field to the Port In resource and phone_number_status and sid fields to the Port In Phone Number resource
 
-**Oauth**
+### Oauth
 - Modified token endpoint response
 - Added refresh_token and scope as optional parameter to token endpoint
 
-**Trusthub**
+### Trusthub
 - Add update inquiry endpoint in compliance_registration.
 - Add new field in themeSetId in compliance_registration.
 
-**Voice**
+### Voice
 - Correct call filtering by start and end time documentation, clarifying that times are UTC.
 
-**Twiml**
+### Twiml
 - Add support for new Google voices (Q1 2024) for `Say` verb - gu-IN voices
 - Add support for new Amazon Polly and Google voices (Q1 2024) for `Say` verb - Niamh (en-IE) and Sofie (da-DK) voices
 
 ## [5.0.1] - 2024-03-14
 
-### Changed
-
-**Oauth**
+### Oauth
 - Add new APIs for vendor authorize and token endpoints
 
 ## [5.0.0] - 2024-03-12
 
-### Changed
-
 **Note:** This release contains breaking changes, check our [upgrade guide](./UPGRADE.md###-2024-03-07-4xx-to-5xx) for detailed migration notes.
 
-**Library - Feature**
+### Library - Feature
 - [PR #1011](https://github.com/twilio/twilio-node/pull/1011): Merge branch '5.0.0-rc' into main. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)! **(breaking change)**
 
-**Api**
+### Api
 - Correct precedence documentation for application_sid vs status_callback in message creation
 - Mark MaxPrice as deprecated
 
-**Flex**
+### Flex
 - Making `plugins` visibility to public
 
-**Messaging**
+### Messaging
 - Add new `errors` attribute to the Brand Registration resource.
 - Mark `brand_feedback` attribute as deprecated.
 - Mark `failure_reason` attribute as deprecated.
 - The new `errors` attribute is expected to provide additional information about Brand registration failures and feedback (if any has been provided by The Campaign Registry). Consumers should use this attribute instead of `brand_feedback` and `failure_reason`.
 
-**Numbers**
+### Numbers
 - Correcting mount_name for porting port in fetch API
 
-**Trusthub**
+### Trusthub
 - Add new field in statusCallbackUrl in compliance_registration.
 - Add new field in isvRegisteringForSelfOrTenant in compliance_registration.
 
-**Twiml**
+### Twiml
 - Expanded description of Action parameter for Message verb
 
 ## [4.23.0] - 2024-02-27
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1005](https://github.com/twilio/twilio-node/pull/1005): cluster tests enabled. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Api**
+### Api
 - remove feedback and feedback summary from call resource
 
-**Flex**
+### Flex
 - Adding `routing_properties` to Interactions Channels Participant
 
-**Lookups**
+### Lookups
 - Add new `line_status` package to the lookup response
 - Remove `live_activity` package from the lookup response **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add tollfree multiple rejection reasons response array
 
-**Trusthub**
+### Trusthub
 - Add ENUM for businessRegistrationAuthority in compliance_registration. **(breaking change)**
 - Add new field in isIsvEmbed in compliance_registration.
 - Add additional optional fields in compliance_registration for Individual business type.
 
-**Twiml**
+### Twiml
 - Add support for new Amazon Polly and Google voices (Q1 2024) for `Say` verb
 
 ## [4.22.0] - 2024-02-09
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #1002](https://github.com/twilio/twilio-node/pull/1002): disable cluster test. Thanks to [@sbansla](https://github.com/sbansla)!
 - [PR #1001](https://github.com/twilio/twilio-node/pull/1001): Remove Media V1. Thanks to [@califlower](https://github.com/califlower)!
 - [PR #997](https://github.com/twilio/twilio-node/pull/997): removing oauth and autopilot references. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Updated service base url for connect apps and authorized connect apps APIs **(breaking change)**
 - Update documentation to reflect RiskCheck GA
 - Added optional parameter `CallToken` for create participant api
 
-**Events**
+### Events
 - Marked as GA
 
-**Flex**
+### Flex
 - Adding `flex_instance_sid` to Flex Configuration
 - Adding `provisioning_status` for Email Manager
 - Adding `offline_config` to Flex Configuration
 
-**Insights**
+### Insights
 - add flag to restrict access to unapid customers
 - decommission voice-qualitystats-endpoint role
 
-**Intelligence**
+### Intelligence
 - Add text-generation operator (for example conversation summary) results to existing OperatorResults collection.
 
-**Lookups**
+### Lookups
 - Remove `carrier` field from `sms_pumping_risk` and leave `carrier_risk_category` **(breaking change)**
 - Remove carrier information from call forwarding package **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add update instance endpoints to us_app_to_person api
 - Add tollfree edit_allowed and edit_reason fields
 - Update Phone Number, Short Code, Alpha Sender, US A2P and Channel Sender documentation
 - Add DELETE support to Tollfree Verification resource
 
-**Numbers**
+### Numbers
 - Add Get Port In request api
 
-**Push**
+### Push
 - Migrated to new Push API V4 with Resilient Notification Delivery.
 
-**Serverless**
+### Serverless
 - Add node18 as a valid Build runtime
 
-**Taskrouter**
+### Taskrouter
 - Add `jitter_buffer_size` param in update reservation
 - Add container attribute to task_queue_bulk_real_time_statistics endpoint
 - Remove beta_feature check on task_queue_bulk_real_time_statistics endpoint
 
-**Trusthub**
+### Trusthub
 - Add optional field NotificationEmail to the POST /v1/ComplianceInquiries/Customers/Initialize API
 - Add additional optional fields in compliance_tollfree_inquiry.json
 - Rename did to tollfree_phone_number in compliance_tollfree_inquiry.json
 - Add new optional field notification_email to compliance_tollfree_inquiry.json
 
-**Verify**
+### Verify
 - `Tags` property added again to Public Docs **(breaking change)**
 - Remove `Tags` from Public Docs **(breaking change)**
 - Add `VerifyEventSubscriptionEnabled` parameter to service create and update endpoints.
@@ -2971,16 +2835,14 @@
 
 ## [4.21.0] - 2024-01-25
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #996](https://github.com/twilio/twilio-node/pull/996): Update Dockerfile with node version which has security support as of now. Thanks to [@AsabuHere](https://github.com/AsabuHere)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #994](https://github.com/twilio/twilio-node/pull/994): removed .npmignore. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 - [PR #995](https://github.com/twilio/twilio-node/pull/995): removed unnecessary badge and added relevant badges. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Oauth**
+### Oauth
 - updated openid discovery endpoint uri **(breaking change)**
 - Added device code authorization endpoint
 - added oauth JWKS endpoint
@@ -2990,266 +2852,238 @@
 
 ## [4.20.1] - 2024-01-14
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #985](https://github.com/twilio/twilio-node/pull/985): Removing tests for Autopilot and Understand Endpoints - product EoL. Thanks to [@miriamela](https://github.com/miriamela)!
 - [PR #989](https://github.com/twilio/twilio-node/pull/989): add lts version. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Push**
+### Push
 - Migrated to new Push API V4 with Resilient Notification Delivery.
 
 ## [4.20.0] - 2023-12-14
 
-### Changed
-
-**Api**
+### Api
 - Updated service base url for connect apps and authorized connect apps APIs **(breaking change)**
 
-**Events**
+### Events
 - Marked as GA
 
-**Insights**
+### Insights
 - decommission voice-qualitystats-endpoint role
 
-**Numbers**
+### Numbers
 - Add Get Port In request api
 
-**Taskrouter**
+### Taskrouter
 - Add `jitter_buffer_size` param in update reservation
 
-**Trusthub**
+### Trusthub
 - Add additional optional fields in compliance_tollfree_inquiry.json
 
-**Verify**
+### Verify
 - Remove `Tags` from Public Docs **(breaking change)**
 
 ## [4.19.3] - 2023-12-01
 
-### Changed
-
-**Verify**
+### Verify
 - Add `VerifyEventSubscriptionEnabled` parameter to service create and update endpoints.
 
 ## [4.19.2] - 2023-11-17
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #971](https://github.com/twilio/twilio-node/pull/971): Update axios to 1.6 to pull in fix for CVE 2023 45857. Thanks to [@kitu-apietila](https://github.com/kitu-apietila)!
 - [PR #963](https://github.com/twilio/twilio-node/pull/963): Removing Test Related To Deprecated Endpoint - OAuth. Thanks to [@KobeBrooks](https://github.com/KobeBrooks)!
 - [PR #958](https://github.com/twilio/twilio-node/pull/958): twilio help changes. Thanks to [@kridai](https://github.com/kridai)!
 - [PR #978](https://github.com/twilio/twilio-node/pull/978): Removed LTS version. Thanks to [@tiwarishubham635](https://github.com/tiwarishubham635)!
 
-**Api**
+### Api
 - Update documentation to reflect RiskCheck GA
 
-**Messaging**
+### Messaging
 - Add tollfree edit_allowed and edit_reason fields
 - Update Phone Number, Short Code, Alpha Sender, US A2P and Channel Sender documentation
 
-**Taskrouter**
+### Taskrouter
 - Add container attribute to task_queue_bulk_real_time_statistics endpoint
 
-**Trusthub**
+### Trusthub
 - Rename did to tollfree_phone_number in compliance_tollfree_inquiry.json
 - Add new optional field notification_email to compliance_tollfree_inquiry.json
 
-**Verify**
+### Verify
 - Add `Tags` optional parameter on Verification creation.
 
 ## [4.19.1] - 2023-11-06
 
-### Changed
-
-**Flex**
+### Flex
 - Adding `provisioning_status` for Email Manager
 
-**Intelligence**
+### Intelligence
 - Add text-generation operator (for example conversation summary) results to existing OperatorResults collection.
 
-**Messaging**
+### Messaging
 - Add DELETE support to Tollfree Verification resource
 
-**Serverless**
+### Serverless
 - Add node18 as a valid Build runtime
 
-**Verify**
+### Verify
 - Update Verify TOTP maturity to GA.
 
 ## [4.19.0] - 2023-10-19
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #966](https://github.com/twilio/twilio-node/pull/966): upgraded semver versions. Thanks to [@sbansla](https://github.com/sbansla)!
 - [PR #964](https://github.com/twilio/twilio-node/pull/964): added feature request issue template. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Accounts**
+### Accounts
 - Updated Safelist metadata to correct the docs.
 - Add Global SafeList API changes
 
-**Api**
+### Api
 - Added optional parameter `CallToken` for create participant api
 
-**Flex**
+### Flex
 - Adding `offline_config` to Flex Configuration
 
-**Intelligence**
+### Intelligence
 - Deleted `redacted` parameter from fetching transcript in v2 **(breaking change)**
 
-**Lookups**
+### Lookups
 - Add new `phone_number_quality_score` package to the lookup response
 - Remove `disposable_phone_number_risk` package **(breaking change)**
 
-**Messaging**
+### Messaging
 - Update US App To Person documentation with current `message_samples` requirements
 
-**Taskrouter**
+### Taskrouter
 - Remove beta_feature check on task_queue_bulk_real_time_statistics endpoint
 - Add `virtual_start_time` property to tasks
 - Updating `task_queue_data` format from `map` to `array` in the response of bulk get endpoint of TaskQueue Real Time Statistics API **(breaking change)**
 
 ## [4.18.1] - 2023-10-05
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #961](https://github.com/twilio/twilio-node/pull/961): update security method validatessl. Thanks to [@AsabuHere](https://github.com/AsabuHere)!
 
-**Lookups**
+### Lookups
 - Add test api support for Lookup v2
 
 ## [4.18.0] - 2023-09-21
 
-### Changed
-
-**Conversations**
+### Conversations
 - Enable conversation email bindings, email address configurations and email message subjects
 
-**Flex**
+### Flex
 - Adding `console_errors_included` to Flex Configuration field `debugger_integrations`
 - Introducing new channel status as `inactive` in modify channel endpoint for leave functionality **(breaking change)**
 - Adding `citrix_voice_vdi` to Flex Configuration
 
-**Taskrouter**
+### Taskrouter
 - Add Update Queues, Workers, Workflow Real Time Statistics API to flex-rt-data-api-v2 endpoint
 - Add Update Workspace Real Time Statistics API to flex-rt-data-api-v2 endpoint
 
 ## [4.17.0] - 2023-09-07
 
-### Changed
-
-**Api**
+### Api
 - Make message tagging parameters public **(breaking change)**
 
-**Flex**
+### Flex
 - Adding `agent_conv_end_methods` to Flex Configuration
 
-**Messaging**
+### Messaging
 - Mark Mesasging Services fallback_to_long_code feature obsolete
 
-**Numbers**
+### Numbers
 - Add Create Port In request api
 - Renaming sid for bulk_hosting_sid and remove account_sid response field in numbers/v2/BulkHostedNumberOrders **(breaking change)**
 
-**Pricing**
+### Pricing
 - gate resources behind a beta_feature
 
 ## [4.16.0] - 2023-08-24
 
-### Changed
-
-**Api**
+### Api
 - Add new property `RiskCheck` for SMS pumping protection feature only (public beta to be available soon): Include this parameter with a value of `disable` to skip any kind of risk check on the respective message request
 
-**Flex**
+### Flex
 - Changing `sid<UO>` path param to `sid<UT>` in interaction channel participant update endpoint **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add Channel Sender api
 - Fixing country code docs and removing Zipwhip references
 
-**Numbers**
+### Numbers
 - Request status changed in numbers/v2/BulkHostedNumberOrders **(breaking change)**
 - Add bulk hosting orders API under version `/v2
 
 ## [4.15.0] - 2023-08-10
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #952](https://github.com/twilio/twilio-node/pull/952): fix unhandledRejection. Thanks to [@sbansla](https://github.com/sbansla)!
 
-**Insights**
+### Insights
 - Normalize annotations parameters in list summary api to be prefixed
 
-**Numbers**
+### Numbers
 - Change Bulk_hosted_sid from BHR to BH prefix in HNO and dependent under version `/v2` API's. **(breaking change)**
 - Added parameter target_account_sid to portability and account_sid to response body
 
-**Verify**
+### Verify
 - Remove beta feature flag to list attempts API.
 - Remove beta feature flag to verifications summary attempts API.
 
 ## [4.14.1] - 2023-07-27
 
-### Changed
-
-**Api**
+### Api
 - Added `voice-intelligence`, `voice-intelligence-transcription` and `voice-intelligence-operators` to `usage_record` API.
 - Added `tts-google` to `usage_record` API.
 
-**Lookups**
+### Lookups
 - Add new `disposable_phone_number_risk` package to the lookup response
 
-**Verify**
+### Verify
 - Documentation of list attempts API was improved by correcting `date_created_after` and `date_created_before` expected date format.
 - Documentation was improved by correcting `date_created_after` and `date_created_before` expected date format parameter on attempts summary API.
 - Documentation was improved by adding `WHATSAPP` as optional valid parameter on attempts summary API.
 
-**Twiml**
+### Twiml
 - Added support for he-il inside of ssm_lang.json that was missing
 - Added support for he-il language in say.json that was missing
 - Add `statusCallback` and `statusCallbackMethod` attributes to `<Siprec>`.
 
 ## [4.14.0] - 2023-07-14
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #945](https://github.com/twilio/twilio-node/pull/945): bump dayjs version (fixes #934). Thanks to [@titanism](https://github.com/titanism)!
 
-**Flex**
+### Flex
 - Adding `interaction_context_sid` as optional parameter in Interactions API
 
-**Messaging**
+### Messaging
 - Making visiblity public for tollfree_verification API
 
-**Numbers**
+### Numbers
 - Remove Sms capability property from HNO creation under version `/v2` of HNO API. **(breaking change)**
 - Update required properties in LOA creation under version `/v2` of Authorization document API. **(breaking change)**
 
-**Taskrouter**
+### Taskrouter
 - Add api to fetch task queue statistics for multiple TaskQueues
 
-**Verify**
+### Verify
 - Add `RiskCheck` optional parameter on Verification creation.
 
-**Twiml**
+### Twiml
 - Add Google Voices and languages
 
 ## [4.13.0] - 2023-06-28
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #933](https://github.com/twilio/twilio-node/pull/933): Refer only required values from process.env instead of fetching all. Thanks to [@AsabuHere](https://github.com/AsabuHere)!
 
-**Lookups**
+### Lookups
 - Add `reassigned_number` package to the lookup response
 
-**Numbers**
+### Numbers
 - Add hosted_number_order under version `/v2`.
 - Update properties in Porting and Bulk Porting APIs. **(breaking change)**
 - Added bulk Portability API under version `/v1`.
@@ -3257,80 +3091,70 @@
 
 ## [4.12.0] - 2023-06-15
 
-### Changed
-
-**Api**
+### Api
 - Added `content_sid` as conditional parameter
 - Removed `content_sid` as optional field **(breaking change)**
 
-**Insights**
+### Insights
 - Added `annotation` to list summary output
 
 ## [4.11.2] - 2023-06-01
 
-### Changed
-
-**Api**
+### Api
 - Add `Trim` to create Conference Participant API
 
-**Intelligence**
+### Intelligence
 - First public beta release for Voice Intelligence APIs with client libraries
 
-**Messaging**
+### Messaging
 - Add new `errors` attribute to us_app_to_person resource. This attribute will provide additional information about campaign registration errors.
 
 ## [4.11.1] - 2023-05-18
 
-### Changed
-
-**Conversations**
+### Conversations
 - Added  `AddressCountry` parameter to Address Configuration endpoint, to support regional short code addresses
 - Added query parameters `start_date`, `end_date` and `state` in list Conversations resource for filtering
 
-**Insights**
+### Insights
 - Added annotations parameters to list summary api
 
-**Messaging**
+### Messaging
 - Add GET domainByMessagingService endpoint to linkShortening service
 - Add `disable_https` to link shortening domain_config properties
 
-**Numbers**
+### Numbers
 - Add bulk_eligibility api under version `/v1`.
 
 ## [4.11.0] - 2023-05-04
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #928](https://github.com/twilio/twilio-node/pull/928): consolidate. Thanks to [@stern-shawn](https://github.com/stern-shawn)!
 
-**Conversations**
+### Conversations
 - Remove `start_date`, `end_date` and `state` query parameters from list operation on Conversations resource **(breaking change)**
 
-**Messaging**
+### Messaging
 - Remove `messaging_service_sids` and `messaging_service_sid_action` from domain config endpoint **(breaking change)**
 - Add error_code and rejection_reason properties to tollfree verification API response
 
-**Numbers**
+### Numbers
 - Added the new Eligibility API under version `/v1`.
 
-**Twiml**
+### Twiml
 - Add support for new Amazon Polly voices (Q1 2023) for `Say` verb
 
 ## [4.10.0] - 2023-04-05
 
-### Changed
-
-**Conversations**
+### Conversations
 - Expose query parameters `start_date`, `end_date` and `state` in list operation on Conversations resource for sorting and filtering
 
-**Insights**
+### Insights
 - Added answered by filter in Call Summaries
 
-**Lookups**
+### Lookups
 - Remove `disposable_phone_number_risk` package **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add support for `SOLE_PROPRIETOR` brand type and `SOLE_PROPRIETOR` campaign use case.
 - New Sole Proprietor Brands should be created with `SOLE_PROPRIETOR` brand type. Brand registration requests with `STARTER` brand type will be rejected.
 - New Sole Proprietor Campaigns should be created with `SOLE_PROPRIETOR` campaign use case. Campaign registration requests with `STARTER` campaign use case will be rejected.
@@ -3338,155 +3162,141 @@
 
 ## [4.9.0] - 2023-03-22
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #925](https://github.com/twilio/twilio-node/pull/925): use correct Headers type. Thanks to [@Methuselah96](https://github.com/Methuselah96)!
 - [PR #921](https://github.com/twilio/twilio-node/pull/921): correct the enum names. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #920](https://github.com/twilio/twilio-node/pull/920): revert the structural changes to the AccessToken class/namespace. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Library - Docs**
+### Library - Docs
 - [PR #918](https://github.com/twilio/twilio-node/pull/918): Show auth token in webhook validation example. Thanks to [@asportnoy](https://github.com/asportnoy)!
 
-**Api**
+### Api
 - Revert Corrected the data type for `friendly_name` in Available Phone Number Local, Mobile and TollFree resources
 - Corrected the data type for `friendly_name` in Available Phone Number Local, Mobile and TollFree resources **(breaking change)**
 - Add new categories for whatsapp template
 
-**Lookups**
+### Lookups
 - Remove `validation_results` from the `default_output_properties`
 
-**Messaging**
+### Messaging
 - Add `linkshortening_messaging_service` resource
 - Add new endpoint for GetDomainConfigByMessagingServiceSid
 - Remove `validated` parameter and add `cert_in_validation` parameter to Link Shortening API **(breaking change)**
 
-**Supersim**
+### Supersim
 - Add ESimProfile's `matching_id` and `activation_code` parameters to libraries
 
 ## [4.8.0] - 2023-02-22
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #917](https://github.com/twilio/twilio-node/pull/917): export enum types. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Library - Test**
+### Library - Test
 - [PR #916](https://github.com/twilio/twilio-node/pull/916): refactor cluster tests for pack output. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #914](https://github.com/twilio/twilio-node/pull/914): Export values and all type information. Thanks to [@aaronhuggins-carewell](https://github.com/aaronhuggins-carewell)!
 
-**Api**
+### Api
 - Remove `scheduled_for` property from message resource
 - Add `scheduled_for` property to message resource
 
 ## [4.7.2] - 2023-02-08
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #911](https://github.com/twilio/twilio-node/pull/911): restore test-docker rule. Thanks to [@beebzz](https://github.com/beebzz)!
 
-**Lookups**
+### Lookups
 - Add `disposable_phone_number_risk` package to the lookup response
 - Add `sms_pumping_risk` package to the lookup response
 
 ## [4.7.1] - 2023-02-01
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #910](https://github.com/twilio/twilio-node/pull/910): use relative root for library type imports. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
 ## [4.7.0] - 2023-01-30
 
-### Changed
-
 **Note:** This release contains breaking changes, check our [upgrade guide](./UPGRADE.md###-2023-01-25-3xx-to-4xx) for detailed migration notes.
 
-**Library - Feature**
+### Library - Feature
 - [PR #908](https://github.com/twilio/twilio-node/pull/908): prep twilio-node for 4.7.x bump. Thanks to [@beebzz](https://github.com/beebzz)!
 - [PR #906](https://github.com/twilio/twilio-node/pull/906): add root index. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #883](https://github.com/twilio/twilio-node/pull/883): Merge branch '4.0.0-rc' to main. Thanks to [@childish-sambino](https://github.com/childish-sambino)! **(breaking change)**
 
-**Library - Fix**
+### Library - Fix
 - [PR #905](https://github.com/twilio/twilio-node/pull/905): correct included files path. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #907](https://github.com/twilio/twilio-node/pull/907): update exports for backwards-compatibility. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #902](https://github.com/twilio/twilio-node/pull/902): remove Flex shortcuts for removed APIs. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #903](https://github.com/twilio/twilio-node/pull/903): move lib to src and dist to lib for backwards-compatibility. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #897](https://github.com/twilio/twilio-node/pull/897): use break() for method names rather than break_(). Thanks to [@mattcole19](https://github.com/mattcole19)!
 
-**Library - Test**
+### Library - Test
 - [PR #904](https://github.com/twilio/twilio-node/pull/904): update tests to use new src path. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Library - Docs**
+### Library - Docs
 - [PR #901](https://github.com/twilio/twilio-node/pull/901): update README link to exceptions example for 4.x release. Thanks to [@stern-shawn](https://github.com/stern-shawn)!
 - [PR #899](https://github.com/twilio/twilio-node/pull/899): use long property descriptions if available. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #895](https://github.com/twilio/twilio-node/pull/895): add relevant Refer/Say/ssml links to upgrade guide; formatting. Thanks to [@stern-shawn](https://github.com/stern-shawn)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #888](https://github.com/twilio/twilio-node/pull/888): re-add test:typescript to test rule. Thanks to [@beebzz](https://github.com/beebzz)!
 
-**Api**
+### Api
 - Add `public_application_connect_enabled` param to Application resource
 
-**Messaging**
+### Messaging
 - Add new tollfree verification API property (ExternalReferenceId)]
 
-**Verify**
+### Verify
 - Add `device_ip` parameter and channel `auto` for sna/sms orchestration
 
-**Twiml**
+### Twiml
 - Add support for `<Application>` noun and `<ApplicationSid>` noun, nested `<Parameter>` to `<Hangup>` and `<Leave>` verb
 
 ## [3.84.1] - 2023-01-11
 
-### Changed
-
-**Library - Test**
+### Library - Test
 - [PR #848](https://github.com/twilio/twilio-node/pull/848): bypass audit failures until v4 release. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Conversations**
+### Conversations
 - Add support for creating Multi-Channel Rich Content Messages
 
-**Lookups**
+### Lookups
 - Changed the no data message for match postal code from `no_data` to `data_not_available` in identity match package
 
-**Messaging**
+### Messaging
 - Add update/edit tollfree verification API
 
 ## [3.84.0] - 2022-12-14
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #821](https://github.com/twilio/twilio-node/pull/821): add commands to install release candidates. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Api**
+### Api
 - Add `street_secondary` param to address create and update
 - Make `method` optional for user defined message subscription **(breaking change)**
 
-**Flex**
+### Flex
 - Flex Conversations is now Generally Available
 - Adding the ie1 mapping for authorization api, updating service base uri and base url response attribute **(breaking change)**
 - Change web channels to GA and library visibility to public
 - Changing the uri for authorization api from using Accounts to Insights **(breaking change)**
 
-**Media**
+### Media
 - Gate Twilio Live endpoints behind beta_feature for EOS
 
-**Messaging**
+### Messaging
 - Mark `MessageFlow` as a required field for Campaign Creation **(breaking change)**
 
-**Oauth**
+### Oauth
 - updated openid discovery endpoint uri **(breaking change)**
 - Added device code authorization endpoint
 
-**Supersim**
+### Supersim
 - Allow filtering the SettingsUpdates resource by `status`
 
-**Twiml**
+### Twiml
 - Add new Polly Neural voices
 - Add tr-TR, ar-AE, yue-CN, fi-FI languages to SSML `<lang>` element.
 - Add x-amazon-jyutping, x-amazon-pinyin, x-amazon-pron-kana, x-amazon-yomigana alphabets to SSML `<phoneme>` element.
@@ -3495,865 +3305,777 @@
 
 ## [3.83.4] - 2022-11-30
 
-### Changed
-
-**Flex**
+### Flex
 - Adding new `assessments` api in version `v1`
 
-**Lookups**
+### Lookups
 - Add `identity_match` package to the lookup response
 
-**Messaging**
+### Messaging
 - Added `validated` parameter to Link Shortening API
 
-**Serverless**
+### Serverless
 - Add node16 as a valid Build runtime
 - Add ie1 and au1 as supported regions for all endpoints.
 
 ## [3.83.3] - 2022-11-16
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #823](https://github.com/twilio/twilio-node/pull/823): upgrade GitHub Actions dependencies. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Api**
+### Api
 - Set the Content resource to have public visibility as Preview
 
-**Flex**
+### Flex
 - Adding new parameter `base_url` to 'gooddata' response in version `v1`
 
-**Insights**
+### Insights
 - Added `answered_by` field in List Call Summary
 - Added `answered_by` field in call summary
 
 ## [3.83.2] - 2022-11-10
 
-### Changed
-
-**Flex**
+### Flex
 - Adding two new authorization API 'user_roles' and 'gooddata' in version `v1`
 
-**Messaging**
+### Messaging
 - Add new Campaign properties (MessageFlow, OptInMessage, OptInKeywords, OptOutMessage, OptOutKeywords, HelpMessage, HelpKeywords)
 
-**Twiml**
+### Twiml
 - Add new speech models to `Gather`.
 
 ## [3.83.1] - 2022-10-31
 
-### Changed
-
-**Api**
+### Api
 - Added `contentSid` and `contentVariables` to Message resource with public visibility as Beta
 - Add `UserDefinedMessageSubscription` and `UserDefinedMessage` resource
 
-**Proxy**
+### Proxy
 - Remove FailOnParticipantConflict param from Proxy Session create and update and Proxy Participant create
 
-**Supersim**
+### Supersim
 - Update SettingsUpdates resource to remove PackageSid
 
-**Taskrouter**
+### Taskrouter
 - Add `Ordering` query parameter to Workers and TaskQueues for sorting by
 - Add `worker_sid` query param for list reservations endpoint
 
-**Twiml**
+### Twiml
 - Add `url` and `method` attributes to `<Conversation>`
 
 ## [3.83.0] - 2022-10-19
 
-### Changed
-
-**Api**
+### Api
 - Make link shortening parameters public **(breaking change)**
 
-**Oauth**
+### Oauth
 - added oauth JWKS endpoint
 - Get userinfo resource
 - OpenID discovery resource
 - Add new API for token endpoint
 
-**Supersim**
+### Supersim
 - Add SettingsUpdates resource
 
-**Verify**
+### Verify
 - Update Verify Push endpoints to `ga` maturity
 - Verify BYOT add Channels property to the Get Templates response
 
-**Twiml**
+### Twiml
 - Add `requireMatchingInputs` attribute and `input-matching-failed` errorType to `<Prompt>`
 
 ## [3.82.2] - 2022-10-05
 
-### Changed
-
-**Api**
+### Api
 - Added `virtual-agent` to `usage_record` API.
 - Add AMD attributes to participant create request
 
-**Twiml**
+### Twiml
 - Add AMD attributes to `Number` and `Sip`
 
 ## [3.82.1] - 2022-09-21
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #782](https://github.com/twilio/twilio-node/pull/782): support duplicated query param values. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
 ## [3.82.0] - 2022-09-07
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #723](https://github.com/twilio/twilio-node/pull/723): webhook validation with array parameter sorting Fixes #722. Thanks to [@robbie-terazo](https://github.com/robbie-terazo)!
 
-**Flex**
+### Flex
 - Removed redundant `close` status from Flex Interactions flow **(breaking change)**
 - Adding `debugger_integration` and `flex_ui_status_report` to Flex Configuration
 
-**Messaging**
+### Messaging
 - Add create, list and get tollfree verification API
 
-**Verify**
+### Verify
 - Verify SafeList API endpoints added.
 
-**Video**
+### Video
 - Add `Anonymize` API
 
-**Twiml**
+### Twiml
 - Update `event` value `call-in-progress` to `call-answered`
 
 ## [3.81.0] - 2022-08-24
 
-### Changed
-
-**Library - Test**
+### Library - Test
 - [PR #779](https://github.com/twilio/twilio-node/pull/779): add test-docker rule. Thanks to [@beebzz](https://github.com/beebzz)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #778](https://github.com/twilio/twilio-node/pull/778): RequestClient updated to become more customizable. Thanks to [@mattcole19](https://github.com/mattcole19)!
 
-**Api**
+### Api
 - Remove `beta feature` from scheduling params and remove optimize parameters. **(breaking change)**
 
-**Routes**
+### Routes
 - Remove Duplicate Create Method - Update Method will work even if Inbound Processing Region is currently empty/404. **(breaking change)**
 
-**Twiml**
+### Twiml
 - Add new Polly Neural voices
 - Add new languages to SSML `<lang>`.
 
 ## [3.80.1] - 2022-08-10
 
-### Changed
-
-**Routes**
+### Routes
 - Inbound Proccessing Region API - Public GA
 
-**Supersim**
+### Supersim
 - Allow updating `DataLimit` on a Fleet
 
 ## [3.80.0] - 2022-07-21
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #772](https://github.com/twilio/twilio-node/pull/772): added npm/yarn install instructions. Thanks to [@citypaul](https://github.com/citypaul)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #775](https://github.com/twilio/twilio-node/pull/775): add a timeout options to RequestClient that creates a custom https agent. Thanks to [@benweissmann](https://github.com/benweissmann)!
 
-**Flex**
+### Flex
 - Add `status`, `error_code`, and `error_message` fields to Interaction `Channel`
 - Adding `messenger` and `gbm` as supported channels for Interactions API
 
-**Messaging**
+### Messaging
 - Update alpha_sender docs with new valid characters
 
-**Verify**
+### Verify
 - Reorder Verification Check parameters so `code` stays as the first parameter **(breaking change)**
 - Rollback List Attempts API V2 back to pilot stage.
 
 ## [3.79.0] - 2022-07-13
 
-### Changed
-
-**Library - Test**
+### Library - Test
 - [PR #771](https://github.com/twilio/twilio-node/pull/771): Adding misc as PR type. Thanks to [@rakatyal](https://github.com/rakatyal)!
 
-**Conversations**
+### Conversations
 - Allowed to use `identity` as part of Participant's resource **(breaking change)**
 
-**Lookups**
+### Lookups
 - Remove `enhanced_line_type` from the lookup response **(breaking change)**
 
-**Supersim**
+### Supersim
 - Add support for `sim_ip_addresses` resource to helper libraries
 
-**Verify**
+### Verify
 - Changed summary param `service_sid` to `verify_service_sid` to be consistent with list attempts API **(breaking change)**
 - Make `code` optional on Verification check to support `sna` attempts. **(breaking change)**
 
 ## [3.78.0] - 2022-06-29
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #767](https://github.com/twilio/twilio-node/pull/767): a full stop is added in README.md file. Thanks to [@bishal7679](https://github.com/bishal7679)!
 
-**Api**
+### Api
 - Added `amazon-polly` to `usage_record` API.
 
-**Insights**
+### Insights
 - Added `annotation` field in call summary
 - Added new endpoint to fetch/create/update Call Annotations
 
-**Verify**
+### Verify
 - Remove `api.verify.totp` beta flag and set maturity to `beta` for Verify TOTP properties and parameters. **(breaking change)**
 - Changed summary param `verify_service_sid` to `service_sid` to be consistent with list attempts API **(breaking change)**
 
-**Twiml**
+### Twiml
 - Add `maxQueueSize` to `Enqueue`
 
 ## [3.77.3] - 2022-06-15
 
-### Changed
-
-**Lookups**
+### Lookups
 - Adding support for Lookup V2 API
 
-**Studio**
+### Studio
 - Corrected PII labels to be 30 days and added context to be PII
 
-**Twiml**
+### Twiml
 - Add `statusCallbackMethod` attribute, nested `<Config` and `<Parameter>` elements to `<VirtualAgent>` noun.
 - Add support for new Amazon Polly voices (Q2 2022) for `Say` verb
 - Add support for `<Conversation>` noun
 
 ## [3.77.2] - 2022-06-01
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #755](https://github.com/twilio/twilio-node/pull/755): use Docker 'rc' tag for release candidate images. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
 ## [3.77.1] - 2022-05-18
 
-### Changed
-
-**Api**
+### Api
 - Add property `media_url` to the recording resources
 
-**Verify**
+### Verify
 - Include `silent` as a channel type in the verifications API.
 
 ## [3.77.0] - 2022-05-04
 
-### Changed
-
-**Conversations**
+### Conversations
 - Expose query parameter `type` in list operation on Address Configurations resource
 
-**Supersim**
+### Supersim
 - Add `data_total_billed` and `billed_units` fields to Super SIM UsageRecords API response.
 - Change ESimProfiles `Eid` parameter to optional to enable Activation Code download method support **(breaking change)**
 
-**Verify**
+### Verify
 - Deprecate `push.include_date` parameter in create and update service.
 
 ## [3.76.1] - 2022-04-06
 
-### Changed
-
-**Api**
+### Api
 - Updated `provider_sid` visibility to private
 
-**Verify**
+### Verify
 - Verify List Attempts API summary endpoint added.
 - Update PII documentation for `AccessTokens` `factor_friendly_name` property.
 
-**Voice**
+### Voice
 - make annotation parameter from /Calls API private
 
 ## [3.76.0] - 2022-03-23
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #748](https://github.com/twilio/twilio-node/pull/748): update url-parse dependency. Thanks to [@JenniferMah](https://github.com/JenniferMah)!
 - [PR #746](https://github.com/twilio/twilio-node/pull/746): Update Axios to v0.26.1. Thanks to [@stephenwade](https://github.com/stephenwade)!
 
-**Api**
+### Api
 - Change `stream` url parameter to non optional
 - Add `verify-totp` and `verify-whatsapp-conversations-business-initiated` categories to `usage_record` API
 
-**Chat**
+### Chat
 - Added v3 Channel update endpoint to support Public to Private channel migration
 
-**Flex**
+### Flex
 - Private Beta release of the Interactions API to support the upcoming release of Flex Conversations at the end of Q1 2022.
 - Adding `channel_configs` object to Flex Configuration
 
-**Media**
+### Media
 - Add max_duration param to PlayerStreamer
 
-**Supersim**
+### Supersim
 - Remove Commands resource, use SmsCommands resource instead **(breaking change)**
 
-**Taskrouter**
+### Taskrouter
 - Add limits to `split_by_wait_time` for Cumulative Statistics Endpoint
 
-**Video**
+### Video
 - Change recording `status_callback_method` type from `enum` to `http_method` **(breaking change)**
 - Add `status_callback` and `status_callback_method` to composition
 - Add `status_callback` and `status_callback_method` to recording
 
 ## [3.75.1] - 2022-03-09
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #742](https://github.com/twilio/twilio-node/pull/742): push Datadog Release Metric upon deploy success. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Add optional boolean include_soft_deleted parameter to retrieve soft deleted recordings
 
-**Chat**
+### Chat
 - Add `X-Twilio-Wehook-Enabled` header to `delete` method in UserChannel resource
 
-**Numbers**
+### Numbers
 - Expose `failure_reason` in the Supporting Documents resources
 
-**Verify**
+### Verify
 - Add optional `metadata` parameter to "verify challenge" endpoint, so the SDK/App can attach relevant information from the device when responding to challenges.
 - remove beta feature flag to list atempt api operations.
 - Add `ttl` and `date_created` properties to `AccessTokens`.
 
 ## [3.75.0] - 2022-02-23
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #740](https://github.com/twilio/twilio-node/pull/740): update url-parse dependency. Thanks to [@JenniferMah](https://github.com/JenniferMah)!
 
-**Api**
+### Api
 - Add `uri` to `stream` resource
 - Add A2P Registration Fee category (`a2p-registration-fee`) to usage records
 - Detected a bug and removed optional boolean include_soft_deleted parameter to retrieve soft deleted recordings. **(breaking change)**
 - Add optional boolean include_soft_deleted parameter to retrieve soft deleted recordings.
 
-**Numbers**
+### Numbers
 - Unrevert valid_until and sort filter params added to List Bundles resource
 - Revert valid_until and sort filter params added to List Bundles resource
 - Update sorting params added to List Bundles resource in the previous release
 
-**Preview**
+### Preview
 - Moved `web_channels` from preview to beta under `flex-api` **(breaking change)**
 
-**Taskrouter**
+### Taskrouter
 - Add `ETag` as Response Header to List of Task, Reservation & Worker
 
-**Verify**
+### Verify
 - Remove outdated documentation commentary to contact sales. Product is already in public beta.
 - Add optional `metadata` to factors.
 
-**Twiml**
+### Twiml
 - Add new Polly Neural voices
 
 ## [3.74.0] - 2022-02-09
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #736](https://github.com/twilio/twilio-node/pull/736): upgrade supported language versions. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #734](https://github.com/twilio/twilio-node/pull/734): bump axios to latest. Thanks to [@shwetha-manvinkurke](https://github.com/shwetha-manvinkurke)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #733](https://github.com/twilio/twilio-node/pull/733): support required resource properties with names containing periods. Thanks to [@Hunga1](https://github.com/Hunga1)!
 
-**Api**
+### Api
 - Add `stream` resource
 
-**Conversations**
+### Conversations
 - Fixed DELETE request to accept "sid_like" params in Address Configuration resources **(breaking change)**
 - Expose Address Configuration resource for `sms` and `whatsapp`
 
-**Fax**
+### Fax
 - Removed deprecated Programmable Fax Create and Update methods **(breaking change)**
 
-**Insights**
+### Insights
 - Rename `call_state` to `call_status` and remove `whisper` in conference participant summary **(breaking change)**
 
-**Numbers**
+### Numbers
 - Expose valid_until filters as part of provisionally-approved compliance feature on the List Bundles resource
 
-**Supersim**
+### Supersim
 - Fix typo in Fleet resource docs
 - Updated documentation for the Fleet resource indicating that fields related to commands have been deprecated and to use sms_command fields instead.
 - Add support for setting and reading `ip_commands_url` and `ip_commands_method` on Fleets resource for helper libraries
 - Changed `sim` property in requests to create an SMS Command made to the /SmsCommands to accept SIM UniqueNames in addition to SIDs
 
-**Verify**
+### Verify
 - Update list attempts API to include new filters and response fields.
 
 ## [3.73.1] - 2022-01-26
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #727](https://github.com/twilio/twilio-node/pull/727): run audit only on non dev dependencies. Thanks to [@shwetha-manvinkurke](https://github.com/shwetha-manvinkurke)!
 
-**Insights**
+### Insights
 - Added new endpoint to fetch Conference Participant Summary
 - Added new endpoint to fetch Conference Summary
 
-**Messaging**
+### Messaging
 - Add government_entity parameter to brand apis
 
-**Verify**
+### Verify
 - Add Access Token fetch endpoint to retrieve a previously created token.
 - Add Access Token payload to the Access Token creation endpoint, including a unique Sid, so it's addressable while it's TTL is valid.
 
 ## [3.73.0] - 2022-01-12
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #721](https://github.com/twilio/twilio-node/pull/721): add sonarcloud analysis for twilio-node. Thanks to [@beebzz](https://github.com/beebzz)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #720](https://github.com/twilio/twilio-node/pull/720): add GitHub release step during deploy. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #716](https://github.com/twilio/twilio-node/pull/716): done callback execution when each method limit reached. Thanks to [@Hunga1](https://github.com/Hunga1)!
 
-**Api**
+### Api
 - Make fixed time scheduling parameters public **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add update brand registration API
 
-**Numbers**
+### Numbers
 - Add API endpoint for List Bundle Copies resource
 
-**Video**
+### Video
 - Enable external storage for all customers
 
 ## [3.72.0] - 2021-12-15
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #712](https://github.com/twilio/twilio-node/pull/712): run tests before deploying. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Api**
+### Api
 - Add optional boolean send_as_mms parameter to the create action of Message resource **(breaking change)**
 - Change team ownership for `call` delete
 
-**Conversations**
+### Conversations
 - Change wording for `Service Webhook Configuration` resource fields
 
-**Insights**
+### Insights
 - Added new APIs for updating and getting voice insights flags by accountSid.
 
-**Media**
+### Media
 - Add max_duration param to MediaProcessor
 
-**Video**
+### Video
 - Add `EmptyRoomTimeout` and `UnusedRoomTimeout` properties to a room; add corresponding parameters to room creation
 
-**Voice**
+### Voice
 - Add endpoint to delete archived Calls
 
 ## [3.71.3] - 2021-12-01
 
-### Changed
-
-**Conversations**
+### Conversations
 - Add `Service Webhook Configuration` resource
 
-**Flex**
+### Flex
 - Adding `flex_insights_drilldown` and `flex_url` objects to Flex Configuration
 
-**Messaging**
+### Messaging
 - Update us_app_to_person endpoints to remove beta feature flag based access
 
-**Supersim**
+### Supersim
 - Add IP Commands resource
 
-**Verify**
+### Verify
 - Add optional `factor_friendly_name` parameter to the create access token endpoint.
 
-**Video**
+### Video
 - Add maxParticipantDuration param to Rooms
 
-**Twiml**
+### Twiml
 - Unrevert Add supported SSML children to `<emphasis>`, `<lang>`, `<p>`, `<prosody>`, `<s>`, and `<w>`.
 - Revert Add supported SSML children to `<emphasis>`, `<lang>`, `<p>`, `<prosody>`, `<s>`, and `<w>`.
 
 ## [3.71.2] - 2021-11-17
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #707](https://github.com/twilio/twilio-node/pull/707): make ttl optional in ClientCapabilityOptions. Thanks to [@ghmeier](https://github.com/ghmeier)!
 - [PR #704](https://github.com/twilio/twilio-node/pull/704): git log retrieval issues. Thanks to [@shwetha-manvinkurke](https://github.com/shwetha-manvinkurke)!
 
-**Frontline**
+### Frontline
 - Added `is_available` to User's resource
 
-**Messaging**
+### Messaging
 - Added GET vetting API
 
-**Verify**
+### Verify
 - Add `WHATSAPP` to the attempts API.
 - Allow to update `config.notification_platform` from `none` to `apn` or `fcm` and viceversa for Verify Push
 - Add `none` as a valid `config.notification_platform` value for Verify Push
 
-**Twiml**
+### Twiml
 - Add supported SSML children to `<emphasis>`, `<lang>`, `<p>`, `<prosody>`, `<s>`, and `<w>`.
 
 ## [3.71.1] - 2021-11-03
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #705](https://github.com/twilio/twilio-node/pull/705): node setup wf step. Thanks to [@shwetha-manvinkurke](https://github.com/shwetha-manvinkurke)!
 
 ## [3.71.0] - 2021-11-03
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #703](https://github.com/twilio/twilio-node/pull/703): fix Docker image tag. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 - [PR #702](https://github.com/twilio/twilio-node/pull/702): migrate from TravisCI to GitHub Actions. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Updated `media_url` property to be treated as PII
 
-**Messaging**
+### Messaging
 - Added a new enum for brand registration status named DELETED **(breaking change)**
 - Add a new K12_EDUCATION use case in us_app_to_person_usecase api transaction
 - Added a new enum for brand registration status named IN_REVIEW
 
-**Serverless**
+### Serverless
 - Add node14 as a valid Build runtime
 
-**Verify**
+### Verify
 - Fix typos in Verify Push Factor documentation for the `config.notification_token` parameter.
 - Added `TemplateCustomSubstitutions` on verification creation
 - Make `TemplateSid` parameter public for Verification resource and `DefaultTemplateSid` parameter public for Service resource. **(breaking change)**
 
 ## [3.70.0] - 2021-10-18
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #700](https://github.com/twilio/twilio-node/pull/700): Add PlaybackGrant. Thanks to [@sarahcstringer](https://github.com/sarahcstringer)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #695](https://github.com/twilio/twilio-node/pull/695): Update Axios package. Thanks to [@houmark](https://github.com/houmark)!
 
-**Api**
+### Api
 - Corrected enum values for `emergency_address_status` values in `/IncomingPhoneNumbers` response. **(breaking change)**
 - Clarify `emergency_address_status` values in `/IncomingPhoneNumbers` response.
 
-**Messaging**
+### Messaging
 - Add PUT and List brand vettings api
 - Removes beta feature flag based visibility for us_app_to_person_registered and usecase field.Updates test cases to add POLITICAL usecase. **(breaking change)**
 - Add brand_feedback as optional field to BrandRegistrations
 
-**Video**
+### Video
 - Add `AudioOnly` to create room
 
 ## [3.69.0] - 2021-10-06
 
-### Changed
-
-**Api**
+### Api
 - Add `emergency_address_status` attribute to `/IncomingPhoneNumbers` response.
 - Add `siprec` resource
 
-**Conversations**
+### Conversations
 - Added attachment parameters in configuration for `NewMessage` type of push notifications
 
-**Flex**
+### Flex
 - Adding `flex_insights_hr` object to Flex Configuration
 
-**Numbers**
+### Numbers
 - Add API endpoint for Bundle ReplaceItems resource
 - Add API endpoint for Bundle Copies resource
 
-**Serverless**
+### Serverless
 - Add domain_base field to Service response
 
-**Taskrouter**
+### Taskrouter
 - Add `If-Match` Header based on ETag for Worker Delete **(breaking change)**
 - Add `If-Match` Header based on Etag for Reservation Update
 - Add `If-Match` Header based on ETag for Worker Update
 - Add `If-Match` Header based on ETag for Worker Delete
 - Add `ETag` as Response Header to Worker
 
-**Trunking**
+### Trunking
 - Added `transfer_caller_id` property on Trunks.
 
-**Verify**
+### Verify
 - Document new pilot `whatsapp` channel.
 
 ## [3.68.0] - 2021-09-22
 
-### Changed
-
-**Library - Feature**
+### Library - Feature
 - [PR #692](https://github.com/twilio/twilio-node/pull/692): add API response headers to the returned response. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Events**
+### Events
 - Add segment sink
 
-**Messaging**
+### Messaging
 - Add post_approval_required attribute in GET us_app_to_person_usecase api response
 - Add Identity Status, Russell 3000, Tax Exempt Status and Should Skip SecVet fields for Brand Registrations
 - Add Should Skip Secondary Vetting optional flag parameter to create Brand API
 
 ## [3.67.2] - 2021-09-08
 
-### Changed
-
-**Api**
+### Api
 - Revert adding `siprec` resource
 - Add `siprec` resource
 
-**Messaging**
+### Messaging
 - Add 'mock' as an optional field to brand_registration api
 - Add 'mock' as an optional field to us_app_to_person api
 - Adds more Use Cases in us_app_to_person_usecase api transaction and updates us_app_to_person_usecase docs
 
-**Verify**
+### Verify
 - Verify List Templates API endpoint added.
 
 ## [3.67.1] - 2021-08-25
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #687](https://github.com/twilio/twilio-node/pull/687): webhook validation with an array parameter. Thanks to [@askel4dd](https://github.com/askel4dd)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #686](https://github.com/twilio/twilio-node/pull/686): Updated url-parse dependency to address security issue. Thanks to [@dmurawsky](https://github.com/dmurawsky)!
 
-**Api**
+### Api
 - Add Programmabled Voice SIP Refer call transfers (`calls-transfers`) to usage records
 - Add Flex Voice Usage category (`flex-usage`) to usage records
 
-**Conversations**
+### Conversations
 - Add `Order` query parameter to Message resource read operation
 
-**Insights**
+### Insights
 - Added `partial` to enum processing_state_request
 - Added abnormal session filter in Call Summaries
 
-**Messaging**
+### Messaging
 - Add brand_registration_sid as an optional query param for us_app_to_person_usecase api
 
-**Pricing**
+### Pricing
 - add trunking_numbers resource (v2)
 - add trunking_country resource (v2)
 
-**Verify**
+### Verify
 - Changed to private beta the `TemplateSid` optional parameter on Verification creation.
 - Added the optional parameter `Order` to the list Challenges endpoint to define the list order.
 
 ## [3.67.0] - 2021-08-11
 
-### Changed
-
-**Api**
+### Api
 - Corrected the `price`, `call_sid_to_coach`, and `uri` data types for Conference, Participant, and Recording **(breaking change)**
 - Made documentation for property `time_limit` in the call api public. **(breaking change)**
 - Added `domain_sid` in sip_credential_list_mapping and sip_ip_access_control_list_mapping APIs **(breaking change)**
 
-**Insights**
+### Insights
 - Added new endpoint to fetch Call Summaries
 
-**Messaging**
+### Messaging
 - Add brand_type field to a2p brand_registration api
 - Revert brand registration api update to add brand_type field
 - Add brand_type field to a2p brand_registration api
 
-**Taskrouter**
+### Taskrouter
 - Add `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`, and `X-Rate-Limit-Config` as Response Headers to all TaskRouter endpoints
 
-**Verify**
+### Verify
 - Add `TemplateSid` optional parameter on Verification creation.
 - Include `whatsapp` as a channel type in the verifications API.
 
 ## [3.66.1] - 2021-07-28
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #680](https://github.com/twilio/twilio-node/pull/680): update user agent string for better debugging. Thanks to [@philnash](https://github.com/philnash)!
 
-**Conversations**
+### Conversations
 - Expose ParticipantConversations resource
 
-**Taskrouter**
+### Taskrouter
 - Adding `links` to the activity resource
 
-**Verify**
+### Verify
 - Added a `Version` to Verify Factors `Webhooks` to add new fields without breaking old Webhooks.
 
 ## [3.66.0] - 2021-07-14
 
-### Changed
-
-**Conversations**
+### Conversations
 - Changed `last_read_message_index` and `unread_messages_count` type in User Conversation's resource **(breaking change)**
 - Expose UserConversations resource
 
-**Messaging**
+### Messaging
 - Add brand_score field to brand registration responses
 
 ## [3.65.0] - 2021-06-30
 
-### Changed
-
-**Conversations**
+### Conversations
 - Read-only Conversation Email Binding property `binding`
 
-**Supersim**
+### Supersim
 - Add Billing Period resource for the Super Sim Pilot
 - Add List endpoint to Billing Period resource for Super Sim Pilot
 - Add Fetch endpoint to Billing Period resource for Super Sim Pilot
 
-**Taskrouter**
+### Taskrouter
 - Update `transcribe` & `transcription_configuration` form params in Reservation update endpoint to have private visibility **(breaking change)**
 - Add `transcribe` & `transcription_configuration` form params to Reservation update endpoint
 
-**Twiml**
+### Twiml
 - Add `modify` event to `statusCallbackEvent` for `<Conference>`.
 
 ## [3.64.0] - 2021-06-16
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #677](https://github.com/twilio/twilio-node/pull/677): bump lodash and eslint per npm audit. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Api**
+### Api
 - Update `status` enum for Messages to include 'canceled'
 - Update `update_status` enum for Messages to include 'canceled'
 
-**Trusthub**
+### Trusthub
 - Corrected the sid for policy sid in customer_profile_evaluation.json and trust_product_evaluation.json **(breaking change)**
 
 ## [3.63.1] - 2021-06-02
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #675](https://github.com/twilio/twilio-node/pull/675): remove @type/express. Thanks to [@JenniferMah](https://github.com/JenniferMah)!
 
-**Events**
+### Events
 - join Sinks and Subscriptions service
 
-**Verify**
+### Verify
 - Improved the documentation of `challenge` adding the maximum and minimum expected lengths of some fields.
 - Improve documentation regarding `notification` by updating the documentation of the field `ttl`.
 
 ## [3.63.0] - 2021-05-19
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #673](https://github.com/twilio/twilio-node/pull/673): resolves jsdoc / underscore security vulnerability. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Events**
+### Events
 - add query param to return types filtered by Schema Id
 - Add query param to return sinks filtered by status
 - Add query param to return sinks used/not used by a subscription
 
-**Messaging**
+### Messaging
 - Add fetch and delete instance endpoints to us_app_to_person api **(breaking change)**
 - Remove delete list endpoint from us_app_to_person api **(breaking change)**
 - Update read list endpoint to return a list of us_app_to_person compliance objects **(breaking change)**
 - Add `sid` field to Preregistered US App To Person response
 
-**Supersim**
+### Supersim
 - Mark `unique_name` in Sim, Fleet, NAP resources as not PII
 
-**Video**
+### Video
 - [Composer] GA maturity level
 
 ## [3.62.0] - 2021-05-05
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #672](https://github.com/twilio/twilio-node/pull/672): integrate with SonarCloud. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Corrected the data types for feedback summary fields **(breaking change)**
 - Update the conference participant create `from` and `to` param to be endpoint type for supporting client identifier and sip address
 
-**Bulkexports**
+### Bulkexports
 - promoting API maturity to GA
 
-**Events**
+### Events
 - Add endpoint to update description in sink
 - Remove beta-feature account flag
 
-**Messaging**
+### Messaging
 - Update `status` field in us_app_to_person api to `campaign_status` **(breaking change)**
 
-**Verify**
+### Verify
 - Improve documentation regarding `push` factor and include extra information about `totp` factor.
 
 ## [3.61.0] - 2021-04-21
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #667](https://github.com/twilio/twilio-node/pull/667): remove type definition from peerDeps. Thanks to [@ktalebian](https://github.com/ktalebian)!
 
-**Api**
+### Api
 - Revert Update the conference participant create `from` and `to` param to be endpoint type for supporting client identifier and sip address
 - Update the conference participant create `from` and `to` param to be endpoint type for supporting client identifier and sip address
 
-**Bulkexports**
+### Bulkexports
 - moving enum to doc root for auto generating documentation
 - adding status enum and default output properties
 
-**Events**
+### Events
 - Change schema_versions prop and key to versions **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add `use_inbound_webhook_on_number` field in Service API for fetch, create, update, read
 
-**Taskrouter**
+### Taskrouter
 - Add `If-Match` Header based on ETag for Task Delete
 
-**Verify**
+### Verify
 - Add `AuthPayload` parameter to support verifying a `Challenge` upon creation. This is only supported for `totp` factors.
 - Add support to resend the notifications of a `Challenge`. This is only supported for `push` factors.
 
-**Twiml**
+### Twiml
 - Add Polly Neural voices.
 
 ## [3.60.0] - 2021-04-07
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #668](https://github.com/twilio/twilio-node/pull/668): expose internal RequestClient to users at top level. Thanks to [@stern-shawn](https://github.com/stern-shawn)!
 
-**Api**
+### Api
 - Added `announcement` event to conference status callback events
 - Removed optional property `time_limit` in the call create request. **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add rate_limits field to Messaging Services US App To Person API
 - Add usecase field in Service API for fetch, create, update, read
 - Add us app to person api and us app to person usecase api as dependents in service
@@ -4363,236 +4085,214 @@
 - Add A2P external campaign api
 - Add Usecases API
 
-**Supersim**
+### Supersim
 - Add Create endpoint to Sims resource
 
-**Verify**
+### Verify
 - The `Binding` field is now returned when creating a `Factor`. This value won't be returned for other endpoints.
 
-**Video**
+### Video
 - [Rooms] max_concurrent_published_tracks has got GA maturity
 
-**Twiml**
+### Twiml
 - Add `announcement` event to `statusCallbackEvent` for `<Conference>`.
 
 ## [3.59.0] - 2021-03-24
 
-### Changed
-
-**Api**
+### Api
 - Added optional parameter `CallToken` for create calls api
 - Add optional property `time_limit` in the call create request.
 
-**Bulkexports**
+### Bulkexports
 - adding two new fields with job api queue_position and estimated_completion_time
 
-**Events**
+### Events
 - Add new endpoints to manage subscribed_events in subscriptions
 
-**Numbers**
+### Numbers
 - Remove feature flags for RegulatoryCompliance endpoints
 
-**Supersim**
+### Supersim
 - Add SmsCommands resource
 - Add fields `SmsCommandsUrl`, `SmsCommandsMethod` and `SmsCommandsEnabled` to a Fleet resource
 
-**Taskrouter**
+### Taskrouter
 - Add `If-Match` Header based on ETag for Task Update
 - Add `ETag` as Response Headers to Tasks and Reservations
 
-**Video**
+### Video
 - Recording rule beta flag **(breaking change)**
 - [Rooms] Add RecordingRules param to Rooms
 
 ## [3.58.0] - 2021-03-15
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #665](https://github.com/twilio/twilio-node/pull/665): fix validateExpressRequest issue. Thanks to [@shwetha-manvinkurke](https://github.com/shwetha-manvinkurke)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #661](https://github.com/twilio/twilio-node/pull/661): upgrade url-parse. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Events**
+### Events
 - Set maturity to beta
 
-**Messaging**
+### Messaging
 - Adjust A2P brand registration status enum **(breaking change)**
 
-**Studio**
+### Studio
 - Remove internal safeguards for Studio V2 API usage now that it's GA
 
-**Verify**
+### Verify
 - Add support for creating and verifying totp factors. Support for totp factors is behind the `api.verify.totp` beta feature.
 
-**Twiml**
+### Twiml
 - Add support for `<VirtualAgent>` noun
 
 ## [3.57.0] - 2021-02-24
 
-### Changed
-
-**Events**
+### Events
 - Update description of types in the create sink resource
 
-**Messaging**
+### Messaging
 - Add WA template header and footer
 - Remove A2P campaign and use cases API **(breaking change)**
 - Add number_registration_status field to read and fetch campaign responses
 
-**Trusthub**
+### Trusthub
 - Make all resources public
 
-**Verify**
+### Verify
 - Verify List Attempts API endpoints added.
 
 ## [3.56.0] - 2021-02-10
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #654](https://github.com/twilio/twilio-node/pull/654): validation failing due to params. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 - [PR #590](https://github.com/twilio/twilio-node/pull/590): updated RequestClient to handle proxy from default PROXY_HOST env var. Thanks to [@tlawrie](https://github.com/tlawrie)!
 - [PR #653](https://github.com/twilio/twilio-node/pull/653): adds property types for AccessToken and Grants. Thanks to [@philnash](https://github.com/philnash)!
 - [PR #652](https://github.com/twilio/twilio-node/pull/652): pagination bug and drop page limit and page limit calculation. Thanks to [@JenniferMah](https://github.com/JenniferMah)!
 - [PR #651](https://github.com/twilio/twilio-node/pull/651): shortcut syntax for new non-GA versions. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Revert change that conference participant create `from` and `to` param to be endpoint type for supporting client identifier and sip address
 - Update the conference participant create `from` and `to` param to be endpoint type for supporting client identifier and sip address
 
-**Events**
+### Events
 - Documentation should state that no fields are PII
 
-**Flex**
+### Flex
 - Adding `notifications` and `markdown` to Flex Configuration
 
-**Messaging**
+### Messaging
 - Add A2P use cases API
 - Add Brand Registrations API
 - Add Campaigns API
 
-**Serverless**
+### Serverless
 - Add runtime field to Build response and as an optional parameter to the Build create endpoint.
 - Add @twilio/runtime-handler dependency to Build response example.
 
-**Sync**
+### Sync
 - Remove If-Match header for Document **(breaking change)**
 
-**Twiml**
+### Twiml
 - Add `refer_url` and `refer_method` to `Dial`.
 
 ## [3.55.1] - 2021-01-27
 
-### Changed
-
-**Studio**
+### Studio
 - Studio V2 API is now GA
 
-**Supersim**
+### Supersim
 - Allow updating `CommandsUrl` and `CommandsMethod` on a Fleet
 
-**Twiml**
+### Twiml
 - Add `status_callback` and `status_callback_method` to `Stream`.
 
 ## [3.55.0] - 2021-01-13
 
-### Changed
-
-**Api**
+### Api
 - Add 'Electric Imp v1 Usage' to usage categories
 
-**Conversations**
+### Conversations
 - Changed `last_read_message_index` type in Participant's resource **(breaking change)**
 
-**Insights**
+### Insights
 - Added `created_time` to call summary.
 
-**Sync**
+### Sync
 - Remove HideExpired query parameter for filtering Sync Documents with expired **(breaking change)**
 
-**Video**
+### Video
 - [Rooms] Expose maxConcurrentPublishedTracks property in Room resource
 
 ## [3.54.2] - 2021-01-06
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #640](https://github.com/twilio/twilio-node/pull/640): axios update to v0.21.1. Thanks to [@ShelbyZ](https://github.com/ShelbyZ)!
 - [PR #642](https://github.com/twilio/twilio-node/pull/642): url encoding for validateExpressRequest. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
 ## [3.54.1] - 2020-12-16
 
-### Changed
-
-**Api**
+### Api
 - Updated `call_event` default_output_properties to request and response.
 
-**Conversations**
+### Conversations
 - Added `last_read_message_index` and `last_read_timestamp` to Participant's resource update operation
 - Added `is_notifiable` and `is_online` to User's resource
 - Added `reachability_enabled` parameters to update method for Conversation Service Configuration resource
 
-**Messaging**
+### Messaging
 - Added WA template quick reply, URL, and phone number buttons
 
-**Twiml**
+### Twiml
 - Add `sequential` to `Dial`.
 
 ## [3.54.0] - 2020-12-08
 
-### Changed
-
-**Api**
+### Api
 - Added optional `RecordingTrack` parameter for create calls, create participants, and create call recordings
 - Removed deprecated Programmable Chat usage record categories **(breaking change)**
 
-**Twiml**
+### Twiml
 - Add `recordingTrack` to `Dial`.
 
 ## [3.53.0] - 2020-12-02
 
-### Changed
-
-**Api**
+### Api
 - Remove `RecordingTrack` parameter for create calls, create participants, and create call recordings **(breaking change)**
 - Added `RecordingTrack` parameter for create calls and create call recordings
 - Add optional property `recording_track` in the participant create request
 
-**Lookups**
+### Lookups
 - Changed `caller_name` and `carrier` properties type to object **(breaking change)**
 
-**Trunking**
+### Trunking
 - Added dual channel recording options for Trunks.
 
-**Twiml**
+### Twiml
 - Add `jitterBufferSize` and `participantLabel` to `Conference`.
 
 ## [3.52.0] - 2020-11-18
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #630](https://github.com/twilio/twilio-node/pull/630): Move @types dependencies to peerDependencies. Thanks to [@taxilian](https://github.com/taxilian)!
 
-**Api**
+### Api
 - Add new call events resource - GET /2010-04-01/Accounts/{account_sid}/Calls/{call_sid}/Events.json
 
-**Conversations**
+### Conversations
 - Fixed default response property issue for Service Notifications Configuration
 
-**Insights**
+### Insights
 - Removing call_sid from participant summary. **(breaking change)**
 
-**Serverless**
+### Serverless
 - Allow Service unique name to be used in path (in place of SID) in Service update request
 
-**Sync**
+### Sync
 - Added HideExpired query parameter for filtering Sync Documents with expired
 
-**Verify**
+### Verify
 - Challenge `Details` and `HiddenDetails` properties are now marked as `PII`
 - Challenge `expiration_date` attribute updated to set a default value of five (5) minutes and to allow max dates of one (1) hour after creation.
 - Entity `identity` attribute updated to allow values between 8 and 64 characters.
@@ -4600,673 +4300,615 @@
 
 ## [3.51.0] - 2020-11-05
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #621](https://github.com/twilio/twilio-node/pull/621): X-Twilio-Signature validation when URL query parameters contain @ or :. Thanks to [@adamj9431](https://github.com/adamj9431)!
 - [PR #622](https://github.com/twilio/twilio-node/pull/622): remove request auth headers from debug logging. Thanks to [@JenniferMah](https://github.com/JenniferMah)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #623](https://github.com/twilio/twilio-node/pull/623): add regional twr header in the access token. Thanks to [@charliesantos](https://github.com/charliesantos)!
 - [PR #618](https://github.com/twilio/twilio-node/pull/618): add http logging for Node JS. Thanks to [@JenniferMah](https://github.com/JenniferMah)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #625](https://github.com/twilio/twilio-node/pull/625): pin jasmine for compatibility with older node versions. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Added `verify-push` to `usage_record` API
 
-**Bulkexports**
+### Bulkexports
 - When creating a custom export the StartDay, EndDay, and FriendlyName fields were required but this was not reflected in the API documentation.  The API itself failed the request without these fields. **(breaking change)**
 - Added property descriptions for Custom Export create method
 - Clarified WebhookUrl and WebhookMethod must be provided together for Custom Export
 
-**Insights**
+### Insights
 - Added video room and participant summary apis.
 
-**Ip_messaging**
+### Ip_messaging
 - Create separate definition for ip-messaging
 - Restore v2 endpoints for ip-messaging
 
-**Verify**
+### Verify
 - Verify Push madurity were updated from `preview` to `beta`
 - `twilio_sandbox_mode` header was removed from Verify Push resources **(breaking change)**
 
-**Video**
+### Video
 - [Rooms] Add Recording Rules API
 
 ## [3.50.0] - 2020-10-14
 
-### Changed
-
-**Ai**
+### Ai
 - Add `Annotation Project` and `Annotation Task` endpoints
 - Add `Primitives` endpoints
 - Add `meta.total` to the search endpoint
 
-**Conversations**
+### Conversations
 - Mutable Conversation Unique Names
 
-**Insights**
+### Insights
 - Added `trust` to summary.
 
-**Preview**
+### Preview
 - Simplified `Channels` resource. The path is now `/BrandedChannels/branded_channel_sid/Channels` **(breaking change)**
 
-**Verify**
+### Verify
 - Changed parameters (`config` and `binding`) to use dot notation instead of JSON string (e.i. Before: `binding={"alg":"ES256", "public_key": "xxx..."}`, Now: `Binding.Alg="ES256"`, `Binding.PublicKey="xxx..."`). **(breaking change)**
 - Changed parameters (`details` and `hidden_details`) to use dot notation instead of JSON string (e.i. Before: `details={"message":"Test message", "fields": "[{\"label\": \"Action 1\", \"value\":\"value 1\"}]"}`, Now: `details.Message="Test message"`, `Details.Fields=["{\"label\": \"Action 1\", \"value\":\"value 1\"}"]`). **(breaking change)**
 - Removed `notify_service_sid` from `push` service configuration object. Add `Push.IncludeDate`, `Push.ApnCredentialSid` and `Push.FcmCredentialSid` service configuration parameters. **(breaking change)**
 
 ## [3.49.4] - 2020-09-28
 
-### Changed
-
-**Api**
+### Api
 - Add optional property `call_reason` in the participant create request
 - Make sip-domain-service endpoints available in stage-au1 and prod-au1
 
-**Messaging**
+### Messaging
 - Removed beta feature gate from WhatsApp Templates API
 
-**Serverless**
+### Serverless
 - Add Build Status endpoint
 
-**Video**
+### Video
 - [Rooms] Add new room type "go" for WebRTC Go
 
 ## [3.49.3] - 2020-09-21
 
-### Changed
-
-**Accounts**
+### Accounts
 - Add Auth Token rotation API
 
-**Conversations**
+### Conversations
 - Change resource path for Webhook Configuration
 
-**Events**
+### Events
 - Schemas API get all Schemas names and versions
 
 ## [3.49.2] - 2020-09-16
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #614](https://github.com/twilio/twilio-node/pull/614): Prevent throwing an exception on 3xx response status code. Thanks to [@Saka7](https://github.com/Saka7)!
 
-**Conversations**
+### Conversations
 - Expose Configuration and Service Configuration resources
 - Add Unique Name support for Conversations
 - Add Services Push Notification resource
 - Add Service scoped Conversation resources
 - Support Identity in Users resource endpoint
 
-**Messaging**
+### Messaging
 - GA Deactivation List API
 - Add domain cert API's(fetch, update, create) for link tracker
 
-**Numbers**
+### Numbers
 - Add API endpoint for Supporting Document deletion
 
-**Proxy**
+### Proxy
 - Updated usage of FailOnParticipantConflict param to apply only to accounts with ProxyAllowParticipantConflict account flag
 
-**Supersim**
+### Supersim
 - Add `AccountSid` parameter to Sim resource update request
 - Add `ready` status as an available status for a Sim resource
 
 ## [3.49.1] - 2020-09-02
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #605](https://github.com/twilio/twilio-node/pull/605): allow lower versions of typescript (2.5). Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Ai**
+### Ai
 - Initial release
 
-**Bulkexports**
+### Bulkexports
 - removing public beta feature flag from BulkExports Jobs API
 
-**Messaging**
+### Messaging
 - Add Deactivation List API
 - Added page token parameter for fetch in WhatsApp Templates API
 
-**Numbers**
+### Numbers
 - Add API endpoint for End User deletion
 
-**Routes**
+### Routes
 - Add Resource Route Configurations API
 - Add Route Configurations API
 - Initial Release
 
-**Trunking**
+### Trunking
 - Added `transfer_mode` property on Trunks.
 
 ## [3.49.0] - 2020-08-19
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #603](https://github.com/twilio/twilio-node/pull/603): convert markdown links to jsdoc formatted links. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #602](https://github.com/twilio/twilio-node/pull/602): update GitHub branch references to use HEAD. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Conversations**
+### Conversations
 - Allow Identity addition to Participants
 
-**Events**
+### Events
 - Sinks API Get all Sinks
 
-**Proxy**
+### Proxy
 - Clarified usage of FailOnParticipantConflict param as experimental
 - Add FailOnParticipantConflict param to Proxy Session create and Proxy Participant create
 
-**Supersim**
+### Supersim
 - Add fleet, network, and isoCountryCode to the UsageRecords resource
 - Change sort order of UsageRecords from ascending to descending with respect to start time field, records are now returned newest to oldest
 
-**Wireless**
+### Wireless
 - Removed `Start` and `End` parameters from the Data Sessions list endpoint. **(breaking change)**
 
 ## [3.48.2] - 2020-08-05
 
-### Changed
-
-**Messaging**
+### Messaging
 - Add rejection reason support to WhatsApp API
 - Removed status parameter for create and update in WhatsApp Templates API
 
-**Proxy**
+### Proxy
 - Add FailOnParticipantConflict param to Proxy Session update
 
-**Verify**
+### Verify
 - Add `CustomFriendlyName` optional parameter on Verification creation.
 - Changes in `Challenge` resource to update documentation of both `details` and `hidden_details` properties.
 
 ## [3.48.1] - 2020-07-22
 
-### Changed
-
-**Api**
+### Api
 - Add optional Click Tracking and Scheduling parameters to Create action of Message resource
 
-**Supersim**
+### Supersim
 - Add callback_url and callback_method parameters to Sim resource update request
 
 ## [3.48.0] - 2020-07-08
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #592](https://github.com/twilio/twilio-node/pull/592): upgrade dependencies and ignore low severity vulnerabilities. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #589](https://github.com/twilio/twilio-node/pull/589): add fax capability to deserialized phone number capabilities. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #587](https://github.com/twilio/twilio-node/pull/587): include API response headers in 'Last Response'. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Conversations**
+### Conversations
 - Allow Address updates for Participants
 - Message delivery receipts
 
-**Events**
+### Events
 - Add account_sid to subscription and subscribed_events resources
 
-**Flex**
+### Flex
 - Changed `wfm_integrations` Flex Configuration key to private **(breaking change)**
 
-**Messaging**
+### Messaging
 - Add error states to WhatsApp Sender status with failed reason **(breaking change)**
 - Delete WhatsApp Template API
 - Update WhatsApp Template API
 - Add WhatsApp Template Get Api (fetch and read)
 
-**Numbers**
+### Numbers
 - Add `valid_until` in the Bundles resource
 - Add API for Bundle deletion
 
-**Verify**
+### Verify
 - Removed support for `sms`, `totp` and `app-push` factor types in Verify push **(breaking change)**
 
 ## [3.47.0] - 2020-06-24
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #584](https://github.com/twilio/twilio-node/pull/584): use datetime instead of date for alert start/end date params. Thanks to [@mebuckler](https://github.com/mebuckler)!
 
-**Api**
+### Api
 - Added optional `JitterBufferSize` parameter for creating conference participant
 - Added optional `label` property for conference participants
 - Added optional parameter `caller_id` for creating conference participant endpoint.
 
-**Autopilot**
+### Autopilot
 - Remove Export resource from Autopilot Assistant
 
-**Conversations**
+### Conversations
 - Expose Conversation timers
 
-**Monitor**
+### Monitor
 - Update start/end date filter params to support date-or-time format **(breaking change)**
 
-**Numbers**
+### Numbers
 - Add `provisionally-approved` as a Supporting Document status
 
-**Preview**
+### Preview
 - Removed `Authy` resources. **(breaking change)**
 
-**Supersim**
+### Supersim
 - Add ready state to the allowed transitions in the sim update call behind the feature flag supersim.ready-state.v1
 
-**Verify**
+### Verify
 - Webhook resources added to Verify services and put behind the `api.verify.push` beta feature
 
-**Twiml**
+### Twiml
 - Add more supported locales for the `Gather` verb.
 
 ## [3.46.0] - 2020-06-10
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #583](https://github.com/twilio/twilio-node/pull/583): link to handling exceptions. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 - [PR #582](https://github.com/twilio/twilio-node/pull/582): link to custom HTTP client instructions. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Api**
+### Api
 - Added `pstnconnectivity` to `usage_record` API
 
-**Notify**
+### Notify
 - delivery_callback_url and delivery_callback_enabled added
 
-**Preview**
+### Preview
 - `BrandsInformation` endpoint now returns a single `BrandsInformation`
 
-**Supersim**
+### Supersim
 - Require a Network Access Profile when creating a Fleet **(breaking change)**
 
 ## [3.45.0] - 2020-06-04
 
-### Changed
-
-**Autopilot**
+### Autopilot
 - Add dialogue_sid param to Query list resource
 
-**Contacts**
+### Contacts
 - Added AccountSID to CFD CREATE and GET Responses
 
-**Numbers**
+### Numbers
 - Add `provisionally-approved` as a Bundle status
 
-**Preview**
+### Preview
 - Deleted phone number required field in the brand phone number endpoint from `kyc-api`
 - Removed insights `preview API` from API Definitions **(breaking change)**
 - Added `BrandsInformation` endpoint to query brands information stored in KYC
 
 ## [3.44.0] - 2020-05-27
 
-### Changed
-
-**Api**
+### Api
 - Added `reason_conference_ended` and `call_sid_ending_conference` to Conference read/fetch/update
 - Fixed some examples to use the correct "TK" SID prefix for Trunk resources.
 
-**Authy**
+### Authy
 - Renamed `twilio_authy_sandbox_mode` headers to `twilio_sandbox_mode` **(breaking change)**
 - Renamed `Twilio-Authy-*` headers to `Twilio-Veriry-*` **(breaking change)**
 
-**Flex**
+### Flex
 - Adding `flex_service_instance_sid` to Flex Configuration
 
-**Preview**
+### Preview
 - Removed insights preview API from API Definitions **(breaking change)**
 - Added `Channels` endpoint to brand a phone number for BrandedCalls
 
-**Serverless**
+### Serverless
 - Add Build Sid to Log results
 
-**Supersim**
+### Supersim
 - Add Network Access Profile resource Networks subresource
 - Allow specifying a Data Limit on Fleets
 
-**Trunking**
+### Trunking
 - Fixed some examples to use the correct "TK" SID prefix for Trunk resources.
 
 ## [3.43.1] - 2020-05-13
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #571](https://github.com/twilio/twilio-node/pull/571): regional/edge precendence and env vars. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Add optional `emergency_caller_sid` parameter to SIP Domain
 - Updated `call_reason` optional property to be treated as PII
 - Added optional BYOC Trunk Sid property to Sip Domain API resource
 
-**Autopilot**
+### Autopilot
 - Add Restore resource to Autopilot Assistant
 
-**Contacts**
+### Contacts
 - Added contacts Create API definition
 
-**Events**
+### Events
 - Subscriptions API initial release
 
-**Numbers**
+### Numbers
 - Add Evaluations API
 
-**Supersim**
+### Supersim
 - Allow filtering the Fleets resource by Network Access Profile
 - Allow assigning a Network Access Profile when creating and updating a Fleet
 - Add Network Access Profiles resource
 
-**Verify**
+### Verify
 - Add `CustomCode` optional parameter on Verification creation.
 - Add delete action on Service resource.
 
-**Voice**
+### Voice
 - Added endpoints for BYOC trunks, SIP connection policies and source IP mappings
 
 ## [3.43.0] - 2020-04-29
 
-### Changed
-
-**Library - Chore**
+### Library - Chore
 - [PR #568](https://github.com/twilio/twilio-node/pull/568): logic refactor. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #565](https://github.com/twilio/twilio-node/pull/565): adds details to rest exception. Thanks to [@ashish-s](https://github.com/ashish-s)!
 - [PR #563](https://github.com/twilio/twilio-node/pull/563): add regional support. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Preview**
+### Preview
 - Added `Dispatch` version to `preview`
 
-**Studio**
+### Studio
 - Reroute Create Execution for V2 to the V2 downstream
 
-**Supersim**
+### Supersim
 - Add Networks resource
 
 ## [3.42.2] - 2020-04-15
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #560](https://github.com/twilio/twilio-node/pull/560): type declaration for IncomingPhoneNumberInstance. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 
-**Api**
+### Api
 - Updated description for property `call_reason` in the call create request
 
-**Contacts**
+### Contacts
 - Added Read, Delete All, and Delete by SID docs
 - Initial Release
 
-**Studio**
+### Studio
 - Rename `flow_valid` to `flow_validate`
 - Removed `errors` and `warnings` from flows error response and added new property named `details`
 - Add Update Execution endpoints to v1 and v2 to end execution via API
 
-**Twiml**
+### Twiml
 - Add enhanced attribute to use with `speech_model` for the `Gather` verb
 
 ## [3.42.1] - 2020-04-07
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #558](https://github.com/twilio/twilio-node/pull/558): add list instance types and update 'object' type properties to 'any' in TS. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #556](https://github.com/twilio/twilio-node/pull/556): update allowed types for response body. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 - [PR #554](https://github.com/twilio/twilio-node/pull/554): json parsing for non default clients. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Library - Chore**
+### Library - Chore
 - [PR #557](https://github.com/twilio/twilio-node/pull/557): remove S3 URLs from test data. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Studio**
+### Studio
 - Add new `warnings` attribute v2 flow POST api
 
 ## [3.42.0] - 2020-04-01
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #551](https://github.com/twilio/twilio-node/pull/551): axios expects paramsSerializer not paramSerializer. Thanks to [@stephencaldwell](https://github.com/stephencaldwell)!
 - [PR #549](https://github.com/twilio/twilio-node/pull/549): refactor 'RestException' to properly extend 'Error'. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Api**
+### Api
 - Add optional 'secure' parameter to SIP Domain
 
-**Authy**
+### Authy
 - Added an endpoint to list the challenges of a factor
 - Added optional parameter `Push` when updating a service to send the service level push factor configuration
 
-**Bulkexports**
+### Bulkexports
 - exposing bulk exports (vault/slapchop) API as public beta API
 
-**Flex**
+### Flex
 - Adding `queue_stats_configuration` and `wfm_integrations` to Flex Configuration
 
-**Serverless**
+### Serverless
 - Add Function Version Content endpoint
 - Allow build_sid to be optional for deployment requests
 
-**Supersim**
+### Supersim
 - Remove `deactivated` status for Super SIM which is replaced by `inactive` **(breaking change)**
 
 ## [3.41.1] - 2020-03-18
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #547](https://github.com/twilio/twilio-node/pull/547): add status validator to request options so non-2XXs can be wrapped in a 'RestException'. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
 ## [3.41.0] - 2020-03-18
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #546](https://github.com/twilio/twilio-node/pull/546): Page JSON parsing and integration tests. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 - [PR #545](https://github.com/twilio/twilio-node/pull/545): add overloaded TS definitions for non-required params. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #544](https://github.com/twilio/twilio-node/pull/544): Add method overload to VoiceResponse.prototype.play. Thanks to [@DCtheTall](https://github.com/DCtheTall)!
 - [PR #543](https://github.com/twilio/twilio-node/pull/543): don't re-parse parsed JSON. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #542](https://github.com/twilio/twilio-node/pull/542): migrate from deprecated request module to axios. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Api**
+### Api
 - Add optional `emergency_calling_enabled` parameter to SIP Domain
 - Add optional property `call_reason` in the call create request
 
-**Authy**
+### Authy
 - Added `friendly_name` and `config` as optional params to Factor update
 - Added `config` param to Factor creation **(breaking change)**
 
-**Preview**
+### Preview
 - Renamed `SuccessRate` endpoint to `ImpressionsRate` for Branded Calls (fka. Verified by Twilio) **(breaking change)**
 
 ## [3.40.0] - 2020-03-04
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #541](https://github.com/twilio/twilio-node/pull/541): add url parameter documentation in twilio.webhook(). Thanks to [@fungiboletus](https://github.com/fungiboletus)!
 - [PR #532](https://github.com/twilio/twilio-node/pull/532): guide for enabling lazy loading. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Library - Fix**
+### Library - Fix
 - [PR #534](https://github.com/twilio/twilio-node/pull/534): proper indentation. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 
-**Library - Feature**
+### Library - Feature
 - [PR #526](https://github.com/twilio/twilio-node/pull/526): Faster requiring using optional lazy loading. Thanks to [@wolfenrain](https://github.com/wolfenrain)!
 
-**Authy**
+### Authy
 - Added the `configuration` property to services to return the service level configurations
 - Added optional parameter `Push` when creating a service to send the service level push factor configuration
 - Remove FactorStrength support for Factors and Challenges **(breaking change)**
 
-**Messaging**
+### Messaging
 - Correct the alpha sender capabilities property type **(breaking change)**
 
-**Preview**
+### Preview
 - Removed `/Devices` register Branded Calls endpoint, as per iOS sample app deprecation **(breaking change)**
 - Removed `Twilio-Sandbox-Mode` request header from the Branded Calls endpoints, as not officially supported **(breaking change)**
 - Removed `Verify` version from `preview` subdomain in favor to `verify` subdomain. **(breaking change)**
 
-**Serverless**
+### Serverless
 - Add UI-Editable field to Services
 
-**Supersim**
+### Supersim
 - Add `inactive` status for Super SIM which is an alias for `deactivated`
 
-**Taskrouter**
+### Taskrouter
 - Adding value range to `priority` in task endpoint
 
-**Verify**
+### Verify
 - Fix `SendCodeAttempts` type. It's an array of objects instead of a unique object. **(breaking change)**
 
 ## [3.39.5] - 2020-02-19
 
-### Changed
-
-**Api**
+### Api
 - Make call create parameters `async_amd`, `async_amd_status_callback`, and `async_amd_status_callback_method` public
 - Add `trunk_sid` as an optional field to Call resource fetch/read responses
 - Add property `queue_time` to successful response of create, fetch, and update requests for Call
 - Add optional parameter `byoc` to conference participant create.
 
-**Authy**
+### Authy
 - Added support for challenges associated to push factors
 
-**Flex**
+### Flex
 - Adding `ui_dependencies` to Flex Configuration
 
-**Messaging**
+### Messaging
 - Deprecate Session API **(breaking change)**
 
-**Numbers**
+### Numbers
 - Add Regulations API
 
-**Studio**
+### Studio
 - Add Execution and Step endpoints to v2 API
 - Add webhook_url to Flow response and add new /TestUsers endpoint to v2 API
 
-**Taskrouter**
+### Taskrouter
 - Adding `longest_relative_task_age_in_queue` and `longest_relative_task_sid_in_queue` to TaskQueue Real Time Statistics API.
 - Add `wait_duration_in_queue_until_accepted` aggregations to TaskQueues Cumulative Statistics endpoint
 - Add TaskQueueEnteredDate property to Tasks.
 
-**Video**
+### Video
 - [Composer] Clarification for the composition hooks creation documentation: one source is mandatory, either the `audio_sources` or the `video_layout`, but one of them has to be provided
 - [Composer] `audio_sources` type on the composer HTTP POST command, changed from `sid[]` to `string[]` **(breaking change)**
 - [Composer] Clarification for the composition creation documentation: one source is mandatory, either the `audio_sources` or the `video_layout`, but one of them has to be provided
 
 ## [3.39.4] - 2020-02-05
 
-### Changed
-
-**Api**
+### Api
 - Making content retention and address retention public
 - Update `status` enum for Messages to include 'partially_delivered'
 
-**Authy**
+### Authy
 - Added support for push factors
 
-**Autopilot**
+### Autopilot
 - Add one new property in Query i.e dialogue_sid
 
-**Verify**
+### Verify
 - Add `SendCodeAttempts` to create verification response.
 
-**Video**
+### Video
 - Clarification in composition creation documentation: one source is mandatory, either `audio_sources` or `video_layout`, but on of them has to be provided
 
-**Twiml**
+### Twiml
 - Add Polly Neural voices.
 
 ## [3.39.3] - 2020-01-22
 
-### Changed
-
-**Library - Docs**
+### Library - Docs
 - [PR #524](https://github.com/twilio/twilio-node/pull/524): baseline all the templated markdown docs. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Api**
+### Api
 - Add payments public APIs
 - Add optional parameter `byoc` to call create request.
 
-**Flex**
+### Flex
 - Updating a Flex Flow `creation_on_message` parameter documentation
 
-**Preview**
+### Preview
 -
 - Removed Verify v2 from preview in favor of its own namespace as GA **(breaking change)**
 
-**Studio**
+### Studio
 - Flow definition type update from string to object
 
-**Verify**
+### Verify
 - Add `AppHash` parameter when creating a Verification.
 - Add `DoNotShareWarningEnabled` parameter to the Service resource.
 
-**Twiml**
+### Twiml
 - Add `track` attribute to siprec noun.
 - Add attribute `byoc` to `<Number>`
 
 ## [3.39.2] - 2020-01-08
 
-### Changed
-
-**Library - Fix**
+### Library - Fix
 - [PR #519](https://github.com/twilio/twilio-node/pull/519): switch to a URL parsing lib that does not add percent-encoding. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Numbers**
+### Numbers
 - Add Regulatory Compliance CRUD APIs
 
-**Studio**
+### Studio
 - Add parameter validation for Studio v2 Flows API
 
-**Twiml**
+### Twiml
 - Add support for `speech_model` to `Gather` verb
 
 ## [3.39.1] - 2019-12-18
 
-### Changed
-
-**Preview**
+### Preview
 - Add `/Insights/SuccessRate` endpoint for Businesses Branded Calls (Verified by Twilio)
 
-**Studio**
+### Studio
 - StudioV2 API in beta
 
-**Verify**
+### Verify
 - Add `MailerSid` property to Verify Service resource.
 
-**Wireless**
+### Wireless
 - Added `data_limit_strategy` to Rate Plan resource.
 
 ## [3.39.0] - 2019-12-12
 
-### Changed
-
-**Api**
+### Api
 - Make `twiml` conditional for create. One of `url`, `twiml`, or `application_sid` is now required.
 - Add `bundle_sid` parameter to /IncomingPhoneNumbers API
 - Removed discard / obfuscate parameters from ContentRetention, AddressRetention **(breaking change)**
 
-**Chat**
+### Chat
 - Added `last_consumed_message_index` and `last_consumption_timestamp` parameters in update method for UserChannel resource **(breaking change)**
 
-**Conversations**
+### Conversations
 - Add Participant SID to Message properties
 
-**Messaging**
+### Messaging
 - Fix incorrectly typed capabilities property for ShortCodes. **(breaking change)**
 
 ## [3.38.0] - 2019-12-04
 
-### Changed
-
-**Library**
+### Library
 - [PR #515](https://github.com/twilio/twilio-node/pull/515): fix: replace moment with dayjs. Thanks to [@cktang88](https://github.com/cktang88)!
 - [PR #512](https://github.com/twilio/twilio-node/pull/512): docs: add supported language versions to README. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #501](https://github.com/twilio/twilio-node/pull/501): fix: escape special characters in TwiML attribute values. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
@@ -5277,77 +4919,73 @@
 - [PR #502](https://github.com/twilio/twilio-node/pull/502): fix: add opts check for remove calls. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 - [PR #499](https://github.com/twilio/twilio-node/pull/499): BREAKING feat: add support for custom HTTP headers in API requests. Thanks to [@eshanholtz](https://github.com/eshanholtz)! **(breaking change)**
 
-**Api**
+### Api
 - Add optional `twiml` parameter for call create
 
-**Chat**
+### Chat
 - Added `delete` method in UserChannel resource
 
-**Conversations**
+### Conversations
 - Allow Messaging Service update
 
-**Taskrouter**
+### Taskrouter
 - Support ReEvaluateTasks parameter on Workflow update
 
-**Twiml**
+### Twiml
 - Remove unsupported `mixed_track` value from `<Stream>` **(breaking change)**
 - Add missing fax `<Receive>` optional attributes
 
 ## [3.37.1] - 2019-11-13
 
-### Changed
-
-**Library**
+### Library
 - [PR #498](https://github.com/twilio/twilio-node/pull/498): fix: Stringify TwiML array attributes as space delimited. Thanks to [@mpeltonen](https://github.com/mpeltonen)!
 
-**Api**
+### Api
 - Make `persistent_action` parameter public
 - Add `twiml` optional private parameter for call create
 
-**Autopilot**
+### Autopilot
 - Add Export resource to Autopilot Assistant.
 
-**Flex**
+### Flex
 - Added Integration.RetryCount attribute to Flex Flow
 - Updating a Flex Flow `channel_type` options documentation
 
-**Insights**
+### Insights
 - Added edges to events and metrics
 - Added new endpoint definitions for Events and Metrics
 
-**Messaging**
+### Messaging
 - **create** support for sender registration
 - **fetch** support for fetching a sender
 - **update** support for sender verification
 
-**Supersim**
+### Supersim
 - Add `Direction` filter parameter to list commands endpoint
 - Allow filtering commands list by Sim Unique Name
 - Add `Iccid` filter parameter to list sims endpoint
 
-**Twiml**
+### Twiml
 - Add support for `<Refer>` verb
 
 ## [3.37.0] - 2019-10-30
 
-### Changed
-
-**Library**
+### Library
 - [PR #493](https://github.com/twilio/twilio-node/pull/493): Update resources after sorting. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #491](https://github.com/twilio/twilio-node/pull/491): added request validation for urls with and without ports. Thanks to [@eshanholtz](https://github.com/eshanholtz)!
 - [PR #490](https://github.com/twilio/twilio-node/pull/490): Fix escape url. Thanks to [@pedroprado010](https://github.com/pedroprado010)!
 - [PR #484](https://github.com/twilio/twilio-node/pull/484): Fixes missing identity value in token when it's not a string. Thanks to [@codedawi](https://github.com/codedawi)!
 
-**Api**
+### Api
 - Add new usage categories to the public api `sms-messages-carrierfees` and `mms-messages-carrierfees`
 
-**Conversations**
+### Conversations
 - Add ProjectedAddress to Conversations Participant resource
 
-**Preview**
+### Preview
 - Implemented different `Sid` for Current Calls (Verified by Twilio), instead of relying in `Call.Sid` from Voice API team **(breaking change)**
 
-**Supersim**
+### Supersim
 - Add List endpoint to Commands resource for Super Sim Pilot
 - Add UsageRecords resource for the Super Sim Pilot
 - Add List endpoint to UsageRecords resource for the Super Sim Pilot
@@ -5357,354 +4995,316 @@
 - Allow filtering the Sims resource List endpoint by Fleet
 - Add List endpoint to Fleets resource for Super Sim Pilot
 
-**Wireless**
+### Wireless
 - Added `account_sid` to Sim update parameters.
 
-**Twiml**
+### Twiml
 - Add new locales and voices for `Say` from Polly
 
 ## [3.36.0] - 2019-10-16
 
-### Changed
-
-**Library**
+### Library
 - [PR #488](https://github.com/twilio/twilio-node/pull/488): Update a few property types in the lookups and trunking responses. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #489](https://github.com/twilio/twilio-node/pull/489): Update instance property ordering. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #487](https://github.com/twilio/twilio-node/pull/487): Allow for auto-deploy on tagged releases. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 - [PR #486](https://github.com/twilio/twilio-node/pull/486): breaking: Correct video composition date types. Thanks to [@childish-sambino](https://github.com/childish-sambino)! **(breaking change)**
 - [PR #485](https://github.com/twilio/twilio-node/pull/485): Adding optional ca for specifying CA bundle. Thanks to [@ncausey](https://github.com/ncausey)!
 
-**Api**
+### Api
 - Add new property `attempt` to sms_messages
 - Fixed a typo in the documentation for Feedback outcome enum **(breaking change)**
 - Update the call price to be optional for deserializing **(breaking change)**
 
-**Flex**
+### Flex
 - Added `JanitorEnabled` attribute to Flex Flow
 - Change `features_enabled` Flex Configuration key to private **(breaking change)**
 
-**Supersim**
+### Supersim
 - Add Fetch endpoint to Fleets resource for Super Sim Pilot
 - Allow assigning a Sim to a Fleet for Super Sim Pilot
 - Add Create endpoint to Fleets resource for Super Sim Pilot
 
-**Twiml**
+### Twiml
 - Update `<Conference>` rename "whisper" attribute to "coach" **(breaking change)**
 
 ## [3.35.1] - 2019-10-02
 
-### Changed
-
-**Library**
+### Library
 - [PR #483](https://github.com/twilio/twilio-node/pull/483): Added the ability for users to specify a CA bundle for HTTPS requests. Thanks to [@whitebarry](https://github.com/whitebarry)!
 - [PR #482](https://github.com/twilio/twilio-node/pull/482): Typing fix for PolicyOptions. Thanks to [@kamolins3](https://github.com/kamolins3)!
 
-**Conversations**
+### Conversations
 - Add media to Conversations Message resource
 
-**Supersim**
+### Supersim
 - Add List endpoint to Sims resource for Super Sim Pilot
 
 ## [3.35.0] - 2019-09-18
 
-### Changed
-
-**Library**
+### Library
 - [PR #479](https://github.com/twilio/twilio-node/pull/479): Correct the TS return type for various instance and context actions. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #474](https://github.com/twilio/twilio-node/pull/474): Add missing options interfaces to typescript exports. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #475](https://github.com/twilio/twilio-node/pull/475): Correct the 'object' type hint for a bunch of resource instance properties. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #476](https://github.com/twilio/twilio-node/pull/476): breaking: Use specific TS list types and allow non-array TS params. Thanks to [@childish-sambino](https://github.com/childish-sambino)! **(breaking change)**
 
-**Numbers**
+### Numbers
 - Add v2 of the Identites API
 
-**Preview**
+### Preview
 - Changed authentication method for SDK Trusted Comms endpoints: `/CPS`, `/CurrentCall`, and `/Devices`. Please use `Authorization: Bearer <xCNAM JWT>` **(breaking change)**
 
-**Voice**
+### Voice
 - Add Recordings endpoints
 
 ## [3.34.0] - 2019-09-04
 
-### Changed
-
-**Library**
+### Library
 - [PR #473](https://github.com/twilio/twilio-node/pull/473): Delete lodash dependency in examples. Thanks to [@duvan258](https://github.com/duvan258)!
 - [PR #472](https://github.com/twilio/twilio-node/pull/472): Bump eslint-utils from 1.3.1 to 1.4.2. Thanks to [@dependabot](https://github.com/dependabot)!
 
-**Api**
+### Api
 -  Pass Twiml in call update request
 
-**Conversations**
+### Conversations
 - Add attributes to Conversations resources
 
-**Flex**
+### Flex
 - Adding `features_enabled` and `serverless_service_sids` to Flex Configuration
 
-**Messaging**
+### Messaging
 - Message API required params updated **(breaking change)**
 
-**Preview**
+### Preview
 - Added support for the optional `CallSid` to `/BrandedCalls` endpoint
 
 ## [3.33.4] - 2019-08-21
 
-### Changed
-
-**Library**
+### Library
 - [PR #471](https://github.com/twilio/twilio-node/pull/471): Yoyodyne updates per PR 379. Thanks to [@thinkingserious](https://github.com/thinkingserious)!
 - [PR #469](https://github.com/twilio/twilio-node/pull/469): Update the IP messaging domain name to be 'chat'. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #468](https://github.com/twilio/twilio-node/pull/468): Update Node promise-based tests to use the jasmine 'done' callback. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 
-**Conversations**
+### Conversations
 - Add Chat Conversation SID to conversation default output properties
 
-**Flex**
+### Flex
 - Adding `outbound_call_flows` object to Flex Configuration
 - Adding read and fetch to channels API
 
-**Supersim**
+### Supersim
 - Add Sims and Commands resources for the Super Sim Pilot
 
-**Sync**
+### Sync
 - Added configuration option for enabling webhooks from REST.
 
-**Wireless**
+### Wireless
 - Added `usage_notification_method` and `usage_notification_url` properties to `rate_plan`.
 
-**Twiml**
+### Twiml
 - Add support for `ach-debit` transactions in `Pay` verb
 
 ## [3.33.3] - 2019-08-05
 
-### Changed
-
-**Preview**
+### Preview
 - Added support for the header `Twilio-Sandbox-Mode` to mock all Voice dependencies
 
-**Twiml**
+### Twiml
 - Add support for `<Siprec>` noun
 - Add support for `<Stream>` noun
 - Create verbs `<Start>` and `<Stop>`
 
 ## [3.33.2] - 2019-07-24
 
-### Changed
-
-**Library**
+### Library
 - [PR #464](https://github.com/twilio/twilio-node/pull/464): Bump lodash from 4.17.11 to 4.17.13. Thanks to [@dependabot[bot]](https://github.com/dependabot[bot])!
 
-**Insights**
+### Insights
 - Added `properties` to summary.
 
-**Preview**
+### Preview
 - Added endpoint to brand a call without initiating it, so it can be initiated manually by the Customer
 
-**Twiml**
+### Twiml
 - Update `<Conference>` recording events **(breaking change)**
 
 ## [3.33.1] - 2019-07-10
 
-### Changed
-
-**Library**
+### Library
 - [PR #463](https://github.com/twilio/twilio-node/pull/463): Add missing type for 'validateRequestWithBody'. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #460](https://github.com/twilio/twilio-node/pull/460): Request middleware fails on validate set to false. Thanks to [@khalilchoudhry](https://github.com/khalilchoudhry)!
 
-**Api**
+### Api
 - Make `friendly_name` optional for applications create
 - Add new property `as_of` date to Usage Record API calls
 
-**Wireless**
+### Wireless
 - Added Usage Records resource.
 
 ## [3.33.0] - 2019-06-26
 
-### Changed
-
-**Library**
+### Library
 - [PR #457](https://github.com/twilio/twilio-node/pull/457): Add link to code examples in README. Thanks to [@annthurium](https://github.com/annthurium)!
 
-**Autopilot**
+### Autopilot
 - Adds two new properties in Assistant i.e needs_model_build and development_stage
 
-**Preview**
+### Preview
 - Changed phone numbers from _URL|Path_ to `X-XCNAM-Sensitive` headers **(breaking change)**
 
-**Verify**
+### Verify
 - Add `MessagingConfiguration` resource to verify service
 
 ## [3.32.0] - 2019-06-12
 
-### Changed
-
-**Library**
+### Library
 - [PR #455](https://github.com/twilio/twilio-node/pull/455): WebhookOptions interface's properties made optional. Thanks to [@khalilchoudhry](https://github.com/khalilchoudhry)!
 
-**Autopilot**
+### Autopilot
 - Add Webhooks resource to Autopilot Assistant.
 
-**Flex**
+### Flex
 - Added missing 'custom' type to Flex Flow
 - Adding `integrations` to Flex Configuration
 
-**Insights**
+### Insights
 - Added attributes to summary.
 
-**Messaging**
+### Messaging
 - Message API Create updated with conditional params **(breaking change)**
 
-**Proxy**
+### Proxy
 - Document that Proxy will return a maximum of 100 records for read/list endpoints **(breaking change)**
 - Remove non-updatable property parameters for Session update (mode, participants) **(breaking change)**
 
-**Sync**
+### Sync
 - Added reachability debouncing configuration options.
 
-**Verify**
+### Verify
 - Add `RateLimits` and `Buckets` resources to Verify Services
 - Add `RateLimits` optional parameter on `Verification` creation.
 
-**Twiml**
+### Twiml
 - Fix `<Room>` participantIdentity casing
 
 ## [3.31.1] - 2019-05-29
 
-### Changed
-
-**Library**
+### Library
 - [PR #449](https://github.com/twilio/twilio-node/pull/449): Replace string templating with interpolation. Thanks to [@childish-sambino](https://github.com/childish-sambino)!
 - [PR #446](https://github.com/twilio/twilio-node/pull/446): Assign default value to twilioHeader during validation. Thanks to [@mniehe](https://github.com/mniehe)!
 
-**Verify**
+### Verify
 - Add `approved` to status enum
 
 ## [3.31.0] - 2019-05-15
 
-### Changed
-
-**Library**
+### Library
 - [PR #447](https://github.com/twilio/twilio-node/pull/447): Check X-Twilio-Signature in webhook middleware. Thanks to [@neerajwadhwa](https://github.com/neerajwadhwa)!
 - [PR #444](https://github.com/twilio/twilio-node/pull/444): Allow using newer moment versions. Thanks to [@szedlakmate](https://github.com/szedlakmate)!
 
-**Api**
+### Api
 - Make `method` optional for queue members update
 
-**Chat**
+### Chat
 - Removed `webhook.*.format` update parameters in Service resource from public library visibility in v1 **(breaking change)**
 
-**Insights**
+### Insights
 - Added client metrics as sdk_edge to summary.
 - Added optional query param processing_state.
 
-**Numbers**
+### Numbers
 - Add addtional metadata fields on a Document
 - Add status callback fields and parameters
 
-**Taskrouter**
+### Taskrouter
 - Added `channel_optimized_routing` attribute to task-channel endpoint
 
-**Video**
+### Video
 - [Rooms] Add Video Subscription API
 
-**Wireless**
+### Wireless
 - Added `imei` to Data Session resource.
 - Remove `imeisv` from Data Session resource. **(breaking change)**
 
 ## [3.30.3] - 2019-05-01
 
-### Changed
-
-**Serverless**
+### Serverless
 - Documentation
 
-**Wireless**
+### Wireless
 - Added `imeisv` to Data Session resource.
 
 ## [3.30.2] - 2019-04-24
 
-### Changed
-
-**Library**
+### Library
 - PR #440: Upgrade 'js-yaml' to resolve DOS vulnerability. Thanks to @childish-sambino!
 
-**Api**
+### Api
 - Add `verified` property to Addresses
 
-**Numbers**
+### Numbers
 - Add API for Identites and documents
 
-**Proxy**
+### Proxy
 - Add in use count on number instance
 
 ## [3.30.1] - 2019-04-12
 
-### Changed
-
-**Library**
+### Library
 - PR #439: Force 'marked' dependency upgrade to resolve DoS vulnerability. Thanks to @childish-sambino!
 - PR #436: Add latest LTS Node.js release to Travis CI config. Thanks to @childish-sambino!
 
-**Flex**
+### Flex
 - Adding PluginService to Flex Configuration
 
-**Numbers**
+### Numbers
 - Add API for Proof of Addresses
 
-**Proxy**
+### Proxy
 - Clarify documentation for Service and Session fetch
 
-**Serverless**
+### Serverless
 - Serverless scaffolding
 
 ## [3.30.0] - 2019-03-28
 
-### Changed
-
-**Library**
+### Library
 - PR #433: Revert "Move @types/express to dev dependencies". Thanks to @childish-sambino!
 - PR #434: Upgrade 'js-yaml' to resolve DOS vulnerability. Thanks to @childish-sambino!
 
-**Api**
+### Api
 - Remove optional `if_machine` call create parameter from helper libraries **(breaking change)**
 - Changed `call_sid` path parameter type on QueueMember fetch and update requests **(breaking change)**
 
-**Voice**
+### Voice
 - changed file names to dialing_permissions prefix **(breaking change)**
 
-**Wireless**
+### Wireless
 - Added `ResetStatus` property to Sim resource to allow resetting connectivity via the API.
 
 ## [3.29.2] - 2019-03-15
 
-### Changed
-
-**Library**
+### Library
 - PR #428: Add a link to create a support ticket to the README. Thanks to @childish-sambino!
 - PR #426: Add a Help Center link and remove outdated documentation contribution guide. Thanks to @childish-sambino!
 - PR #406: Move @types/express to dev dependencies. Thanks to @kroleg!
 - PR #425: Upgrade the ‘request' lib and transitively the ‘extend’ lib to address CVE-2018-16492. Thanks to @childish-sambino!
 - PR #424: Better error message when username doesn't start with AC. Thanks to @aarmora!
 
-**Api**
+### Api
 - Add `machine_detection_speech_threshold`, `machine_detection_speech_end_threshold`, `machine_detection_silence_timeout` optional params to Call create request
 
-**Flex**
+### Flex
 - Adding Flex Channel Orchestration
 - Adding Flex Flow
 
 ## [3.29.1] - 2019-03-06
 
-### Changed
-
-**Twiml**
+### Twiml
 - Add `de1` to `<Conference>` regions
 
 ## [3.29.0] - 2019-03-01
 
-### Changed
-
-**Library**
+### Library
 - PR #391: DeprecationWarning: Buffer(). Thanks to @ShelbyZ!
 - PR #423: refactor to expose utility functions to get expected signature/body hash. Thanks to @Charliekenney23!
 - PR #419: Make the message body optional for TwiML nouns where it is not required. Thanks to @childish-sambino!
@@ -5713,557 +5313,489 @@
 - PR #417: Remove the auto-generated docs from source control. Thanks to @childish-sambino!
 - PR #412: Add ‘toJSON' and ‘inspect' methods to context, instance, list, and page classes. Thanks to @childish-sambino!
 
-**Api**
+### Api
 - Make conference participant preview parameters public
 
-**Authy**
+### Authy
 - Added support for FactorType and FactorStrength for Factors and Challenges
 
-**Iam**
+### Iam
 - First public release
 
-**Verify**
+### Verify
 - Add endpoint to update/cancel a Verification **(breaking change)**
 
-**Video**
+### Video
 - [Composer] Make RoomSid mandatory **(breaking change)**
 - [Composer] Add `enqueued` state to Composition
 
-**Twiml**
+### Twiml
 - Update message body to not be required for TwiML `Dial` noun.
 
 ## [3.28.1] - 2019-02-19
 
-### Changed
-
-**Library**
+### Library
 - PR #416: Bump packages for security. Thanks to @cjcodes!
 
-**Api**
+### Api
 - Add `force_opt_in` optional param to Messages create request
 - Add agent conference category to usage records
 
-**Flex**
+### Flex
 - First public release
 
-**Taskrouter**
+### Taskrouter
 - Adding `reject_pending_reservations` to worker update endpoint
 - Added `event_date_ms` and `worker_time_in_previous_activity_ms` to Events API response
 - Add ability to filter events by TaskChannel
 
-**Verify**
+### Verify
 - Add `EnablePsd2` optional parameter for PSD2 on Service resource creation or update.
 - Add `Amount`, `Payee` optional parameters for PSD2.
 
 ## [3.28.0] - 2019-02-04
 
-### Changed
-
-**Library**
+### Library
 - PR #410: Switch body validator to use hex instead of base64. Thanks to @cjcodes!
 
-**Video**
+### Video
 - [Recordings] Add media type filter to list operation
 - [Composer] Filter Composition Hook resources by FriendlyName
 
-**Twiml**
+### Twiml
 - Update `language` enum for `Gather` to fix language code for Filipino (Philippines) and include additional supported languages **(breaking change)**
 
 ## [3.27.1] - 2019-01-11
 
-### Changed
-
-**Verify**
+### Verify
 - Add `lookup` information in the response when creating a new verification (depends on the LookupEnabled flag being enabled at the service level)
 - Add `VerificationSid` optional parameter on Verification check.
 
 ## [3.27.0] - 2019-01-11
 
-### Changed
-
-**Chat**
+### Chat
 - Mark Member attributes as PII
 
-**Proxy**
+### Proxy
 - Remove unsupported query parameters **(breaking change)**
 - Remove invalid session statuses in doc
 
 ## [3.26.1] - 2019-01-02
 
-### Changed
-
-**Insights**
+### Insights
 - Initial revision.
 
 ## [3.26.0] - 2018-12-19
 
-### Changed
-
-**Library**
+### Library
 - PR #405: Fix security audits. Thanks to @cjcodes!
 - PR #393: Updates scmp to version 2.0.0. Thanks to @philnash!
 
-**Authy**
+### Authy
 - Reverted the change to `FactorType` and `FormType`, avoiding conflicts with Helper Libraries reserved words (`type`) **(breaking change)**
 
-**Proxy**
+### Proxy
 - Remove incorrect parameter for Session List
 
-**Studio**
+### Studio
 - Support date created filtering on list of executions
 
-**Taskrouter**
+### Taskrouter
 - Adding ability to Create, Modify and Delete Task Channels.
 
-**Verify**
+### Verify
 - Add `SkipSmsToLandlines`, `TtsName`, `DtmfInputRequired` optional parameters on Service resource creation or update.
 
-**Wireless**
+### Wireless
 - Added delete action on Command resource.
 - Added delete action on Sim resource.
 
-**Twiml**
+### Twiml
 - Change `currency` from enum to string for `Pay` **(breaking change)**
 
 ## [3.25.0] - 2018-11-30
 
-### Changed
-
-**Api**
+### Api
 - Add `interactive_data` optional param to Messages create request
 
-**Authy**
+### Authy
 - Required authentication for `/v1/Forms/{type}` endpoint **(breaking change)**
 - Removed `Challenge.reason` to `Challenge.responded_reason`
 - Removed `verification_sid` from Challenge responses
 - Removed `config` param from the Factor creation
 - Replaced all occurrences of `FactorType` and `FormType` in favor of a unified `Type` **(breaking change)**
 
-**Chat**
+### Chat
 - Add Member attributes
 
-**Preview**
+### Preview
 - Removed `Authy` version from `preview` subdomain in favor to `authy` subdomain. **(breaking change)**
 
-**Verify**
+### Verify
 - Add `CustomCode` optional parameter on Verication creation.
 
 ## [3.24.0] - 2018-11-16
 
-### Changed
-
-**Messaging**
+### Messaging
 - Session API
 
-**Twiml**
+### Twiml
 - Change `master-card` to `mastercard` as `cardType` for `Pay` and `Prompt`, remove attribute `credential_sid` from `Pay` **(breaking change)**
 
 ## [3.23.2] - 2018-10-28
 
-### Changed
-
-**Api**
+### Api
 - Add new Balance resource:
     - url: '/v1/Accounts/{account sid}/Balance'
     - supported methods: GET
     - returns the balance of the account
 
-**Proxy**
+### Proxy
 - Add chat_instance_sid to Service
 
-**Verify**
+### Verify
 - Add `Locale` optional parameter on Verification creation.
 
 ## [3.23.1] - 2018-10-15
 
-### Changed
-
-**Api**
+### Api
 - Add <Pay> Verb Transactions category to usage records
 
-**Twiml**
+### Twiml
 - Add support for `Pay` verb
 
 ## [3.23.0] - 2018-10-15
 
-### Changed
-
-**Library**
+### Library
 - PR #389: Export TwilioClient in typescript definitions. Thanks to @ewisuri!
 
-**Api**
+### Api
 - Add `coaching` and `call_sid_to_coach` to participant properties, create and update requests.
 
-**Authy**
+### Authy
 - Set public library visibility, and added PII stanza
 - Dropped support for `FactorType` param given new Factor prefixes **(breaking change)**
 - Supported `DELETE` actions for Authy resources
 - Move Authy Services resources to `authy` subdomain
 
-**Autopilot**
+### Autopilot
 - Introduce `autopilot` subdomain with all resources from `preview.understand`
 
-**Preview**
+### Preview
 - Renamed Understand intent to task **(breaking change)**
 - Deprecated Authy endpoints from `preview` to `authy` subdomain
 
-**Taskrouter**
+### Taskrouter
 - Allow TaskQueue ReservationActivitySid and AssignmentActivitySid to not be configured for MultiTask Workspaces
 
-**Verify**
+### Verify
 - Add `LookupEnabled` optional parameter on Service resource creation or update.
 - Add `SendDigits` optional parameter on Verification creation.
 - Add delete action on Service resourse.
 
-**Twiml**
+### Twiml
 - Add custom parameters to TwiML `Client` noun and renamed the optional `name` field to `identity`. This is a breaking change in Ruby, and applications will need to transition from `dial.client ''` and `dial.client 'alice'` formats to `dial.client` and `dial.client(identity: alice)` formats. **(breaking change)**
 
 ## [3.22.0] - 2018-10-04
 
-### Changed
-
-**Preview**
+### Preview
 - Renamed response headers for Challenge and Factors Signatures
 
-**Video**
+### Video
 - [Composer] Add Composition Hook resources
 
-**Twiml**
+### Twiml
 - Add `debug` to `Gather`
 - Add `participantIdentity` to `Room`
 
 ## [3.21.0] - 2018-09-28
 
-### Changed
-
-**Library**
+### Library
 - PR #385: Include TTL option in ClientCapability. Thanks to @daviddelucca!
 
-**Api**
+### Api
 - Set `call_sid_to_coach` parameter in participant to be `preview`
 
-**Preview**
+### Preview
 - Supported `totp` in Authy preview endpoints
 - Allowed `latest` in Authy Challenges endpoints
 
-**Voice**
+### Voice
 - changed path param name from parent_iso_code to iso_code for highrisk_special_prefixes api **(breaking change)**
 - added geo permissions public api
 
 ## [3.20.0] - 2018-09-21
 
-### Changed
-
-**Library**
+### Library
 - PR #386: Close connections unless the header says otherwise. Thanks to @cjcodes!
 - PR #377: Fix TypeScript related issues. Thanks to @dkundel!
 
-**Api**
+### Api
 - Add `call_sid_to_coach` parameter to participant create request
 - Add `voice_receive_mode` param to IncomingPhoneNumbers create
 
-**Preview**
+### Preview
 - Add `Form` resource to Authy preview given a `form_type`
 - Add Authy initial api-definitions in the 4 main resources: Services, Entities, Factors, Challenges
 
-**Pricing**
+### Pricing
 - add voice_numbers resource (v2)
 
-**Verify**
+### Verify
 - Move from preview to beta **(breaking change)**
 
-**Video**
+### Video
 - [Recordings] Expose `offset` property in resource
 
 ## [3.19.2] - 2018-08-23
 
-### Changed
-
-**Library**
+### Library
 - PR #372: Tests for typescript. Thanks to @ekarson!
 
-**Api**
+### Api
 - Add Proxy Active Sessions category to usage records
 
-**Chat**
+### Chat
 - Add User Channel instance resource
 
-**Preview**
+### Preview
 - Add `Actions` endpoints and remove `ResponseUrl` from assistants on the Understand api
 
-**Pricing**
+### Pricing
 - add voice_country resource (v2)
 
 ## [3.19.1] - 2018-08-09
 
-### Changed
-
-**Preview**
+### Preview
 - Add new Intent Statistics endpoint
 - Remove `ttl` from Assistants
 
-**Studio**
+### Studio
 - Studio is now GA
 
 ## [3.19.0] - 2018-08-03
 
-### Changed
-
-**Library**
+### Library
 - PR #371: Add test for attributes with dashes. Thanks to @ekarson!
 - PR #366: Tag and push Docker latest image when deploying with TravisCI. Thanks to @jonatasbaldin!
 
-**Api**
+### Api
 - Add support for sip domains to map credential lists for registrations
 
-**Chat**
+### Chat
 - Make message From field updatable
 - Add REST API webhooks
 
-**Notify**
+### Notify
 - Removing deprecated `segments`, `users`, `segment_memberships`, `user_bindings` classes from helper libraries. **(breaking change)**
 
-**Preview**
+### Preview
 - Remove `ttl` from Assistants
 
-**Proxy**
+### Proxy
 - Enable setting a proxy number as reserved
 
-**Video**
+### Video
 - Add `group-small` room type
 
-**Twiml**
+### Twiml
 - Add `Connect` and `Room` for Programmable Video Rooms
 - Add support for SSML lang tag on Say verb
 
 ## [3.18.0] - 2018-07-16
 
-### Changed
-
-**Library**
+### Library
 - PR #365: Add a request body validator. Thanks to @cjcodes!
 
-**Twiml**
+### Twiml
 - Add support for SSML on Say verb, the message body is changed to be optional **(breaking change)**
 
 ## [3.17.6] - 2018-07-11
 
-### Changed
-
-**Library**
+### Library
 - PR #362: Remove old Precise env and sudo flag on TravisCI. Thanks to @jonatasbaldin!
 
-**Api**
+### Api
 - Add `cidr_prefix_length` param to SIP IpAddresses API
 
-**Studio**
+### Studio
 - Add new /Execution endpoints to begin Engagement -> Execution migration
 
-**Video**
+### Video
 - [Rooms] Allow deletion of individual recordings from a room
 
 ## [3.17.5] - 2018-07-05
 
-### Changed
-
-**Library**
+### Library
 - PR #358: Add Dockerfile and related changes to build the Docker image. Thanks to @jonatasbaldin!
 - PR #361: Regenerate with structured params/properties. Thanks to @ekarson!
 
-**Api**
+### Api
 - Release `Call Recording Controls` feature support in helper libraries
 - Add Voice Insights sub-category keys to usage records
 
 ## [3.17.4] - 2018-06-21
 
-### Changed
-
-**Library**
+### Library
 - PR #359: Add test for mixed content. Thanks to @ekarson!
 - PR #357: Allow creating generic twiml nodes. Thanks to @cjcodes!
 
-**Api**
+### Api
 - Add Fraud Lookups category to usage records
 
-**Video**
+### Video
 - Allow user to set `ContentDisposition` when obtaining media URLs for Room Recordings and Compositions
 - Add Composition Settings resource
 
 ## [3.17.3] - 2018-06-15
 
-### Changed
-
-**Library**
+### Library
 - PR #354: Add validateSslCertificate to node client. Thanks to @mbichoffe!
 - PR #355: Add addText method to TwiML classes. Thanks to @ekarson!
 - PR #356: Update nsp to latest. Thanks to @ekarson!
 
-**Twiml**
+### Twiml
 - Add methods to helper libraries to inject arbitrary text under a TwiML node
 
 ## [3.17.2] - 2018-06-05
 
-### Changed
-
-**Library**
+### Library
 - PR #353: Update package-lock.json. Thanks to @cjcodes!
 
-**Chat**
+### Chat
 - Add Binding and UserBinding documentation
 
-**Lookups**
+### Lookups
 - Add back support for `fraud` lookup type
 
 ## [3.17.1] - 2018-05-25
 
-### Changed
-
-**Library**
+### Library
 - PR #349: Update Contributing section in README.md. Thanks to @dkundel!
 - PR #347: Update dependencies to fix vulnerabilities (#343). Thanks to @dkundel!
 - PR #351: Update request dependency. Thanks to @cjcodes!
 
-**Api**
+### Api
 - Add more programmable video categories to usage records
 - Add 'include_subaccounts' parameter to all variation of usage_record fetch
 
-**Studio**
+### Studio
 - Add endpoint to delete engagements
 
-**Trunking**
+### Trunking
 - Added cnam_lookup_enabled parameter to Trunk resource.
 - Added case-insensitivity for recording parameter to Trunk resource.
 
 ## [3.17.0] - 2018-05-11
 
-### Changed
-
-**Library**
+### Library
 - PR #340: Update request version RE sec. advisory #606. Thanks to @cjcodes!
 
-**Chat**
+### Chat
 - Add Channel Webhooks resource
 
-**Monitor**
+### Monitor
 - Update event filtering to support date/time **(breaking change)**
 
-**Wireless**
+### Wireless
 - Updated `maturity` to `ga` for all wireless apis
 
 ## [3.16.0] - 2018-04-28
 
-### Changed
-
-**Library**
+### Library
 - PR #337: Upgrade lodash. Thanks to @YasharF!
 
-**Video**
+### Video
 - Redesign API by adding custom `VideoLayout` object. **(breaking change)**
 
 ## [3.15.1] - 2018-04-20
 
-### Changed
-
-**Twiml**
+### Twiml
 - Gather input Enum: remove unnecessary "dtmf speech" value as you can now specify multiple enum values for this parameter and both "dtmf" and "speech" are already available.
 
 ## [3.15.0] - 2018-04-13
 
-### Changed
-
-**Library**
+### Library
 - PR #334: Add incoming.allow to AccessToken VoiceGrant. Thanks to @ryan-rowland!
 - PR #335: use _.isDate to check if object is a Date object. Thanks to @joliveros!
 
-**Preview**
+### Preview
 - Support for Understand V2 APIs - renames various resources and adds new fields
 
-**Studio**
+### Studio
 - Change parameters type from string to object in engagement resource
 
-**Video**
+### Video
 - [Recordings] Change `size` type to `long`. **(breaking change)**
 
 ## [3.14.0] - 2018-03-22
 
-### Changed
-
-**Lookups**
+### Lookups
 - Disable support for `fraud` lookups *(breaking change)*
 
-**Preview**
+### Preview
 - Add `BuildDuration` and `ErrorCode` to Understand ModelBuild
 
-**Studio**
+### Studio
 - Add new /Context endpoint for step and engagement resources.
 
 ## [3.13.1] - 2018-03-12
 
-### Changed
-
-**Api**
+### Api
 - Add `caller_id` param to Outbound Calls API
 - Release `trim` recording Outbound Calls API functionality in helper libraries
 
-**Video**
+### Video
 - [composer] Add `room_sid` to Composition resource.
 
-**Twiml**
+### Twiml
 - Adds support for passing in multiple input type enums when setting `input` on `Gather`
 
 ## [3.13.0] - 2018-03-02
 
-### Changed
-
-**Library**
+### Library
 - Add `toJSON` methods on all instance objects to allow serialization to json and remove circular references.
 
-**Studio**
+### Studio
 - Add new /Context endpoint for step and engagement resources. Removes the context property from existing step and engagement resources. *(breaking change)*
 
 ## [3.12.0] - 2018-02-26
 
-### Changed
-
-**Important Notice**
+### Important Notice
 - Node v0.12 is no longer supported.
 
-**Api**
+### Api
 - Add `trim` param to Outbound Calls API
 
-**Lookups**
+### Lookups
 - Add support for `fraud` lookup type
 
-**Numbers**
+### Numbers
 - Initial Release
 
-**Video**
+### Video
 - [composer] Add `SEQUENCE` value to available layouts, and `trim` and `reuse` params.
 
 ## [3.11.3] - 2018-02-09
 
-### Changed
-
-**Api**
+### Api
 - Add `AnnounceUrl` and `AnnounceMethod` params for conference announce
 
-**Chat**
+### Chat
 - Add support to looking up user channels by identity in v1
 
 ## [3.11.2] - 2018-01-30
 
-### Changed
-
-**Api**
+### Api
 - Add `studio-engagements` usage key
 
-**Preview**
+### Preview
 - Remove Studio Engagement Deletion
 
-**Studio**
+### Studio
 - Initial Release
 
-**Video**
+### Video
 - [omit] Beta: Allow updates to `SubscribedTracks`.
 - Add `SubscribedTracks`.
 - Add track name to Video Recording resource
@@ -6271,161 +5803,139 @@
 
 ## [3.11.1] - 2018-01-22
 
-### Changed
-
-**Library**
+### Library
 - PR #315: Add 'forever' as an option to RequestClient request method. Thanks @vzhidal!
 - PR #311: Fix X-Twilio-Signature validation when URL has '?'. Thanks @alexcchan!
 - PR #305: Update momentjs to address NSP 532 ReDoS advisory. Thanks @jhdielman!
 
-**Api**
+### Api
 - Add `conference_sid` property on Recordings
 - Add proxy and sms usage key
 
-**Chat**
+### Chat
 - Make user channels accessible by identity
 - Add notifications logs flag parameter
 
-**Fax**
+### Fax
 - Added `ttl` parameter
   `ttl` is the number of minutes a fax is considered valid.
 
-**Preview**
+### Preview
 - Add `call_delay`, `extension`, `verification_code`, and `verification_call_sids`.
 - Add `failure_reason` to HostedNumberOrders.
 - Add DependentHostedNumberOrders endpoint for AuthorizationDocuments preview API.
 
 ## [3.11.0] - 2017-12-15
 
-### Changed
-
-**Api**
+### Api
 - Add `voip`, `national`, `shared_cost`, and `machine_to_machine` sub-resources to `/2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{IsoCountryCode}/`
 - Add programmable video keys
 
-**Preview**
+### Preview
 - Add `verification_type` and `verification_document_sid` to HostedNumberOrders.
 
-**Proxy**
+### Proxy
 - Fixed typo in session status enum value
 
-**Twiml**
+### Twiml
 - Fix Dial record property incorrectly typed as accepting TrimEnum values when it actually has its own enum of values. *(breaking change)*
 - Add `priority` and `timeout` properties to Task TwiML.
 - Add support for `recording_status_callback_event` for Dial verb and for Conference
 
 ## [3.10.1] - 2017-12-01
 
-### Changed
-
-**Api**
+### Api
 - Use the correct properties for Dependent Phone Numbers of an Address *(breaking change)*
 - Update Call Recordings with the correct properties
 
-**Preview**
+### Preview
 - Add `status` and `email` query param filters for AuthorizationDocument list endpoint
 
-**Proxy**
+### Proxy
 - Added DELETE support to Interaction
 - Standardized enum values to dash-case
 - Rename Service#friendly_name to Service#unique_name
 
-**Video**
+### Video
 - Remove beta flag from `media_region` and `video_codecs`
 
-**Wireless**
+### Wireless
 - Bug fix: Changed `operator_mcc` and `operator_mnc` in `DataSessions` subresource from `integer` to `string`
 
 ## [3.10.0] - 2017-11-17
 
-### Changed
-
-**Sync**
+### Sync
 - Add TTL support for Sync objects *(breaking change)*
   - The required `data` parameter on the following actions is now optional: "Update Document", "Update Map Item", "Update List Item"
   - New actions available for updating TTL of Sync objects: "Update List", "Update Map", "Update Stream"
 
-**Video**
+### Video
 - [bi] Rename `RoomParticipant` to `Participant`
 - Add Recording Settings resource
 - Expose EncryptionKey and MediaExternalLocation properties in Recording resource
 
 ## [3.9.3] - 2017-11-13
 
-### Changed
-
-**Accounts**
+### Accounts
 - Add AWS credential type
 
-**Preview**
+### Preview
 - Removed `iso_country` as required field for creating a HostedNumberOrder.
 
-**Proxy**
+### Proxy
 - Added new fields to Service: geo_match_level, number_selection_behavior, intercept_callback_url, out_of_session_callback_url
 
 ## [3.9.2] - 2017-11-03
 
-### Changed
-
-**Api**
+### Api
 - Add programmable video keys
 
-**Video**
+### Video
 - Add `Participants`
 
 ## [3.9.1] - 2017-10-27
 
-### Changed
-
-**Chat**
+### Chat
 - Add Binding resource
 - Add UserBinding resource
 
 ## [3.9.0] - 2017-10-20
 
-### Changed
-
-**TwiML**
+### TwiML
 - Update all TwiML Resources with latest parameters
 - Autogenerate TwiML resources for faster updates
 
-**Api**
+### Api
 - Add `address_sid` param to IncomingPhoneNumbers create and update
 - Add 'fax_enabled' option for Phone Number Search
 
 ## [3.8.1] - 2017-10-13
 
-### Changed
-
-**Api**
+### Api
 - Add `smart_encoded` param for Messages
 - Add `identity_sid` param to IncomingPhoneNumbers create and update
 
-**Preview**
+### Preview
 - Make 'address_sid' and 'email' optional fields when creating a HostedNumberOrder
 - Add AuthorizationDocuments preview API.
 
-**Proxy**
+### Proxy
 - Initial Release
 
-**Wireless**
+### Wireless
 - Added `ip_address` to sim resource
 
 ## [3.8.0] - 2017-10-06
 
-### Changed
-
-**Preview**
+### Preview
 - Add `acc_security` (authy-phone-verification) initial api-definitions
 
-**Taskrouter**
+### Taskrouter
 - [bi] Less verbose naming of cumulative and real time statistics
 
 ## [3.7.0] - 2017-09-28
 
-### Changed
-
-**Chat**
+### Chat
 - Make member accessible through identity.
 - Make channel subresources accessible by channel unique name.
 - Set get list 'max_page_size' parameter to 100.
@@ -6433,98 +5943,82 @@
 - Add media message capability.
 - Make body an optional parameter on Message creation.
 
-**Notify**
+### Notify
 - `data`, `apn`, `gcm`, `fcm`, `sms` parameters in `Notifications` create resource are objects instead of strings. *(breaking change)*
 
-**Taskrouter**
+### Taskrouter
 - Add new query ability by TaskChannelSid or TaskChannelUniqueName.
 - Move Events, Worker, Workers endpoint over to CPR.
 - Add new RealTime and Cumulative Statistics endpoints.
 
-**Video**
+### Video
 - Create should allow an array of video_codecs.
 - Add video_codecs as a property of room to make it externally visible.
 
 ## [3.6.7] - 2017-09-15
 
-### Changed
-
-**Api**
+### Api
 - Add `sip_registration` property on SIP Domains
 - Add new video and market usage category keys
 - Support transferring IncomingPhoneNumbers between accounts.
 
 ## [3.6.6] - 2017-09-01
 
-### Changed
-
 - Add lastResponse and lastRequest to Http::Client
 
 ## [3.6.5] - 2017-09-01
 
-### Changed
-
-**Sync**
+### Sync
 - Add support for Streams
 
-**Wireless**
+### Wireless
 - Added DataSessions sub-resource to Sims.
 
 ## [3.6.4] - 2017-08-25
 
-### Changed
-
-**Api**
+### Api
 - Update `status` enum for Recordings to include 'failed'
 - Add `error_code` property on Recordings
 
-**Chat**
+### Chat
 - Add mutable parameters for channel, members and messages
 
-**Video**
+### Video
 - New `media_region` parameter when creating a room, which controls which region media will be served out of.
 - Add `video_codec` enum and `video_codecs` parameter, which can be set to either `VP8` or `H264` during room creation.
 
 ## [3.6.3] - 2017-08-18
 
-### Changed
-
-**Api**
+### Api
 - Add VoiceReceiveMode {'voice', 'fax'} option to IncomingPhoneNumber UPDATE requests
 
-**Chat**
+### Chat
 - Add channel message media information
 - Add service instance message media information
 
-**Preview**
+### Preview
 - Removed 'email' from bulk_exports configuration api [bi]. No migration plan needed because api has not been used yet.
 - Add AvailableNumbers resource.
 - Add DeployedDevices.
 
-**Sync**
+### Sync
 - Add support for Service Instance unique names
 
 ## [3.6.2] - 2017-08-10
 
-### Changed
-
-**Api**
+### Api
 - Add New wireless usage keys added
 - Add `auto_correct_address` param for Addresses create and update
 
-**Video**
+### Video
 - Add `video_codec` enum and `video_codecs` parameter, which can be set to either `VP8` or `H264` during room creation.
 - Restrict recordings page size to 100
 
 ## [3.6.1] - 2017-07-27
 
-### Changed
-
 - Support SSL connection/session reuse.
 
 ## [3.6.0] - 2017-07-27
-
-### Changed
 
 This release adds Beta and Preview products to main artifact.
 
@@ -6533,51 +6027,47 @@ They are now being included in the main artifact to ease product
 discoverability and the collective operational overhead of maintaining multiple
 artifacts per library.
 
-**Api**
+### Api
 - Remove unused `encryption_type` property on Recordings *(breaking change)*
 - Update `status` enum for Messages to include 'accepted'
 
-**Messaging**
+### Messaging
 - Fix incorrectly typed capabilities property for PhoneNumbers.
 
-**Notify**
+### Notify
 - Add `ToBinding` optional parameter on Notifications resource creation. Accepted values are json strings.
 
-**Preview**
+### Preview
 - Add `sms_application_sid` to HostedNumberOrders.
 
-**Taskrouter**
+### Taskrouter
 - Fully support conference functionality in reservations.
 
 ## [3.5.0] - 2017-07-13
-
-### Changed
 
 - Bump `jsonwebtoken` from 5.4.x to 7.4.1.
 - Bump `xmlbuilder` from 8.2.2 to 9.0.1.
 - Detect and fail install when node not present.
 
-**Api**
+### Api
 - Update `AnnounceMethod` parameter naming for consistency
 
-**Notify**
+### Notify
 - Add `ToBinding` optional parameter on Notifications resource creation. Accepted values are json strings.
 
-**Preview**
+### Preview
 - Add `verification_attempts` to HostedNumberOrders.
 - Add `status_callback_url` and `status_callback_method` to HostedNumberOrders.
 
-**Video**
+### Video
 - Filter recordings by date using the parameters `DateCreatedAfter` and `DateCreatedBefore`.
 - Override the default time-to-live of a recording's media URL through the `Ttl` parameter (in seconds, default value is 3600).
 - Add query parameters `SourceSid`, `Status`, `DateCreatedAfter` and `DateCreatedBefore` to the convenience method for retrieving Room recordings.
 
-**Wireless**
+### Wireless
 - Added national and international data limits to the RatePlans resource.
 
 ## [3.4.0] - 2017-06-16
-
-### Changed
 
 - Remove client-side max page size validation.
 - Bump moment to 2.18.1 to fix security vulnerability.
@@ -6591,27 +6081,19 @@ artifacts per library.
 
 ## [3.3.0] - 2017-05-24
 
-### Changed
-
 - Document new TwiML parameters.
 
 ## [3.2.0] - 2017-05-22
-
-### Changed
 
 - Rename room `Recordings` resource to `RoomRecordings` to avoid class name conflict (backwards incompatible).
 
 ## [3.1.0] - 2017-05-19
 
-### Changed
-
 - Add video domain.
 
 ## [3.0.0] - 2017-05-03
 
-### Changed
-
-**New Major Version**
+### New Major Version
 
 The newest version of the `twilio-node` helper library!
 

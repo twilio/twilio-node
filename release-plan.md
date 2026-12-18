@@ -72,7 +72,7 @@ If the tag exists but `deploy.yml` never ran for it (e.g. the dispatch failed), 
 
 ## Changelog
 
-`changelog.md` (Fern format: `## [X.Y.Z] - YYYY-MM-DD` / `### Changed`) is the changelog. `CHANGES.md` only points to it. Fern updates `changelog.md` in its release PRs; only main releases need entries, not release candidates.
+`changelog.md` (`## [X.Y.Z] - YYYY-MM-DD`, any breaking-change note, then one `### <Category>` heading per category, e.g. `### Api`, `### Library - Chore`) is the changelog. `CHANGES.md` only points to it. Fern updates `changelog.md` in its release PRs; only main releases need entries, not release candidates.
 
 ---
 
@@ -96,7 +96,7 @@ If the tag exists but `deploy.yml` never ran for it (e.g. the dispatch failed), 
 | Step | Action |
 | --- | --- |
 | 1 | [ **_Fern_** ] Opens a release PR to `main` (version bump in `package.json` and `.fern/metadata.json`, `changelog.md` entry for AUTO releases). Auto-merge is off. |
-| 2 | [ **_Manual_** ] MANUAL releases only: the pipeline writes no changelog entry. Add a `## [X.Y.Z] - YYYY-MM-DD` / `### Changed` section to `changelog.md` on the PR branch. |
+| 2 | [ **_Manual_** ] MANUAL releases only: the pipeline writes no changelog entry. Add a `## [X.Y.Z] - YYYY-MM-DD` section with `### <Category>` headings to `changelog.md` on the PR branch. |
 | 3 | [ **_Manual_** ] Review and merge the PR |
 | 4 | `fern-release-tag.yml` tags the merge commit `X.Y.Z` and dispatches `deploy.yml` |
 | 5 | [ **_Manual_** ] Approve `production` environment gate |
