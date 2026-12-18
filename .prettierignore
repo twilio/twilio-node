@@ -6,3 +6,4 @@ docs
 babel.config.js
 *.md
 *.json
+pnpm-lock.yaml

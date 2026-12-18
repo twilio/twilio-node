@@ -1,6 +1,6 @@
 import Holodeck from "../../integration/holodeck";
-import Response from "../../../src/http/response";
-import Twilio from "../../../src/";
+import Response from "../../../src-legacy/http/response";
+import Twilio from "../../../src-legacy/";
 
 var client;
 var holodeck;

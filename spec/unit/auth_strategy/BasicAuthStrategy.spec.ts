@@ -1,4 +1,4 @@
-import BasicAuthStrategy from "../../../src/auth_strategy/BasicAuthStrategy";
+import BasicAuthStrategy from "../../../src-legacy/auth_strategy/BasicAuthStrategy";
 
 describe("BasicAuthStrategy constructor", function () {
   const username = "username";

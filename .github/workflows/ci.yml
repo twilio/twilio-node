@@ -22,9 +22,11 @@ jobs:
     runs-on: ubuntu-x64
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: twilio/sdk-actions/npm-lockfile-hygiene@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
+      - uses: twilio/sdk-actions/npm-lockfile-hygiene@712aa1a0ac261f38b6c99ade343aeed6d9e7efd4 # main
         with:
-          package-manager: npm
+          package-manager: pnpm
+#          # Off until the scan handles a lockfile with no URLs (pnpm's usual): grep's no-match exit fails it.
+#          scan: 'false'
 
   test:
     name: Test - Node ${{ matrix.node-version }}
@@ -38,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ${{ (github.event_name == 'schedule' || github.event.inputs.node-version == 'all') && fromJson('["22","24"]') || fromJson(format('["{0}"]', github.event.inputs.node-version || 'lts/*')) }}
+        node-version: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.node-version != 'all') && fromJson(format('["{0}"]', github.event.inputs.node-version)) || fromJson('["20","22","24","lts/*"]') }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -50,12 +52,21 @@ jobs:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
 
-      - run: npm ci
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
       - name: Run unit tests + security check + formatting check
-        run: npm run ci
-      - run: npm run build
+        run: pnpm run ci
+      - run: pnpm build
+
+      # Legacy surface vs the latest published release (lib/ may differ: Librarian regenerates it).
+      - name: Parity check
+        if: matrix.node-version == '24'
+        env:
+          PARITY_ALLOW_LIB_DIFF: '1'
+        run: |
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          .github/scripts/parity-check.sh "$RUNNER_TEMP"/twilio-*.tgz "$(npm view twilio dist-tags.latest --registry https://registry.npmjs.org)"
 
       - name: Run cluster tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
@@ -73,11 +84,24 @@ jobs:
           TWILIO_CLIENT_SECRET: ${{ secrets.TWILIO_CLIENT_SECRET }}
           TWILIO_MESSAGE_SID: ${{ secrets.TWILIO_MESSAGE_SID }}
         run: |
-          npm pack
+          pnpm pack
           tar -xzf twilio*.tgz
           cd spec/cluster
           npm install
           npm run test
+
+  # The release Docker image is otherwise first built during a real release, after npm publish.
+  docker-build:
+    name: Docker image build
+    runs-on: ubuntu-x64
+    if: github.repository_owner == 'twilio'
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - run: docker build -t twilio/twilio-node:ci .
+      - run: docker run --rm twilio/twilio-node:ci node -e "require('twilio')"
 
   deploy-dry-run:
     name: Release Readiness Check - Build artifact
@@ -98,9 +122,10 @@ jobs:
         with:
           node-version: 24
 
-      - run: npm ci
-      - run: npm run build
-      - run: npm pack
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm pack
       - name: Dry run summary
         run: |
           PKG_VERSION=$(node -p "require('./package.json').version")

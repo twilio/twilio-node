@@ -1,4 +1,4 @@
-import twilio from "../../../src";
+import twilio from "../../../src-legacy";
 import jwt from "jsonwebtoken";
 
 process.noDeprecation = true;

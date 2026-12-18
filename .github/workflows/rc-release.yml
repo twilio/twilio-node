@@ -1,0 +1,146 @@
+name: RC release
+
+# Checks, builds and parity-checks N.0.0-rc.M on a v{N}-rc-{M} branch that Fern's hosted
+# generation pushed, and uploads the tarball. Unprivileged: no secrets, no environment, read-only
+# token. rc-deploy.yml (on the default branch, triggered by this workflow's completion)
+# re-verifies everything and publishes.
+#
+# Repo variable RC_BASE_BRANCH: the branch an RC branch must be one commit ahead of (default main).
+
+on:
+  push:
+    branches: ['v*-rc-*']
+
+concurrency:
+  group: rc-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
+  BASE_BRANCH: ${{ vars.RC_BASE_BRANCH || 'main' }}
+
+jobs:
+  verify:
+    name: Verify RC branch
+    runs-on: ubuntu-x64
+    # Branch deletion (this workflow's own cleanup, or a person's) has nothing to publish.
+    if: github.repository_owner == 'twilio' && !github.event.deleted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write    # Artifactory OIDC only; npm trusts rc-deploy.yml, not this workflow
+    steps:
+      # Fail closed: only Fern's GitHub App may start an RC. Its login and id come from Fern's
+      # hosted pushes to twilio-internal/twilio-node (e.g. run 45471103473).
+      - name: Require the Fern bot as pusher
+        env:
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          SENDER: ${{ github.event.sender.login }}
+          FORCED: ${{ github.event.forced }}
+        run: |
+          FERN='fern-api[bot]'
+          if [ "$ACTOR" != "$FERN" ] || [ "$ACTOR_ID" != '115122769' ] || [ "$TRIGGERING_ACTOR" != "$FERN" ] || [ "$SENDER" != "$FERN" ]; then
+            echo "::error::RC branches are published only when $FERN (115122769) pushes them; actor $ACTOR ($ACTOR_ID), triggering actor $TRIGGERING_ACTOR, sender $SENDER"
+            exit 1
+          fi
+          if [ "$FORCED" = true ]; then echo "::error::Force-push to an RC branch"; exit 1; fi
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
+
+      - name: Branch is the base plus one Fern-only commit, one major ahead
+        id: version
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          [[ "$BRANCH" =~ ^v([0-9]+)-rc-([0-9]+)$ ]] || { echo "::error::$BRANCH is not v{N}-rc-{M}"; exit 1; }
+          N=${BASH_REMATCH[1]}; M=${BASH_REMATCH[2]}
+          git fetch --no-tags origin "refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          BASE_SHA=$(git rev-parse "origin/$BASE_BRANCH")
+          [ "$(git rev-parse HEAD^)" = "$BASE_SHA" ] || { echo "::error::HEAD's parent is not $BASE_BRANCH's tip ($BASE_SHA)"; exit 1; }
+          if git rev-parse -q --verify HEAD^2 >/dev/null; then echo "::error::HEAD is a merge commit"; exit 1; fi
+          # The RC commit may only touch Fern-owned files: nothing the base's .fernignore keeps
+          # (legacy code, workflows, Makefile, Dockerfile, core/ ...), and not .fernignore itself.
+          git show "origin/$BASE_BRANCH:.fernignore" | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/kept"
+          echo .fernignore >> "$RUNNER_TEMP/kept"
+          CHANGED=$(git diff --name-only --no-renames HEAD^ HEAD)
+          [ -n "$CHANGED" ] || { echo "::error::RC commit changes nothing"; exit 1; }
+          BAD=0
+          while IFS= read -r f; do
+            while IFS= read -r k; do
+              case "$k" in
+                */) if [[ "$f" == "$k"* ]]; then echo "::error::RC commit changes kept path $f"; BAD=1; fi ;;
+                *) if [ "$f" = "$k" ]; then echo "::error::RC commit changes kept path $f"; BAD=1; fi ;;
+              esac
+            done < "$RUNNER_TEMP/kept"
+          done <<< "$CHANGED"
+          [ $BAD -eq 0 ] || exit 1
+          BASE_MAJOR=$(git show "origin/$BASE_BRANCH:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version.split(".")[0]')
+          [ "$N" = "$((BASE_MAJOR + 1))" ] || { echo "::error::N=$N but $BASE_BRANCH is major $BASE_MAJOR"; exit 1; }
+          VERSION="$N.0.0-rc.$M"
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          [ "$PKG_VERSION" = "$VERSION" ] || { echo "::error::package.json is $PKG_VERSION, expected $VERSION"; exit 1; }
+          [[ "$VERSION" == *-rc.* ]] || exit 1
+          node -e 'const p=require("./package.json").publishConfig||{}; if (p.tag||p.registry) { console.error("::error::package.json publishConfig sets tag/registry"); process.exit(1) }'
+          TAG_SHA=$(git ls-remote --tags origin "refs/tags/$VERSION" | cut -f1)
+          if [ -n "$TAG_SHA" ] && [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag $VERSION already exists at $TAG_SHA"; exit 1
+          fi
+          if npm view "twilio@$VERSION" version --registry https://registry.npmjs.org 2>/dev/null | grep -q .; then
+            echo "::error::twilio@$VERSION is already on npm"; exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Artifactory OIDC Auth
+        uses: twilio/sdk-actions/artifactory-oidc@0375437914d535a5fb178bdbfdb5d51bdde2616e # v1
+
+      - run: corepack enable
+
+      # Parity reference: the base branch's own package, whose lib/ the RC must keep unchanged.
+      - name: Pack the base branch
+        run: |
+          git worktree add -q "$RUNNER_TEMP/base" "origin/$BASE_BRANCH"
+          cd "$RUNNER_TEMP/base"
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p "$RUNNER_TEMP/base-pack"  # pnpm pack writes a file named after a missing destination
+          pnpm pack --pack-destination "$RUNNER_TEMP/base-pack"
+
+      - name: Build and pack the RC
+        id: pack
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p "$RUNNER_TEMP/rc-pack"
+          pnpm pack --pack-destination "$RUNNER_TEMP/rc-pack"
+          TGZ="$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz"
+          [ -f "$TGZ" ] || { echo "::error::expected $TGZ"; ls "$RUNNER_TEMP/rc-pack"; exit 1; }
+          (cd "$RUNNER_TEMP/rc-pack" && sha256sum "twilio-$VERSION.tgz" > "twilio-$VERSION.tgz.sha256")
+
+      - name: Parity with the base branch's package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PARITY_REQUIRE_CORE: '1'
+        run: .github/scripts/parity-check.sh "$RUNNER_TEMP/rc-pack/twilio-$VERSION.tgz" "$RUNNER_TEMP"/base-pack/twilio-*.tgz
+
+      # rc-deploy.yml publishes this exact tarball, so what passed parity is what ships.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rc-tarball
+          path: |
+            ${{ runner.temp }}/rc-pack/twilio-${{ steps.version.outputs.version }}.tgz
+            ${{ runner.temp }}/rc-pack/twilio-${{ steps.version.outputs.version }}.tgz.sha256
+          if-no-files-found: error
+          retention-days: 7
+
