@@ -374,8 +374,8 @@ npm run test:javascript -- -m .\*client.\*
 [apidocs]: https://www.twilio.com/docs/api
 [libdocs]: https://twilio.github.io/twilio-node
 
-[test-workflow-image]: https://github.com/twilio/twilio-node/actions/workflows/test-and-deploy.yml/badge.svg
-[test-workflow-url]: https://github.com/twilio/twilio-node/actions/workflows/test-and-deploy.yml
+[test-workflow-image]: https://github.com/twilio/twilio-node/actions/workflows/ci.yml/badge.svg
+[test-workflow-url]: https://github.com/twilio/twilio-node/actions/workflows/ci.yml
 [npm-downloads-image]: https://img.shields.io/npm/dm/twilio.svg
 [npm-downloads-url]: https://npmcharts.com/compare/twilio?minimal=true
 [npm-install-size-image]: https://badgen.net/packagephobia/install/twilio

@@ -1,0 +1,355 @@
+name: RC deploy
+
+# Publishes a release candidate N.0.0-rc.M (npm dist-tag `next`, Docker `:rc`; never `latest`)
+# after an "RC release" run (rc-release.yml, on a v{N}-rc-{M} branch) succeeds. That run is
+# unprivileged and executes the branch's code, so everything it reports is untrusted: this
+# workflow runs from the default branch, re-checks the run, the branch and the tarball itself,
+# and never runs code from the branch. Tarball code runs only in a Docker smoke test with no
+# network, before any registry login.
+#
+# Repo variables:
+#   RC_PUBLISH_ENABLED  'true' to tag, publish and delete the branch; anything else (default):
+#                       no tag, `npm publish --dry-run`, Docker build without push, branch kept.
+#   RC_BASE_BRANCH      the branch an RC branch must be one commit ahead of (default main).
+
+run-name: >-
+  RC deploy ${{ github.event.workflow_run.head_branch }} ${{ github.event.workflow_run.head_sha }}
+  (rc-release run ${{ github.event.workflow_run.id }}, ${{ vars.RC_PUBLISH_ENABLED == 'true' && 'publish' || 'dry-run' }})
+
+on:
+  workflow_run:
+    workflows: ['RC release']
+    types: [completed]
+
+concurrency:
+  group: rc-deploy-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+permissions: {}
+
+# Every step runs as bash -eo pipefail. No check pipes into grep -q: an early grep exit can SIGPIPE
+# the writer, and pipefail would then turn a match into a false "no match".
+defaults:
+  run:
+    shell: bash
+
+env:
+  BASE_BRANCH: ${{ vars.RC_BASE_BRANCH || 'main' }}
+  PUBLISH_ENABLED: ${{ vars.RC_PUBLISH_ENABLED == 'true' }}
+  FERN_LOGIN: 'fern-api[bot]'
+  FERN_ID: '115122769'
+
+jobs:
+  verify:
+    name: Verify the RC run, branch and tarball
+    runs-on: ubuntu-x64
+    # A failed or skipped RC release (e.g. a person's push, which fails its actor check) has
+    # nothing to publish; the step below re-checks the conclusion anyway.
+    if: github.repository == 'twilio/twilio-node' && github.event.workflow_run.conclusion == 'success'
+    timeout-minutes: 15
+    permissions:
+      actions: read      # download the triggering run's artifact
+      contents: read
+    outputs:
+      version: ${{ steps.run.outputs.version }}
+      branch: ${{ steps.run.outputs.branch }}
+      sha: ${{ steps.run.outputs.sha }}
+      sha256: ${{ steps.tarball.outputs.sha256 }}
+      latest: ${{ steps.disttags.outputs.latest }}
+    steps:
+      - name: Runner has the tools this workflow uses
+        run: |
+          for c in jq gh curl tar sha256sum awk base64; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
+          [[ "$(tar --version)" == *'GNU tar'* ]] || { echo "::error::tar is not GNU tar"; exit 1; }
+
+      - name: Check the triggering run
+        id: run
+        env:
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
+          RUN_REPO: ${{ github.event.workflow_run.repository.full_name }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          ACTOR_ID: ${{ github.event.workflow_run.actor.id }}
+          TRIGGERING_ACTOR: ${{ github.event.workflow_run.triggering_actor.login }}
+          TRIGGERING_ACTOR_ID: ${{ github.event.workflow_run.triggering_actor.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$CONCLUSION" = success ] || fail "RC release run concluded $CONCLUSION"
+          [ "$EVENT" = push ] || fail "RC release run event is $EVENT, not push"
+          [ "$RUN_REPO" = "$GITHUB_REPOSITORY" ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] || fail "run is from $HEAD_REPO"
+          case "$RUN_PATH" in
+            .github/workflows/rc-release.yml|".github/workflows/rc-release.yml@refs/heads/$BRANCH") ;;
+            *) fail "triggering workflow is $RUN_PATH" ;;
+          esac
+          [ "$ACTOR" = "$FERN_LOGIN" ] && [ "$ACTOR_ID" = "$FERN_ID" ] || fail "run actor is $ACTOR ($ACTOR_ID)"
+          [ "$TRIGGERING_ACTOR" = "$FERN_LOGIN" ] && [ "$TRIGGERING_ACTOR_ID" = "$FERN_ID" ] || fail "run triggering actor is $TRIGGERING_ACTOR ($TRIGGERING_ACTOR_ID)"
+          [ "$RUN_ATTEMPT" = 1 ] || fail "run attempt $RUN_ATTEMPT (re-runs are not published)"
+          [[ "$BRANCH" =~ ^v([0-9]+)-rc-([0-9]+)$ ]] || fail "$BRANCH is not v{N}-rc-{M}"
+          N=${BASH_REMATCH[1]}; M=${BASH_REMATCH[2]}  # save before the next =~ overwrites BASH_REMATCH
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "bad head sha"
+          echo "version=$N.0.0-rc.$M" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Check the branch against the base (GitHub API)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.run.outputs.branch }}
+          SHA: ${{ steps.run.outputs.sha }}
+          VERSION: ${{ steps.run.outputs.version }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          R="repos/$GITHUB_REPOSITORY"
+          TIP=$(gh api "$R/git/ref/heads/$BRANCH" --jq .object.sha)
+          [ "$TIP" = "$SHA" ] || fail "$BRANCH moved to $TIP since the run ($SHA)"
+          BASE_SHA=$(gh api "$R/git/ref/heads/$BASE_BRANCH" --jq .object.sha)
+          PARENTS=$(gh api "$R/commits/$SHA" --jq '[.parents[].sha] | join(" ")')
+          [ "$PARENTS" = "$BASE_SHA" ] || fail "$SHA's parents ($PARENTS) are not $BASE_BRANCH's tip ($BASE_SHA)"
+          # Fern's push-mode commits (e.g. twilio-internal/twilio-node e415a59e) are authored by
+          # fern-api[bot], committed by web-flow and signature-verified.
+          gh api "$R/commits/$SHA" --jq '[.author.login // "", .committer.login // "", (.commit.verification.verified | tostring)] | join(" ")' > "$RUNNER_TEMP/commit"
+          read -r AUTHOR COMMITTER VERIFIED < "$RUNNER_TEMP/commit"
+          [ "$AUTHOR" = "$FERN_LOGIN" ] || fail "$SHA is authored by '$AUTHOR', not $FERN_LOGIN"
+          [ "$COMMITTER" = "$FERN_LOGIN" ] || [ "$COMMITTER" = web-flow ] || fail "$SHA is committed by '$COMMITTER'"
+          [ "$VERIFIED" = true ] || fail "$SHA's signature is not verified"
+          # The Fern commit may not change anything the base's .fernignore keeps (nor .github/ or
+          # .fernignore), whether or not Fern honoured it. Every kept entry is a root-level name, so
+          # comparing root tree entries is exact and needs no file-list pagination.
+          if ! FERNIGNORE=$(gh api "$R/contents/.fernignore?ref=$BASE_SHA" --jq .content); then
+            fail "$BASE_BRANCH has no .fernignore at $BASE_SHA; RC releases need the combined layout (twilio-node #1248)"
+          fi
+          printf '%s' "$FERNIGNORE" | base64 -d \
+            | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e 's#/$##' | grep -v '^$' > "$RUNNER_TEMP/kept"
+          printf '%s\n' .github .fernignore >> "$RUNNER_TEMP/kept"
+          if grep -q / "$RUNNER_TEMP/kept"; then fail "nested .fernignore entry: $(grep / "$RUNNER_TEMP/kept" | head -1)"; fi
+          root() { gh api "$R/git/trees/$(gh api "$R/git/commits/$1" --jq .tree.sha)" --jq '.tree[] | "\(.path) \(.sha)"'; }
+          root "$BASE_SHA" > "$RUNNER_TEMP/base-root"
+          root "$SHA" > "$RUNNER_TEMP/head-root"
+          while IFS= read -r k; do
+            b=$(awk -v k="$k" '$1 == k {print $2}' "$RUNNER_TEMP/base-root")
+            h=$(awk -v k="$k" '$1 == k {print $2}' "$RUNNER_TEMP/head-root")
+            [ "$b" = "$h" ] || fail "the RC commit changes kept path $k"
+          done < "$RUNNER_TEMP/kept"
+          BASE_MAJOR=$(gh api "$R/contents/package.json?ref=$BASE_SHA" --jq .content | base64 -d | jq -r '.version | split(".")[0]')
+          N=${VERSION%%.*}
+          [[ "$BASE_MAJOR" =~ ^[0-9]+$ ]] && [ "$N" = "$((BASE_MAJOR + 1))" ] || fail "N=$N but $BASE_BRANCH is major $BASE_MAJOR"
+          TAG_SHA=$(gh api "$R/git/matching-refs/tags/$VERSION" --jq ".[] | select(.ref == \"refs/tags/$VERSION\") | .object.sha")
+          [ -z "$TAG_SHA" ] || [ "$TAG_SHA" = "$SHA" ] || fail "tag $VERSION exists at $TAG_SHA"
+
+      - name: Download the RC tarball
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rc-tarball
+          path: ${{ runner.temp }}/untrusted
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Check the tarball
+        id: tarball
+        env:
+          VERSION: ${{ steps.run.outputs.version }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          cd "$RUNNER_TEMP/untrusted"
+          TGZ="twilio-$VERSION.tgz"
+          [ "$(ls -A | sort | tr '\n' ' ')" = "$TGZ $TGZ.sha256 " ] || fail "unexpected artifact contents: $(ls -A)"
+          [ -f "$TGZ" ] && [ ! -L "$TGZ" ] || fail "$TGZ is not a regular file"
+          SUM=$(sha256sum "$TGZ" | cut -d' ' -f1)
+          [ "$SUM" = "$(cut -d' ' -f1 "$TGZ.sha256")" ] || fail "sha256 mismatch"
+          # Every entry must be a regular file or directory under package/.
+          # Listings go to files first so a grep -q exit can't SIGPIPE tar and skip a check.
+          tar -tvzf "$TGZ" > "$RUNNER_TEMP/long"
+          tar -tzf "$TGZ" > "$RUNNER_TEMP/names"
+          [ -s "$RUNNER_TEMP/names" ] || fail "empty tarball listing"
+          if awk 'substr($1,1,1) !~ /^[-d]$/ {bad=1} END {exit !bad}' "$RUNNER_TEMP/long"; then fail "tarball has links or special files"; fi
+          if grep -qvE '^package/' "$RUNNER_TEMP/names"; then fail "tarball has entries outside package/"; fi
+          if grep -qE '(^|/)\.\.(/|$)' "$RUNNER_TEMP/names"; then fail "tarball has .. entries"; fi
+          mkdir "$RUNNER_TEMP/pj" && tar -xzf "$TGZ" -C "$RUNNER_TEMP/pj" package/package.json
+          jq -e --arg v "$VERSION" '
+            .name == "twilio" and .version == $v and (.version | test("^[0-9]+\\.0\\.0-rc\\.[0-9]+$"))
+            and (has("publishConfig") | not)' "$RUNNER_TEMP/pj/package/package.json" >/dev/null \
+            || fail "package.json name/version/publishConfig check failed"
+          echo "sha256=$SUM" >> "$GITHUB_OUTPUT"
+
+      - name: Version is unused on npm; record dist-tags
+        id: disttags
+        env:
+          VERSION: ${{ steps.run.outputs.version }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          curl -fsS https://registry.npmjs.org/twilio > "$RUNNER_TEMP/twilio.json"
+          jq -e --arg v "$VERSION" '.versions | has($v) | not' "$RUNNER_TEMP/twilio.json" >/dev/null || fail "twilio@$VERSION is already on npm"
+          jq '."dist-tags"' "$RUNNER_TEMP/twilio.json"
+          LATEST=$(jq -r '."dist-tags".latest' "$RUNNER_TEMP/twilio.json")
+          [[ "$LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "unexpected latest $LATEST"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+      # For the production approver: match this against the Gen Pipeline build that ran Fern.
+      - name: Summary for the approver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.run.outputs.branch }}
+          SHA: ${{ steps.run.outputs.sha }}
+          VERSION: ${{ steps.run.outputs.version }}
+          SHA256: ${{ steps.tarball.outputs.sha256 }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          MSG=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.message | sed 's/```/` ` `/g')
+          {
+            echo "## RC $VERSION ($([ "$PUBLISH_ENABLED" = true ] && echo publish || echo dry-run))"
+            echo "- Branch: \`$BRANCH\`"
+            echo "- Commit: https://github.com/$GITHUB_REPOSITORY/commit/$SHA"
+            echo "- RC release run: $RUN_URL"
+            echo "- Base: \`$BASE_BRANCH\`"
+            echo "- Tarball sha256: \`$SHA256\`"
+            echo "- Commit message:"
+            echo '```'
+            echo "$MSG"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-tarball
+          path: ${{ runner.temp }}/untrusted/twilio-${{ steps.run.outputs.version }}.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish (npm next, Docker rc)
+    needs: [verify]
+    runs-on: ubuntu-x64
+    timeout-minutes: 30
+    environment:
+      name: ${{ vars.RC_PUBLISH_ENABLED == 'true' && 'production' || 'rc-dry-run' }}
+      url: https://www.npmjs.com/package/twilio/v/${{ needs.verify.outputs.version }}
+    permissions:
+      contents: write    # tag
+      id-token: write    # npm OIDC trusted publishing and provenance
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      SHA: ${{ needs.verify.outputs.sha }}
+      SHA256: ${{ needs.verify.outputs.sha256 }}
+      BRANCH: ${{ needs.verify.outputs.branch }}
+      IMAGE: twilio/twilio-node
+    steps:
+      # workflow_run checks out the default branch (trusted code). Only the RC Dockerfile is needed.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/rc
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-tarball
+          path: ${{ runner.temp }}/rc
+
+      - name: Re-check the tarball and version
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.0\.0-rc\.[0-9]+$ ]] || exit 1
+          [ "$(sha256sum "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" | cut -d' ' -f1)" = "$SHA256" ] || { echo "::error::sha256 mismatch"; exit 1; }
+
+      - name: Tag ${{ needs.verify.outputs.version }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$PUBLISH_ENABLED" != true ]; then echo "Dry run: would tag $SHA as $VERSION"; exit 0; fi
+          R="repos/$GITHUB_REPOSITORY"
+          # Re-check after the environment approval wait.
+          [ "$(gh api "$R/git/ref/heads/$BRANCH" --jq .object.sha)" = "$SHA" ] || { echo "::error::$BRANCH moved"; exit 1; }
+          [ "$(gh api "$R/commits/$SHA" --jq '[.parents[].sha] | join(" ")')" = "$(gh api "$R/git/ref/heads/$BASE_BRANCH" --jq .object.sha)" ] \
+            || { echo "::error::$BASE_BRANCH moved"; exit 1; }
+          TAG_SHA=$(gh api "$R/git/matching-refs/tags/$VERSION" --jq ".[] | select(.ref == \"refs/tags/$VERSION\") | .object.sha")
+          if [ "$TAG_SHA" = "$SHA" ]; then echo "Tag already at $SHA"; exit 0; fi
+          [ -z "$TAG_SHA" ] || { echo "::error::tag $VERSION exists at $TAG_SHA"; exit 1; }
+          # GITHUB_TOKEN-created refs start no workflow, so deploy.yml's tag trigger doesn't fire.
+          gh api -X POST "$R/git/refs" -f ref="refs/tags/$VERSION" -f sha="$SHA" >/dev/null
+
+      # Node 24+ for npm OIDC trusted publishing (npm >= 11.5.1).
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
+
+      - name: npm publish --tag next
+        run: |
+          DIST_TAG=next
+          [ "$DIST_TAG" != latest ] && [[ "$VERSION" == *-rc.* ]] || exit 1
+          ARGS=(--registry https://registry.npmjs.org --access public --provenance --ignore-scripts --tag "$DIST_TAG")
+          [ "$PUBLISH_ENABLED" = true ] || ARGS+=(--dry-run)
+          npm publish "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "${ARGS[@]}"
+
+      - name: Runner has the tools this job uses
+        run: |
+          for c in jq gh docker sha256sum; do command -v "$c" >/dev/null || { echo "::error::missing $c"; exit 1; }; done
+          docker buildx version
+
+      # The image installs only the verified tarball (.github/rc/Dockerfile; no repo Dockerfile or Makefile). The smoke test
+      # runs the tarball's code, so it runs before Docker login, with no network and no mounts.
+      - name: Docker build and smoke test
+        run: |
+          echo "LATEST_BEFORE=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')" >> "$GITHUB_ENV"
+          CTX="$RUNNER_TEMP/docker"; mkdir "$CTX"
+          cp "$RUNNER_TEMP/rc/twilio-$VERSION.tgz" "$CTX/twilio.tgz"
+          cp .github/rc/Dockerfile "$CTX/Dockerfile"
+          docker build -f "$CTX/Dockerfile" -t "$IMAGE:$VERSION" -t "$IMAGE:rc" "$CTX"
+          docker run --rm --network none "$IMAGE:$VERSION" node -e "require('twilio'); require('twilio/core')"
+
+      - name: Login to Docker Hub
+        if: env.PUBLISH_ENABLED == 'true'
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_AUTH_TOKEN }}
+
+      # Pushes only :VERSION and :rc; :latest's digest must not move.
+      - name: Docker push :VERSION and :rc (when enabled)
+        run: |
+          [ -n "$LATEST_BEFORE" ] || { echo "::error::could not read $IMAGE:latest digest"; exit 1; }
+          if [ "$PUBLISH_ENABLED" = true ]; then
+            docker push "$IMAGE:$VERSION"
+            docker push "$IMAGE:rc"
+          fi
+          AFTER=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}')
+          echo ":latest digest before $LATEST_BEFORE, after $AFTER"
+          [ "$LATEST_BEFORE" = "$AFTER" ] || { echo "::error::$IMAGE:latest changed"; exit 1; }
+
+  check-dist-tags:
+    name: Check npm latest is unchanged
+    needs: [verify, publish]
+    if: ${{ !cancelled() && needs.verify.result == 'success' }}
+    runs-on: ubuntu-x64
+    permissions: {}
+    env:
+      BEFORE: ${{ needs.verify.outputs.latest }}
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - run: |
+          TAGS=$(curl -fsS https://registry.npmjs.org/-/package/twilio/dist-tags)
+          echo "$TAGS"
+          AFTER=$(echo "$TAGS" | jq -r .latest)
+          if [ "$AFTER" != "$BEFORE" ]; then
+            echo "::error::npm latest moved from $BEFORE to $AFTER. Restore it: npm dist-tag add twilio@$BEFORE latest"
+            exit 1
+          fi
+          if [ "$PUBLISH_ENABLED" = true ] && [ "$(echo "$TAGS" | jq -r .next)" != "$VERSION" ]; then
+            echo "::warning::npm next is not $VERSION yet (registry may lag)"
+          fi
+
+  delete-branch:
+    name: Delete RC branch
+    needs: [verify, publish, check-dist-tags]
+    if: vars.RC_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-x64
+    permissions:
+      contents: write
+    steps:
+      # GITHUB_TOKEN ref changes start no workflow.
+      - run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.verify.outputs.branch }}
