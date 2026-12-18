@@ -5,6 +5,13 @@
      tags:
        # Release versions only (1.2.3, 1.2.3-rc.1); Fern pushes its own tags.
        - '[0-9]+.[0-9]+.[0-9]+*'
+   # fern-release-tag.yml dispatches this on the tag it creates (its tag push can't trigger runs).
+   workflow_dispatch:
+     inputs:
+       tag:
+         description: 'Release tag; must equal the ref the run uses (gh workflow run deploy.yml --ref X.Y.Z -f tag=X.Y.Z)'
+         required: true
+         type: string
 
  env:
    ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
@@ -13,7 +20,7 @@
    test:
      name: Test
      runs-on: ubuntu-x64
-     if: github.repository_owner == 'twilio'
+     if: github.repository_owner == 'twilio' && github.ref_type == 'tag' && (github.event_name != 'workflow_dispatch' || inputs.tag == github.ref_name)
      timeout-minutes: 20
      permissions:
        contents: read
@@ -65,10 +72,24 @@
        - name: Get tagged version
          run: echo "GITHUB_TAG=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
 
+       # Notes: this version's section of changelog.md, else GitHub's generated notes.
        - name: Create GitHub Release
-         uses: sendgrid/dx-automator/actions/release@08b601b726671445abc798ed59881766ec8fefc6
+         shell: bash
          env:
-           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+           GH_TOKEN: ${{ github.token }}
+           TAG: ${{ github.ref_name }}
+         run: |
+           set -euo pipefail
+           if gh release view "$TAG" >/dev/null 2>&1; then
+             echo "GitHub Release $TAG already exists"
+           else
+             awk -v h="## [$TAG]" 'index($0, "## [") == 1 { if (found) exit; found = (index($0, h) == 1); next } found' changelog.md > "$RUNNER_TEMP/notes.md"
+             if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+               gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+             else
+               gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+             fi
+           fi
 
        - run: corepack enable
        - run: pnpm install --frozen-lockfile

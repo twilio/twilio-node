@@ -1,5 +1,6 @@
 ### Dot files ###
 .*
+!.fern/
 
 ### Logs ###
 logs
