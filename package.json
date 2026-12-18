@@ -69,7 +69,7 @@
   "main": "./lib",
   "types": "./index.d.ts",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "license": "MIT"
 }

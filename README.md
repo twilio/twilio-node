@@ -20,9 +20,8 @@ The Node library documentation can be found [here][libdocs].
 
 This library supports the following Node.js implementations:
 
-- Node.js 20
-- Node.js 22
-- Node.js 24 (lts)
+- Node.js 22 (22.20.0 and later)
+- Node.js 24 (24.5.0 and later, lts)
 
 TypeScript is supported for TypeScript version 2.9 and above.
 
