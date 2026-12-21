@@ -87,13 +87,30 @@ const authToken = process.env.TWILIO_AUTH_TOKEN;
 const subaccountSid = process.env.TWILIO_ACCOUNT_SUBACCOUNT_SID;
 
 const client = require('twilio')(accountSid, authToken);
-const mainAccountCalls = client.api.v2010.account.calls.list; // SID not specified, so defaults to accountSid
-const subaccountCalls = client.api.v2010.account(subaccountSid).calls.list; // SID specified as subaccountSid
+// SID not specified, so defaults to accountSid
+client.api.v2010.account.calls
+  .list({ limit: 20 })
+  .then((calls) => console.log(`Main account: ${calls.length} calls`));
+
+// SID specified as subaccountSid
+client.api.v2010
+  .accounts(subaccountSid)
+  .calls.list({ limit: 20 })
+  .then((calls) => console.log(`Subaccount: ${calls.length} calls`));
 ```
 
 ### Lazy Loading
 
 `twilio-node` supports lazy loading required modules for faster loading time. Lazy loading is enabled by default. To disable lazy loading, simply instantiate the Twilio client with the `lazyLoading` flag set to `false`:
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+  lazyLoading: false,
+});
+```
 
 ### Enable Auto-Retry with Exponential Backoff
 
@@ -213,12 +230,12 @@ client.messages
   })
   .then(() => {
     // Access details about the last request
-    console.log(client.lastRequest.method);
-    console.log(client.lastRequest.url);
-    console.log(client.lastRequest.auth);
-    console.log(client.lastRequest.params);
-    console.log(client.lastRequest.headers);
-    console.log(client.lastRequest.data);
+    console.log(client.httpClient.lastRequest.method);
+    console.log(client.httpClient.lastRequest.url);
+    console.log(client.httpClient.lastRequest.auth);
+    console.log(client.httpClient.lastRequest.params);
+    console.log(client.httpClient.lastRequest.headers);
+    console.log(client.httpClient.lastRequest.data);
 
     // Access details about the last response
     console.log(client.httpClient.lastResponse.statusCode);
@@ -372,7 +389,7 @@ pnpm test:javascript -m .\*client.\*
 ```
 
 [apidocs]: https://www.twilio.com/docs/api
-[libdocs]: https://twilio.github.io/twilio-node
+[libdocs]: https://www.twilio.com/docs/libraries/reference/twilio-node/
 
 [test-workflow-image]: https://github.com/twilio/twilio-node/actions/workflows/ci.yml/badge.svg
 [test-workflow-url]: https://github.com/twilio/twilio-node/actions/workflows/ci.yml

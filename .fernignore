@@ -34,3 +34,6 @@ Dockerfile
 .dockerignore
 release-plan.md
 sonar-project.properties
+
+# Legacy README text that open-api prepare_workspace.py adds to Fern's README.
+docs/legacy-readme.md
