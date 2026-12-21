@@ -24,7 +24,7 @@ This library supports the following Node.js implementations:
 - Node.js 22
 - Node.js 24 (lts)
 
-TypeScript is supported for TypeScript version 2.9 and above.
+TypeScript is supported for TypeScript 4.1 and above (axios's type declarations need 4.1), with `esModuleInterop` (or `allowSyntheticDefaultImports`) enabled. Current `@types/node` releases need TypeScript 5.2 or later. Without `skipLibCheck`, also install `@types/jsonwebtoken`.
 
 > **Warning**
 > Do not use this Node.js library in a front-end application. Doing so can expose your Twilio credentials to end-users as part of the bundled HTML/JavaScript sent to their browser.
