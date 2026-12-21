@@ -2,7 +2,7 @@
 
 The root `twilio` package is the legacy Twilio client: `require('twilio')(accountSid, authToken)` and `import twilio from 'twilio'` work as before. Starting with the 7.0.0 release candidates, the package also ships the new generated client at `twilio/core`. The sections below document the legacy client.
 
-## Documentation
+## Legacy Client Documentation
 
 The documentation for the Twilio API can be found [here](https://www.twilio.com/docs/api).
 
@@ -21,7 +21,7 @@ TypeScript is supported for TypeScript version 2.9 and above.
 > **Warning**
 > Do not use this Node.js library in a front-end application. Doing so can expose your Twilio credentials to end-users as part of the bundled HTML/JavaScript sent to their browser.
 
-## Installation
+## Getting Started
 
 `npm install twilio`, `pnpm add twilio` or `yarn add twilio`
 
@@ -50,14 +50,14 @@ After a brief delay, you will receive the text message on your phone.
 > **Warning**
 > It's okay to hardcode your credentials when testing locally, but you should use environment variables to keep them secret before committing any code or deploying to production. Check out [How to Set Environment Variables](https://www.twilio.com/blog/2017/01/how-to-set-environment-variables.html) for more information.
 
-## OAuth Feature for Twilio APIs
+## Oauth Client Credentials
 We are introducing Client Credentials Flow-based OAuth 2.0 authentication.
 
 API examples [here](https://github.com/twilio/twilio-node/blob/main/examples/public_oauth.js)
 
 Organisation API examples [here](https://github.com/twilio/twilio-node/blob/main/examples/orgs_api.js)
 
-## Usage
+## Using the Twilio Client
 
 Check out these [code examples](https://github.com/twilio/twilio-node/tree/main/examples) in JavaScript and TypeScript to get up and running quickly.
 
@@ -340,11 +340,11 @@ To use a custom HTTP client with this helper library, please see the [advanced e
 
 See [example](https://github.com/twilio/twilio-node/blob/main/examples/express.js) for a code sample for incoming Twilio request validation. For SharedKey (HMAC-SHA256) signatures, see the [webhook validation guide](https://github.com/twilio/twilio-node/blob/main/examples/WebhookSignatureValidation.md).
 
-## Docker image
+## Docker Image
 
 The `Dockerfile` present in this repository and its respective `twilio/twilio-node` Docker image are currently used by Twilio for testing purposes only.
 
-## Getting help
+## Getting Help
 
 If you need help installing or using the library, please check the [Twilio Support Help Center](https://support.twilio.com) first, and [file a support ticket](https://twilio.com/help/contact) if you don't find an answer to your question.
 
