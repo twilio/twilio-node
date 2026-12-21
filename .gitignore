@@ -25,7 +25,7 @@ config.js
 .idea
 
 ### typedoc dir ###
-docs
+docs/api
 
 ### ide / editors ###
 .vscode

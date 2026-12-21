@@ -58,7 +58,7 @@
     "nsp": "pnpm audit --prod",
     "prettier": "prettier --write .",
     "prettier-check": "prettier --check .",
-    "typedoc": "typedoc --entryPointStrategy expand src-legacy --out docs --logLevel Error"
+    "typedoc": "typedoc --entryPointStrategy expand src-legacy --out docs/api --logLevel Error"
   },
   "files": [
     "lib",
