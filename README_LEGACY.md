@@ -1,4 +1,4 @@
-<!-- README.md and this file carry the same legacy text; edit both. open-api's prepare_workspace.py adds this file's sections to the README Fern generates. -->
+<!-- README.md and this file both carry the legacy text; edit both. The Node range here is 7.x's; README.md keeps 6.x's. open-api's prepare_workspace.py adds this file's sections to the README Fern generates. -->
 
 # twilio-node (legacy client)
 
@@ -16,7 +16,7 @@ The Node library documentation can be found [here](https://www.twilio.com/docs/l
 
 ### Supported Node.js Versions
 
-This library supports Node.js `^22.20.0 || >=24.5.0` (the `engines` range in `package.json`).
+This library supports Node.js `^22.20.0 || >=24.5.0` (required by 7.x).
 
 TypeScript is supported for TypeScript 4.1 and above (axios's type declarations need 4.1), with `esModuleInterop` (or `allowSyntheticDefaultImports`) enabled. Current `@types/node` releases need TypeScript 5.2 or later. Without `skipLibCheck`, also install `@types/jsonwebtoken`.
 

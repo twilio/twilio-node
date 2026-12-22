@@ -10,7 +10,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: fern-release-tag
+  group: fern-release-tag-${{ github.sha }}
   cancel-in-progress: false
 
 permissions: {}
