@@ -143,6 +143,27 @@ export default class Version {
   }
 
   /**
+   * Submit a POST with no declared response body on success.
+   * Other POSTs can return JSON on 202, so the generated caller selects this path.
+   *
+   * @returns HTTP status and headers with an undefined body
+   * @throws TwilioServiceException or RestException for non-2xx responses
+   */
+  async createWithoutResponseBody(
+    opts: RequestOpts
+  ): Promise<ApiResponse<void>> {
+    const response = await this.request(opts);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      this.throwException(response);
+    }
+    return {
+      statusCode: response.statusCode,
+      headers: response.headers,
+      body: undefined,
+    };
+  }
+
+  /**
    * Fetch an instance of a record
    *
    * @param opts - request options
