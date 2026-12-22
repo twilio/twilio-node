@@ -24,7 +24,7 @@ This library supports the following Node.js implementations:
 - Node.js 22
 - Node.js 24 (lts)
 
-TypeScript is supported for TypeScript version 2.9 and above.
+TypeScript is supported for TypeScript 4.1 and above (axios's type declarations need 4.1), with `esModuleInterop` (or `allowSyntheticDefaultImports`) enabled. Current `@types/node` releases need TypeScript 5.2 or later. Without `skipLibCheck`, also install `@types/jsonwebtoken`.
 
 > **Warning**
 > Do not use this Node.js library in a front-end application. Doing so can expose your Twilio credentials to end-users as part of the bundled HTML/JavaScript sent to their browser.
@@ -87,13 +87,30 @@ const authToken = process.env.TWILIO_AUTH_TOKEN;
 const subaccountSid = process.env.TWILIO_ACCOUNT_SUBACCOUNT_SID;
 
 const client = require('twilio')(accountSid, authToken);
-const mainAccountCalls = client.api.v2010.account.calls.list; // SID not specified, so defaults to accountSid
-const subaccountCalls = client.api.v2010.account(subaccountSid).calls.list; // SID specified as subaccountSid
+// SID not specified, so defaults to accountSid
+client.api.v2010.account.calls
+  .list({ limit: 20 })
+  .then((calls) => console.log(`Main account: ${calls.length} calls`));
+
+// SID specified as subaccountSid
+client.api.v2010
+  .accounts(subaccountSid)
+  .calls.list({ limit: 20 })
+  .then((calls) => console.log(`Subaccount: ${calls.length} calls`));
 ```
 
 ### Lazy Loading
 
 `twilio-node` supports lazy loading required modules for faster loading time. Lazy loading is enabled by default. To disable lazy loading, simply instantiate the Twilio client with the `lazyLoading` flag set to `false`:
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+  lazyLoading: false,
+});
+```
 
 ### Enable Auto-Retry with Exponential Backoff
 
@@ -213,12 +230,12 @@ client.messages
   })
   .then(() => {
     // Access details about the last request
-    console.log(client.lastRequest.method);
-    console.log(client.lastRequest.url);
-    console.log(client.lastRequest.auth);
-    console.log(client.lastRequest.params);
-    console.log(client.lastRequest.headers);
-    console.log(client.lastRequest.data);
+    console.log(client.httpClient.lastRequest.method);
+    console.log(client.httpClient.lastRequest.url);
+    console.log(client.httpClient.lastRequest.auth);
+    console.log(client.httpClient.lastRequest.params);
+    console.log(client.httpClient.lastRequest.headers);
+    console.log(client.httpClient.lastRequest.data);
 
     // Access details about the last response
     console.log(client.httpClient.lastResponse.statusCode);
@@ -351,28 +368,28 @@ If you're not familiar with the GitHub pull request/contribution process, [this 
 
 ### Get started
 
-If you want to familiarize yourself with the project, you can start by [forking the repository](https://help.github.com/articles/fork-a-repo/) and [cloning it in your local development environment](https://help.github.com/articles/cloning-a-repository/). The project requires [Node.js](https://nodejs.org) to be installed on your machine.
+If you want to familiarize yourself with the project, you can start by [forking the repository](https://help.github.com/articles/fork-a-repo/) and [cloning it in your local development environment](https://help.github.com/articles/cloning-a-repository/). The project requires [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io) (`corepack enable` installs the version in `package.json`).
 
 After cloning the repository, install the dependencies by running the following command in the directory of your cloned repository:
 
 ```bash
-npm install
+pnpm install
 ```
 
 You can run the existing tests to see if everything is okay by executing:
 
 ```bash
-npm test
+pnpm test
 ```
 
 To run just one specific test file instead of the whole suite, provide a JavaScript regular expression that will match your spec file's name, like:
 
 ```bash
-npm run test:javascript -- -m .\*client.\*
+pnpm test:javascript -m .\*client.\*
 ```
 
 [apidocs]: https://www.twilio.com/docs/api
-[libdocs]: https://twilio.github.io/twilio-node
+[libdocs]: https://www.twilio.com/docs/libraries/reference/twilio-node/
 
 [test-workflow-image]: https://github.com/twilio/twilio-node/actions/workflows/ci.yml/badge.svg
 [test-workflow-url]: https://github.com/twilio/twilio-node/actions/workflows/ci.yml

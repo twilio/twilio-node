@@ -1,0 +1,66 @@
+name: Fern release tag
+
+# When a Fern release PR (author fern-api[bot]) merges to main with a new stable package.json
+# version, tags the merge commit X.Y.Z and dispatches deploy.yml on that tag. A tag pushed with
+# GITHUB_TOKEN does not start deploy.yml's push trigger, hence the explicit dispatch.
+# Librarian releases tag themselves and are skipped here (their commits have no Fern PR).
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: fern-release-tag-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tag:
+    name: Tag and dispatch deploy
+    runs-on: ubuntu-x64
+    if: github.repository_owner == 'twilio'
+    timeout-minutes: 10
+    permissions:
+      contents: write        # create the tag
+      actions: write         # dispatch deploy.yml
+      pull-requests: read    # find the merged PR for the pushed commit
+    steps:
+      - name: Tag a merged Fern release and dispatch deploy.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          skip() { echo "Skipping: $*"; exit 0; }
+
+          # Fern's GitHub App; the id matches rc-release.yml's pusher check.
+          PR=$(gh api "repos/$R/commits/$SHA/pulls" --jq \
+            '[.[] | select(.user.login == "fern-api[bot]" and .user.id == 115122769
+                           and .merged_at != null and .base.ref == "main"
+                           and .merge_commit_sha == "'"$SHA"'")] | first | .number // empty')
+          [ -n "$PR" ] || skip "$SHA is not the merge of a Fern release PR into main"
+
+          version_at() {
+            gh api "repos/$R/contents/package.json?ref=$1" --jq .content | base64 -d | jq -r .version
+          }
+          PARENT=$(gh api "repos/$R/commits/$SHA" --jq '.parents[0].sha')
+          VERSION=$(version_at "$SHA")
+          OLD=$(version_at "$PARENT")
+          [ "$VERSION" != "$OLD" ] || skip "PR #$PR did not change package.json version ($VERSION)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || skip "PR #$PR version $VERSION is not a stable X.Y.Z"
+
+          if EXISTING=$(gh api "repos/$R/git/ref/tags/$VERSION" --jq .object.sha 2>/dev/null); then
+            echo "::warning::Tag $VERSION already exists (at $EXISTING); not tagging or dispatching. If it was tagged here and deploy.yml never ran, run: gh workflow run deploy.yml -R $R --ref $VERSION -f tag=$VERSION"
+            exit 0
+          fi
+
+          gh api "repos/$R/git/refs" -f ref="refs/tags/$VERSION" -f sha="$SHA" >/dev/null
+          echo "Tagged $VERSION at $SHA (Fern PR #$PR)"
+          gh workflow run deploy.yml -R "$R" --ref "$VERSION" -f tag="$VERSION"
+          echo "Dispatched deploy.yml on $VERSION"

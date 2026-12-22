@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.legacy.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src-legacy", "src"]
+}

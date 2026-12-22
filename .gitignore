@@ -1,5 +1,6 @@
 ### Dot files ###
 .*
+!.fern/
 
 ### Logs ###
 logs
@@ -33,3 +34,6 @@ yarn.lock
 
 **/.openapi-generator*
 lib
+
+### Fern build output (v*-rc-* branches) ###
+dist

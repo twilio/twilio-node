@@ -1,4 +1,4 @@
-import { isValidPathParam } from "../../../src/base/utility";
+import { isValidPathParam } from "../../../src-legacy/base/utility";
 
 describe("isValidPathParam", () => {
   it("should validate path params", () => {

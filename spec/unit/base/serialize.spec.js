@@ -1,4 +1,4 @@
-import * as serialize from "../../../src/base/serialize";
+import * as serialize from "../../../src-legacy/base/serialize";
 
 describe("serialize date tests", function () {
   it("should be unable to serialize undefined date", function () {

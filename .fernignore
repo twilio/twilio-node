@@ -1,0 +1,40 @@
+# Kept when Fern regenerates this repo (Fern deletes everything else).
+.github/
+.gitignore
+.gitattributes
+# minimumReleaseAge for Artifactory curation (Fern writes the same file; keep ours).
+pnpm-workspace.yaml
+
+# Legacy twilio-node (Librarian-generated 6.x). Root files Fern also writes
+# (package.json, tsconfig.json, README.md, CONTRIBUTING.md) are Fern-owned on v*-rc-* branches.
+src-legacy/
+core/
+spec/
+examples/
+advanced-examples/
+githooks/
+index.js
+index.d.ts
+tsconfig.legacy.json
+tsconfig.docs.json
+babel.config.js
+.eslintrc.json
+.jshintignore
+.jshintrc
+.nycrc.json
+.prettierignore
+CHANGES.md
+UPGRADE.md
+VERSIONS.md
+CODE_OF_CONDUCT.md
+ISSUE_TEMPLATE.md
+PULL_REQUEST_TEMPLATE.md
+LICENSE
+Makefile
+Dockerfile
+.dockerignore
+release-plan.md
+sonar-project.properties
+
+# Legacy README text that open-api prepare_workspace.py adds to Fern's README.
+README_LEGACY.md

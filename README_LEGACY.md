@@ -1,0 +1,353 @@
+<!-- README.md and this file both carry the legacy text; edit both. The Node range here is 7.x's; README.md keeps 6.x's. open-api's prepare_workspace.py adds this file's sections to the README Fern generates. -->
+
+# twilio-node (legacy client)
+
+The root `twilio` package is the legacy Twilio client: `require('twilio')(accountSid, authToken)` and `import twilio from 'twilio'` work as before. Starting with the 7.0.0 release candidates, the package also ships the new generated client at `twilio/core`. The sections below document the legacy client.
+
+## Legacy Client Documentation
+
+The documentation for the Twilio API can be found [here](https://www.twilio.com/docs/api).
+
+The Node library documentation can be found [here](https://www.twilio.com/docs/libraries/reference/twilio-node/).
+
+## Versions
+
+`twilio-node` uses a modified version of [Semantic Versioning](https://semver.org) for all changes. [See this document](https://github.com/twilio/twilio-node/blob/main/VERSIONS.md) for details.
+
+### Supported Node.js Versions
+
+This library supports Node.js `^22.20.0 || >=24.5.0` (required by 7.x).
+
+TypeScript is supported for TypeScript 4.1 and above (axios's type declarations need 4.1), with `esModuleInterop` (or `allowSyntheticDefaultImports`) enabled. Current `@types/node` releases need TypeScript 5.2 or later. Without `skipLibCheck`, also install `@types/jsonwebtoken`.
+
+> **Warning**
+> Do not use this Node.js library in a front-end application. Doing so can expose your Twilio credentials to end-users as part of the bundled HTML/JavaScript sent to their browser.
+
+## Getting Started
+
+`npm install twilio`, `pnpm add twilio` or `yarn add twilio`
+
+### Test your installation
+
+To make sure the installation was successful, try sending yourself an SMS message, like this:
+
+```js
+// Your AccountSID and Auth Token from console.twilio.com
+const accountSid = 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
+const authToken = 'your_auth_token';
+
+const client = require('twilio')(accountSid, authToken);
+
+client.messages
+  .create({
+    body: 'Hello from twilio-node',
+    to: '+12345678901', // Text your number
+    from: '+12345678901', // From a valid Twilio number
+  })
+  .then((message) => console.log(message.sid));
+```
+
+After a brief delay, you will receive the text message on your phone.
+
+> **Warning**
+> It's okay to hardcode your credentials when testing locally, but you should use environment variables to keep them secret before committing any code or deploying to production. Check out [How to Set Environment Variables](https://www.twilio.com/blog/2017/01/how-to-set-environment-variables.html) for more information.
+
+## OAuth Client Credentials
+We are introducing Client Credentials Flow-based OAuth 2.0 authentication.
+
+API examples [here](https://github.com/twilio/twilio-node/blob/main/examples/public_oauth.js)
+
+Organisation API examples [here](https://github.com/twilio/twilio-node/blob/main/examples/orgs_api.js)
+
+## Using the Twilio Client
+
+Check out these [code examples](https://github.com/twilio/twilio-node/tree/main/examples) in JavaScript and TypeScript to get up and running quickly.
+
+### Environment Variables
+
+`twilio-node` supports credential storage in environment variables. If no credentials are provided when instantiating the Twilio client (e.g., `const client = require('twilio')();`), the values in following env vars will be used: `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`.
+
+If your environment requires SSL decryption, you can set the path to CA bundle in the env var `TWILIO_CA_BUNDLE`.
+
+### Client Initialization
+
+If you invoke any V2010 operations without specifying an account SID, `twilio-node` will automatically use the `TWILIO_ACCOUNT_SID` value that the client was initialized with. This is useful for when you'd like to, for example, fetch resources for your main account but also your subaccount. See below:
+
+**CommonJS:**
+```javascript
+// Your Account SID, Subaccount SID Auth Token from console.twilio.com
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+const subaccountSid = process.env.TWILIO_ACCOUNT_SUBACCOUNT_SID;
+
+const client = require('twilio')(accountSid, authToken);
+// SID not specified, so defaults to accountSid
+client.api.v2010.account.calls
+  .list({ limit: 20 })
+  .then((calls) => console.log(`Main account: ${calls.length} calls`));
+
+// SID specified as subaccountSid
+client.api.v2010
+  .accounts(subaccountSid)
+  .calls.list({ limit: 20 })
+  .then((calls) => console.log(`Subaccount: ${calls.length} calls`));
+```
+
+### Lazy Loading
+
+`twilio-node` supports lazy loading required modules for faster loading time. Lazy loading is enabled by default. To disable lazy loading, simply instantiate the Twilio client with the `lazyLoading` flag set to `false`:
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+  lazyLoading: false,
+});
+```
+
+### Enable Auto-Retry with Exponential Backoff
+
+`twilio-node` supports automatic retry with exponential backoff when API requests receive an [Error 429 response](https://support.twilio.com/hc/en-us/articles/360044308153-Twilio-API-response-Error-429-Too-Many-Requests-). This retry with exponential backoff feature is disabled by default. To enable this feature, instantiate the Twilio client with the `autoRetry` flag set to `true`.
+
+Optionally, the maximum number of retries performed by this feature can be set with the `maxRetries` flag. The default maximum number of retries is `3`.
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+  autoRetry: true,
+  maxRetries: 3,
+});
+```
+
+### Set HTTP Agent Options
+
+`twilio-node` allows you to set HTTP Agent Options in the Request Client. This feature allows you to re-use your connections. To enable this feature, instantiate the Twilio client with the `keepAlive` flag set to `true`.
+
+Optionally, the socket timeout and maximum number of sockets can also be set. See the example below:
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+    timeout: 30000, // HTTPS agent's socket timeout in milliseconds, default is 30000
+    keepAlive: true, // https.Agent keepAlive option, default is false
+    keepAliveMsecs: 1000, // https.Agent keepAliveMsecs option in milliseconds, default is 1000
+    maxSockets: 20, // https.Agent maxSockets option, default is 20
+    maxTotalSockets: 100, // https.Agent maxTotalSockets option, default is 100
+    maxFreeSockets: 5, // https.Agent maxFreeSockets option, default is 5
+    scheduling: "lifo", // https.Agent scheduling option, default is 'lifo'
+});
+```
+
+### Specify Region and/or Edge
+
+To take advantage of Twilio's [Global Infrastructure](https://www.twilio.com/docs/global-infrastructure), specify the target Region and/or Edge for the client:
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+  region: 'au1',
+  edge: 'sydney',
+});
+```
+
+Alternatively, specify the edge and/or region after constructing the Twilio client:
+
+```javascript
+const client = require('twilio')(accountSid, authToken);
+client.region = 'au1';
+client.edge = 'sydney';
+```
+
+This will result in the `hostname` transforming from `api.twilio.com` to `api.sydney.au1.twilio.com`.
+
+### Iterate through records
+
+The library automatically handles paging for you. Collections, such as `calls` and `messages`, have `list` and `each` methods that page under the hood. With both `list` and `each`, you can specify the number of records you want to receive (`limit`) and the maximum size you want each page fetch to be (`pageSize`). The library will then handle the task for you.
+
+`list` eagerly fetches all records and returns them as a list, whereas `each` streams records and lazily retrieves pages of records as you iterate over the collection. You can also page manually using the `page` method.
+
+For more information about these methods, view the [auto-generated library docs](https://www.twilio.com/docs/libraries/reference/twilio-node/).
+
+```js
+// Your Account SID and Auth Token from console.twilio.com
+const accountSid = 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
+const authToken = 'your_auth_token';
+const client = require('twilio')(accountSid, authToken);
+
+client.calls.each((call) => console.log(call.direction));
+```
+
+### Enable Debug Logging
+
+There are two ways to enable debug logging in the default HTTP client. You can create an environment variable called `TWILIO_LOG_LEVEL` and set it to `debug` or you can set the logLevel variable on the client as debug:
+
+```javascript
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+const client = require('twilio')(accountSid, authToken, {
+  logLevel: 'debug',
+});
+```
+
+You can also set the logLevel variable on the client after constructing the Twilio client:
+
+```javascript
+const client = require('twilio')(accountSid, authToken);
+client.logLevel = 'debug';
+```
+
+### Debug API requests
+
+To assist with debugging, the library allows you to access the underlying request and response objects. This capability is built into the default HTTP client that ships with the library.
+
+For example, you can retrieve the status code of the last response like so:
+
+```js
+const accountSid = 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
+const authToken = 'your_auth_token';
+
+const client = require('twilio')(accountSid, authToken);
+
+client.messages
+  .create({
+    to: '+14158675309',
+    from: '+14258675310',
+    body: 'Ahoy!',
+  })
+  .then(() => {
+    // Access details about the last request
+    console.log(client.httpClient.lastRequest.method);
+    console.log(client.httpClient.lastRequest.url);
+    console.log(client.httpClient.lastRequest.auth);
+    console.log(client.httpClient.lastRequest.params);
+    console.log(client.httpClient.lastRequest.headers);
+    console.log(client.httpClient.lastRequest.data);
+
+    // Access details about the last response
+    console.log(client.httpClient.lastResponse.statusCode);
+    console.log(client.httpClient.lastResponse.body);
+  });
+```
+
+### Handle exceptions
+
+If the Twilio API returns a 400 or a 500 level HTTP response, `twilio-node` will throw an error including relevant information, which you can then `catch`:
+
+```js
+client.messages
+  .create({
+    body: 'Hello from Node',
+    to: '+12345678901',
+    from: '+12345678901',
+  })
+  .then((message) => console.log(message))
+  .catch((error) => {
+    // You can implement your fallback code here
+    console.log(error);
+  });
+```
+
+or with `async/await`:
+
+```js
+try {
+  const message = await client.messages.create({
+    body: 'Hello from Node',
+    to: '+12345678901',
+    from: '+12345678901',
+  });
+  console.log(message);
+} catch (error) {
+  // You can implement your fallback code here
+  console.error(error);
+}
+```
+
+#### Using RestException for Better Error Handling
+
+For more specific error handling, you can import and use `RestException` directly:
+
+**ESM/ES6 Modules:**
+```js
+import twilio from 'twilio';
+const { RestException } = twilio;
+
+const client = twilio(accountSid, authToken);
+
+try {
+  const message = await client.messages.create({
+    body: 'Hello from Node',
+    to: '+12345678901',
+    from: '+12345678901',
+  });
+  console.log(message);
+} catch (error) {
+  if (error instanceof RestException) {
+    console.log(`Twilio Error ${error.code}: ${error.message}`);
+    console.log(`Status: ${error.status}`);
+    console.log(`More info: ${error.moreInfo}`);
+  } else {
+    console.error('Other error:', error);
+  }
+}
+```
+
+**CommonJS:**
+```js
+const twilio = require('twilio');
+const { RestException } = require('twilio');
+
+const client = twilio(accountSid, authToken);
+
+client.messages
+  .create({
+    body: 'Hello from Node',
+    to: '+12345678901',
+    from: '+12345678901',
+  })
+  .then((message) => console.log(message))
+  .catch((error) => {
+    if (error instanceof RestException) {
+      console.log(`Twilio Error ${error.code}: ${error.message}`);
+      console.log(`Status: ${error.status}`);
+      console.log(`More info: ${error.moreInfo}`);
+    } else {
+      console.error('Other error:', error);
+    }
+  });
+```
+
+If you are using callbacks, error information will be included in the `error` parameter of the callback.
+
+400-level errors are [normal during API operation](https://www.twilio.com/docs/api/rest/request#get-responses) ("Invalid number", "Cannot deliver SMS to that number", for example) and should be handled appropriately.
+
+### Use a Client with PKCV Authentication
+
+twilio-node now supports Public Key Client Validation authentication for Twilio APIs. To use this feature, refer to the [example file](https://github.com/twilio/twilio-node/blob/main/examples/pkcv.js). 
+Additional documentation can be found on [Public Key Client Validation Quickstart](https://twilio.com/docs/iam/pkcv/quickstart).
+
+### Use a custom HTTP Client
+
+To use a custom HTTP client with this helper library, please see the [advanced example of how to do so](https://github.com/twilio/twilio-node/blob/main/advanced-examples/custom-http-client.md).
+
+### Use webhook validation
+
+See [example](https://github.com/twilio/twilio-node/blob/main/examples/express.js) for a code sample for incoming Twilio request validation. For SharedKey (HMAC-SHA256) signatures, see the [webhook validation guide](https://github.com/twilio/twilio-node/blob/main/examples/WebhookSignatureValidation.md).
+
+## Docker Image
+
+The `Dockerfile` present in this repository and its respective `twilio/twilio-node` Docker image are currently used by Twilio for testing purposes only.
+
+## Getting Help
+
+If you need help installing or using the library, please check the [Twilio Support Help Center](https://support.twilio.com) first, and [file a support ticket](https://twilio.com/help/contact) if you don't find an answer to your question.
+
+If you've instead found a bug in the library or would like new features added, go ahead and open issues or pull requests against this repo!

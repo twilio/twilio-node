@@ -1,5 +1,5 @@
-import twilio from "../../../../src";
-import RequestClient from "../../../../src/base/RequestClient";
+import twilio from "../../../../src-legacy";
+import RequestClient from "../../../../src-legacy/base/RequestClient";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 

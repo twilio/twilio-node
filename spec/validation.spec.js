@@ -4,7 +4,7 @@ import {
   validateRequestWithBody,
   validateBody,
   webhook,
-} from "../src/webhooks/webhooks";
+} from "../src-legacy/webhooks/webhooks";
 import httpMocks from "node-mocks-http";
 import url from "url";
 

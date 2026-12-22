@@ -1,5 +1,5 @@
-import OrgsCredentialProvider from "../../../src/credential_provider/OrgsCredentialProvider";
-import TokenAuthStrategy from "../../../src/auth_strategy/TokenAuthStrategy";
+import OrgsCredentialProvider from "../../../src-legacy/credential_provider/OrgsCredentialProvider";
+import TokenAuthStrategy from "../../../src-legacy/auth_strategy/TokenAuthStrategy";
 
 describe("OrgsCredentialProvider Constructor", () => {
   const orgsCredentialProvider =
