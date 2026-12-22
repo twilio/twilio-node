@@ -4,11 +4,11 @@ githooks:
 	ln -sf ../../githooks/pre-commit .git/hooks/pre-commit
 
 test-install:
-	pnpm install
+	pnpm install --frozen-lockfile
 
 install: githooks
 	@node --version || (echo "Node is not installed, please install Node >= 20"; exit 1);
-	pnpm install
+	pnpm install --frozen-lockfile
 
 test:
 	pnpm test
@@ -18,7 +18,7 @@ test-docker:
 	docker run twilio/twilio-node pnpm run ci
 
 docs:
-	pnpm typedoc
+	pnpm exec typedoc --entryPointStrategy expand --tsconfig tsconfig.docs.json --skipErrorChecking --out docs --logLevel Error src-legacy $(wildcard src)
 
 clean:
 	rm -rf node_modules lib

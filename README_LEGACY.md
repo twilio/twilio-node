@@ -1,3 +1,5 @@
+<!-- README.md and this file carry the same legacy text; edit both. open-api's prepare_workspace.py adds this file's sections to the README Fern generates. -->
+
 # twilio-node (legacy client)
 
 The root `twilio` package is the legacy Twilio client: `require('twilio')(accountSid, authToken)` and `import twilio from 'twilio'` work as before. Starting with the 7.0.0 release candidates, the package also ships the new generated client at `twilio/core`. The sections below document the legacy client.

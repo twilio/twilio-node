@@ -57,8 +57,7 @@
     "ci": "pnpm test && pnpm nsp && pnpm prettier-check",
     "nsp": "pnpm audit --prod",
     "prettier": "prettier --write .",
-    "prettier-check": "prettier --check .",
-    "typedoc": "typedoc --entryPointStrategy expand src-legacy --out docs/api --logLevel Error"
+    "prettier-check": "prettier --check ."
   },
   "files": [
     "lib",
